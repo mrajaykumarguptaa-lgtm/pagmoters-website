@@ -702,6 +702,19 @@ html[data-theme="dark"] footer{background:#050a14;color:#9ca3af}
 @media (min-width: 2200px){
   .product-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 }
+/* 🎁 REWARDS WALLET BAR (restored + clean layout) */
+#walletBar.wallet-box{background:linear-gradient(135deg,#7c3aed,#2874f0);color:#fff;border-radius:0;padding:12px 16px;margin:0;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.2)}
+#walletBar .wb-item{display:flex;flex-direction:column;gap:2px;min-width:140px}
+#walletBar .wb-label{font-size:11px;opacity:.9;font-weight:600;letter-spacing:.2px}
+#walletBar .wb-value{font-size:18px;font-weight:800;line-height:1.1}
+#walletBar .wb-value small{font-size:12px;font-weight:600;opacity:.9}
+#walletBar .wb-btn{background:#fff;color:#4c1d95;border:0;border-radius:6px;padding:9px 14px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;margin-left:auto}
+#walletBar .wb-btn:hover{background:#f5f3ff}
+@media (max-width: 600px){
+  #walletBar.wallet-box{padding:10px 12px}
+  #walletBar .wb-item{min-width:0;flex:1 1 45%}
+  #walletBar .wb-btn{width:100%;margin-left:0;text-align:center}
+}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "PAG Moters", "description": "EV spare parts, lithium batteries, fast chargers, helmets, mobile charging cables, earphones and bike accessories.", "url": "https://pagmoters.online/", "telephone": "", "priceRange": "₹₹", "openingHours": "Mo-Su 09:00-21:00", "areaServed": [{"@type": "City", "name": "Ulhasnagar"}, {"@type": "City", "name": "Kalyan"}, {"@type": "City", "name": "Thane"}, {"@type": "City", "name": "Dombivli"}, {"@type": "City", "name": "Bhiwandi"}], "knowsAbout": ["EV battery", "scooter charger", "scooty battery", "mobile accessories", "earphones", "mobile charging cable", "helmets", "bike covers"]}</script>
 </head>
@@ -7919,9 +7932,16 @@ function renderWalletBar() {
   if(!currentUser || currentUser.isAdmin) { bar.style.display = 'none'; return; }
   const s = walletSummary(currentUser.phone);
   bar.style.display = 'flex';
-  bar.innerHTML = `<div><small>🎁 Reward points</small><br><b>${s.balance} pts</b> <small>= ₹${s.balance * POINT_VALUE}</small></div>
-    <div><small>Pending (delivery ke baad confirm)</small><br><b>${s.pending} pts</b></div>
-    <button type="button" onclick="openWalletModal()">Wallet history</button>`;
+  bar.innerHTML = `
+    <div class="wb-item">
+      <span class="wb-label">🎁 Reward points</span>
+      <span class="wb-value">${s.balance} pts <small>= ₹${s.balance * POINT_VALUE}</small></span>
+    </div>
+    <div class="wb-item">
+      <span class="wb-label">Pending (delivery ke baad confirm)</span>
+      <span class="wb-value">${s.pending} pts</span>
+    </div>
+    <button type="button" class="wb-btn" onclick="openWalletModal()">Wallet history</button>`;
 }
 function openWalletModal() {
   if(!currentUser) { openAuthModal('login'); return; }
