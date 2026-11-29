@@ -608,7 +608,7 @@ body.lang-hi{font-family:"Nirmala UI","Mangal","Noto Sans Devanagari",-apple-sys
 .ist-clock .ist-meta b{display:block;font-size:14px;color:#1e293b}
 .ist-stage{width:min(340px,92%);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
 .ist-stage img{width:100%;height:100%;object-fit:contain;padding:8px}
-.ist-digital{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;color:#34d399;font:900 56px/1 monospace;letter-spacing:3px}
+.ist-digital{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;color:#34d399;font:900 clamp(44px,14vw,64px)/1 monospace;letter-spacing:4px;text-shadow:0 0 12px rgba(52,211,153,.6);border-radius:12px}
 .ist-digital[hidden]{display:none}
 .ist-choose{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .ist-opt{background:#fff;border:2px solid var(--line);border-radius:10px;padding:6px;width:104px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit}
@@ -616,6 +616,20 @@ body.lang-hi{font-family:"Nirmala UI","Mangal","Noto Sans Devanagari",-apple-sys
 .ist-opt span{font-size:11px;font-weight:700;color:#334155}
 .ist-opt.on{border-color:var(--fk-blue);box-shadow:0 0 0 2px rgba(40,116,240,.2)}
 .ist-opt:focus-visible{outline:2px solid var(--fk-blue);outline-offset:2px}
+/* 🎁 REWARDS WALLET & RETURNS (NEW) */
+.wallet-box{background:linear-gradient(135deg,#7c3aed,#2874f0);color:#fff;border-radius:8px;padding:12px 14px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.wallet-box b{font-size:20px}
+.wallet-box small{opacity:.9;font-size:11px}
+.wallet-box button{background:#fff;color:#4c1d95;border:0;border-radius:6px;padding:8px 12px;font-weight:700;font-size:12px;cursor:pointer}
+.wal-row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed #e2e8f0;font-size:12px}
+.wal-pill{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
+.wp-pending{background:#fef3c7;color:#92400e}.wp-confirmed{background:#dcfce7;color:#166534}.wp-redeemed{background:#e0e7ff;color:#3730a3}.wp-reversed{background:#fee2e2;color:#991b1b}
+.ret-box{margin-top:8px;border-top:1px dashed #e0e0e0;padding-top:8px}
+.ret-box select,.ret-box textarea{width:100%;border:1px solid var(--line);border-radius:4px;padding:7px;font:inherit;font-size:12px;margin:4px 0}
+.ret-status{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;display:inline-block}
+.rs-req{background:#fef3c7;color:#92400e}.rs-ok{background:#dcfce7;color:#166534}.rs-no{background:#fee2e2;color:#991b1b}
+.redeem-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:6px;padding:8px;margin:8px 0;font-size:12px}
+.redeem-row input[type=number]{width:110px;border:1px solid var(--line);border-radius:4px;padding:6px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "PAG Moters", "description": "EV spare parts, lithium batteries, fast chargers, helmets, mobile charging cables, earphones and bike accessories.", "url": "https://pagmoters.online/", "telephone": "", "priceRange": "₹₹", "openingHours": "Mo-Su 09:00-21:00", "areaServed": [{"@type": "City", "name": "Ulhasnagar"}, {"@type": "City", "name": "Kalyan"}, {"@type": "City", "name": "Thane"}, {"@type": "City", "name": "Dombivli"}, {"@type": "City", "name": "Bhiwandi"}], "knowsAbout": ["EV battery", "scooter charger", "scooty battery", "mobile accessories", "earphones", "mobile charging cable", "helmets", "bike covers"]}</script>
 </head>
@@ -735,6 +749,7 @@ body.lang-hi{font-family:"Nirmala UI","Mangal","Noto Sans Devanagari",-apple-sys
         <button type="button" class="ist-opt" data-clock="led" role="radio" aria-checked="false" onclick="setIstClock('led')"><img alt="LED watch" src="data:image/jpeg;base64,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"><span>LED watch</span></button>
       </div>
     </section>
+    <div id="walletBar" class="wallet-box" style="display:none;"></div>
     <div class="panel-head">
       <h2 id="productSectionTitle">Deals of the Day</h2>
       <span style="font-size:12px;color:var(--muted)" id="totalProductsCount">Showing items</span>
@@ -2299,6 +2314,7 @@ function buildOrderCardHTML(matched) {
         <div><b>Address:</b> ${matched.address} - <b>PIN: ${matched.pincode || 'N/A'}</b></div>
         ${matched.etaText ? `<div><b>Estimated Delivery:</b> ${matched.etaText}</div>` : ''}
         ${Number(matched.statusStep) === 4 ? rateButtonsHtml(matched) : ''}
+        ${Number(matched.statusStep) === 4 ? returnFormHtml(matched, orders.indexOf(matched)) : ''}
         <div><b>Ordered Items:</b> ${matched.items}</div>
         <div><b>Total:</b> ₹${matched.totalPayable.toLocaleString('en-IN')} (${matched.paymentMethod})</div>
       </div>
@@ -3196,6 +3212,14 @@ function openOrderDetailsModal(idx) {
       <div style="font-size:14px;margin-top:4px;color:#15803d;"><b>Total Amount:</b> ₹${o.totalPayable.toLocaleString('en-IN')}</div>
     </div>
 
+    ${o.returnStatus ? `<div style="margin-top:10px;border:1px solid #fde68a;background:#fffbeb;border-radius:6px;padding:8px;font-size:12px;">
+      <b>Return:</b> ${esc(o.returnStatus)} · <i>${esc(o.returnReason || '')}</i>
+      ${o.returnStatus === 'requested' && canActOnReturns() ? `<div style="display:flex;gap:6px;margin-top:6px;">
+        <button type="button" class="master-btn green" onclick="staffDecideReturn(${idx},'accepted')">✅ Accept return</button>
+        <button type="button" class="master-btn red" onclick="staffDecideReturn(${idx},'rejected')">❌ Reject</button></div>` : ''}
+      ${o.returnDecidedBy ? `<div style="color:#64748b;margin-top:4px">Decided by ${esc(o.returnDecidedBy)}</div>` : ''}
+    </div>` : ''}
+
     <div style="display:flex;gap:8px;margin-top:16px;">
       ${o.statusStep < 3 ? `
         <button style="background:var(--fk-blue);color:#fff;border:0;padding:10px;flex:1;font-weight:700;border-radius:4px;cursor:pointer;" onclick="progressOrderStatus(${idx})">
@@ -3225,6 +3249,7 @@ function closeOrderDetailsModal() {
 function progressOrderStatus(idx) {
   if (orders[idx] && orders[idx].statusStep < 3) {
     orders[idx].statusStep += 1;
+    if(orders[idx].statusStep === 4) { orders[idx].deliveredTs = Date.now(); walletConfirmForOrder(orders[idx]); }
     persistOrders();
     openOrderDetailsModal(idx);
     showToast("Order status successfully updated!", "success");
@@ -3250,6 +3275,8 @@ function verifyDeliveryCodePrompt(idx) {
 
   if(enteredPin.trim() === String(o.deliveryPin).trim()) {
     orders[idx].statusStep = 4;
+    orders[idx].deliveredTs = Date.now();
+    walletConfirmForOrder(orders[idx]);
     persistOrders();
     closeOrderDetailsModal();
     showToast("PIN MATCHED! Order successfully marked as DELIVERED!", "success");
@@ -3866,6 +3893,7 @@ function renderCartDrawerContent() {
   const defaultName = currentUser ? currentUser.name : '';
   const defaultPhone = currentUser ? currentUser.phone : '';
 
+  setTimeout(() => { if(typeof renderRedeemBox === 'function') renderRedeemBox(); }, 0);
   body.innerHTML = `
     <div>
       ${cart.map(it => `
@@ -3948,6 +3976,7 @@ function renderCartDrawerContent() {
           </label>
         </div>
         
+        <div id="redeemBox"></div>
         <button type="submit" class="btn-place-order">CONFIRM ORDER</button>
       </form>
     </div>
@@ -4014,6 +4043,14 @@ function processOrderPlacement(e) {
     img: i.img
   }));
 
+  let redeemPts = redeemPointsNow();
+  if(currentUser && !currentUser.isAdmin) {
+    const avail = walletSummary(currentUser.phone).balance;
+    if(redeemPts > avail) redeemPts = avail;
+    if(redeemPts > total) redeemPts = total;
+  } else { redeemPts = 0; }
+  const payableAfterRedeem = total - redeemPts;
+
   const newOrder = {
     id: orderId,
     customerName: name,
@@ -4022,7 +4059,9 @@ function processOrderPlacement(e) {
     pincode: pincode,
     items: itemsText,
     itemList: richItemList,
-    totalPayable: total,
+    totalPayable: payableAfterRedeem,
+    subtotal: total,
+    redeemedPoints: redeemPts,
     paymentMethod: payment,
     date: new Date().toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}),
     statusStep: 1,
@@ -4033,6 +4072,9 @@ function processOrderPlacement(e) {
 
   orders.unshift(newOrder);
   persistOrders();
+  walletRecordRedeem(newOrder, redeemPts);
+  walletCreditPending(newOrder);
+  renderWalletBar();
 
   cart = [];
   persistCart();
@@ -7614,20 +7656,6 @@ function applyLang() {
 // ==========================================
 // 🕒 NEW: INDIAN STANDARD TIME (Asia/Kolkata), independent of device time zone
 // ==========================================
-function startIstClock() {
-  const el = document.getElementById('istTime');
-  const dt = document.getElementById('istDate');
-  if(!el) return;
-  const fmtTime = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-  const fmtDate = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-  const tick = () => {
-    const now = new Date();
-    el.textContent = fmtTime.format(now).replace(/\u202f|\u00a0/g, ' ');
-    if(dt) dt.textContent = fmtDate.format(now) + ' · Asia/Kolkata';
-  };
-  tick();
-  setInterval(tick, 1000);
-}
 
 // ==========================================
 // 🕒 IST clock: customer chooses one clock face (remembered on this device)
@@ -7648,8 +7676,9 @@ function setIstClock(key) {
 function renderIstClock() {
   const img = document.getElementById('istBigImg');
   const dig = document.getElementById('istDigital');
-  if(img) { img.src = IST_IMGS[IST_CHOICE]; img.alt = IST_NAMES[IST_CHOICE]; img.hidden = false; }
-  if(dig) dig.hidden = true;
+  const isLed = IST_CHOICE === 'led';
+  if(img) { img.src = IST_IMGS[IST_CHOICE]; img.alt = IST_NAMES[IST_CHOICE]; img.hidden = isLed; }
+  if(dig) dig.hidden = !isLed;
   document.querySelectorAll('.ist-opt').forEach(b => {
     const on = b.dataset.clock === IST_CHOICE;
     b.classList.toggle('on', on);
@@ -7664,14 +7693,205 @@ function startIstClock() {
   renderIstClock();
   const fmtTime = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
   const fmtDate = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const fmtHM = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
   const tick = () => {
     const now = new Date();
     el.textContent = fmtTime.format(now).replace(/\u202f|\u00a0/g, ' ');
     if(dt) dt.textContent = fmtDate.format(now) + ' · Asia/Kolkata';
+    const dig = document.getElementById('istDigital');
+    if(dig && IST_CHOICE === 'led') dig.textContent = fmtHM.format(now);
   };
   tick();
   if(_istTimer) clearInterval(_istTimer);
   _istTimer = setInterval(tick, 1000);
+}
+
+// ==========================================
+// 🎁 NEW: REWARDS WALLET (1% of order = points, 1 point = ₹1)
+// Rules: points pending on order, confirmed on delivery, redeemable only when confirmed,
+// return within 3 days of delivery, accepted by Master / Admin / Delivery Person;
+// on accept the order's earned points are reversed (balance may go negative).
+// ==========================================
+const WALLET_KEY = 'pag_wallet_db';
+const RET_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+const RET_REASONS = ['Damaged / defective product', 'Wrong item received', 'Not as described', 'Product not working', 'Size / fit issue', 'Changed my mind'];
+const EARN_RATE = 0.01;        // 1% of order total
+const POINT_VALUE = 1;         // 1 point = ₹1
+
+function loadWallet() { try { return JSON.parse(localStorage.getItem(WALLET_KEY)) || {}; } catch(e) { return {}; } }
+function saveWallet(w) { localStorage.setItem(WALLET_KEY, JSON.stringify(w)); }
+function walletFor(phone, w) {
+  const k = cleanPhone(phone);
+  if(!w[k]) w[k] = { entries: [] };
+  return w[k];
+}
+// balance = confirmed earned - redeemed - reversed, pending shown separately
+function walletSummary(phone) {
+  const w = loadWallet(), e = (walletFor(phone, w)).entries;
+  let pending = 0, confirmed = 0;
+  e.forEach(x => {
+    // earn entries always count; a 'reverse' entry is the single debit for a returned order
+    if(x.type === 'earn' && x.state === 'pending') pending += x.points;
+    if(x.type === 'earn' && x.state === 'confirmed') confirmed += x.points;
+    if(x.type === 'redeem') confirmed -= x.points;
+    if(x.type === 'reverse') confirmed -= x.points;
+  });
+  return { pending, balance: confirmed, entries: e };
+}
+
+// Called when an order is placed: credit 1% as PENDING
+function walletCreditPending(order) {
+  const pts = Math.floor(order.totalPayable * EARN_RATE * POINT_VALUE);
+  if(pts <= 0) return;
+  const w = loadWallet(), acc = walletFor(order.customerPhone, w);
+  acc.entries.push({ type: 'earn', orderId: order.id, points: pts, state: 'pending', ts: Date.now(), note: 'Order ' + order.id });
+  saveWallet(w);
+}
+// Called when the order is delivered (statusStep 4): pending -> confirmed
+function walletConfirmForOrder(order) {
+  const w = loadWallet(), acc = walletFor(order.customerPhone, w);
+  let changed = false;
+  acc.entries.forEach(x => { if(x.type === 'earn' && x.orderId === order.id && x.state === 'pending') { x.state = 'confirmed'; changed = true; } });
+  if(changed) saveWallet(w);
+}
+
+// ---- customer: redeem on checkout
+function redeemMaxFor(phone, total) {
+  const s = walletSummary(phone);
+  return Math.max(0, Math.min(s.balance, total));
+}
+function renderRedeemBox() {
+  const box = document.getElementById('redeemBox');
+  if(!box) return;
+  if(!currentUser || currentUser.isAdmin) { box.innerHTML = ''; return; }
+  const total = cart.reduce((a, it) => a + (it.price * it.qty), 0);
+  const s = walletSummary(currentUser.phone);
+  const max = Math.min(s.balance, total);
+  box.innerHTML = `<div class="redeem-row">
+      <span>🎁 Points: <b>${s.balance}</b> available${s.pending ? ` · <span style="color:#92400e">${s.pending} pending</span>` : ''}</span>
+      <label>Use points: <input type="number" id="redeemPts" min="0" max="${max}" value="0" oninput="redeemChanged()"></label>
+      <span id="redeemVal" style="font-weight:700;color:#166534;"></span>
+    </div>`;
+  redeemChanged();
+}
+function redeemChanged() {
+  const inp = document.getElementById('redeemPts'), out = document.getElementById('redeemVal');
+  if(!inp || !out) return;
+  const total = cart.reduce((a, it) => a + (it.price * it.qty), 0);
+  const s = walletSummary(currentUser ? currentUser.phone : '');
+  let v = Math.floor(Number(inp.value) || 0);
+  if(v > s.balance) v = s.balance;
+  if(v > total) v = total;
+  if(v < 0) v = 0;
+  inp.value = v;
+  out.textContent = v > 0 ? `− ₹${v} discount · pay ₹${total - v}` : '';
+}
+function redeemPointsNow() {
+  const inp = document.getElementById('redeemPts');
+  return inp ? Math.max(0, Math.floor(Number(inp.value) || 0)) : 0;
+}
+// Called after an order is created: write the redeem entry (points leave the balance now)
+function walletRecordRedeem(order, pts) {
+  if(!pts || pts <= 0) return;
+  const w = loadWallet(), acc = walletFor(order.customerPhone, w);
+  acc.entries.push({ type: 'redeem', orderId: order.id, points: pts, state: 'done', ts: Date.now(), note: 'Redeemed on ' + order.id });
+  saveWallet(w);
+}
+
+// ---- customer wallet bar
+function renderWalletBar() {
+  const bar = document.getElementById('walletBar');
+  if(!bar) return;
+  if(!currentUser || currentUser.isAdmin) { bar.style.display = 'none'; return; }
+  const s = walletSummary(currentUser.phone);
+  bar.style.display = 'flex';
+  bar.innerHTML = `<div><small>🎁 Reward points</small><br><b>${s.balance} pts</b> <small>= ₹${s.balance * POINT_VALUE}</small></div>
+    <div><small>Pending (delivery ke baad confirm)</small><br><b>${s.pending} pts</b></div>
+    <button type="button" onclick="openWalletModal()">Wallet history</button>`;
+}
+function openWalletModal() {
+  if(!currentUser) { openAuthModal('login'); return; }
+  const s = walletSummary(currentUser.phone);
+  const pillFor = x => x.type === 'earn' ? (x.state === 'pending' ? '<span class="wal-pill wp-pending">Pending</span>' : '<span class="wal-pill wp-confirmed">Confirmed</span>') : x.type === 'redeem' ? '<span class="wal-pill wp-redeemed">Redeemed</span>' : '<span class="wal-pill wp-reversed">Reversed</span>';
+  const rows = s.entries.slice().sort((a, b) => b.ts - a.ts).map(x => {
+    const sign = x.type === 'earn' ? '+' : '−';
+    return `<div class="wal-row"><span>${esc(x.note || '')}<br><small style="color:#64748b">${new Date(x.ts).toLocaleDateString('en-IN')}</small></span><span>${pillFor(x)} <b>${sign}${x.points}</b></span></div>`;
+  }).join('') || '<div class="mail-empty">Abhi koi points entry nahi.</div>';
+  const html = `<div style="font-size:13px;margin-bottom:8px"><b>Balance: ${s.balance} pts (₹${s.balance * POINT_VALUE})</b> · Pending: ${s.pending} pts</div>${rows}`;
+  const box = document.getElementById('mailViewBody'), title = document.getElementById('mailViewTitle');
+  if(title) title.textContent = '🎁 Reward wallet';
+  if(box) box.innerHTML = html;
+  const ov = document.getElementById('mailViewModalOverlay'); if(ov) ov.style.display = 'flex';
+}
+
+// ---- returns (customer request, staff accept)
+function orderAgeMs(order) {
+  const base = order.deliveredTs || order.ts || 0;
+  return Date.now() - base;
+}
+function canRequestReturn(order) {
+  return !!(order && Number(order.statusStep) === 4 && !order.returnStatus && orderAgeMs(order) <= RET_WINDOW_MS);
+}
+function returnDaysLeft(order) {
+  const left = RET_WINDOW_MS - orderAgeMs(order);
+  return Math.max(0, Math.ceil(left / (24 * 60 * 60 * 1000)));
+}
+function returnFormHtml(order, idx) {
+  if(!canRequestReturn(order)) {
+    if(order.returnStatus) return `<div class="ret-box"><span class="ret-status ${order.returnStatus === 'accepted' ? 'rs-ok' : order.returnStatus === 'rejected' ? 'rs-no' : 'rs-req'}">Return: ${esc(order.returnStatus)}</span> <small>${esc(order.returnReason || '')}</small></div>`;
+    return '';
+  }
+  return `<div class="ret-box">
+    <b style="font-size:12px">↩️ Return request</b> <small style="color:#64748b">(${returnDaysLeft(order)} din baki)</small>
+    <select id="retReason${idx}">${RET_REASONS.map(r => `<option>${esc(r)}</option>`).join('')}</select>
+    <textarea id="retNote${idx}" rows="2" placeholder="Kuch aur bataana chahein (optional)"></textarea>
+    <button type="button" class="master-btn red" onclick="customerRequestReturn(${idx})">Return request bhejein</button>
+  </div>`;
+}
+function customerRequestReturn(idx) {
+  const o = orders[idx];
+  if(!o || !currentUser || cleanPhone(currentUser.phone) !== cleanPhone(o.customerPhone)) { showToast('Ye order aapka nahi hai.', 'error'); return; }
+  if(!canRequestReturn(o)) { showToast('Return ka time khatam ho gaya (3 din) ya already request hai.', 'error'); return; }
+  const reason = document.getElementById('retReason' + idx).value;
+  const note = (document.getElementById('retNote' + idx).value || '').trim();
+  o.returnStatus = 'requested';
+  o.returnReason = reason + (note ? ' — ' + note : '');
+  o.returnRequestedTs = Date.now();
+  persistOrders();
+  showToast('Return request bhej di gayi. Team review karegi.', 'success');
+  if(typeof renderMyOrdersList === 'function') renderMyOrdersList();
+}
+// staff: Master / Admin / Delivery Person can accept or reject
+function canActOnReturns() {
+  return !!(currentUser && ['Master Admin', 'Super Admin', 'Sub-Admin', 'Staff - Delivery Partner'].includes(currentUser.role));
+}
+function staffDecideReturn(idx, decision) {
+  if(!canActOnReturns()) { showToast('Return accept karne ki permission nahi hai.', 'error'); return; }
+  const o = orders[idx];
+  if(!o || o.returnStatus !== 'requested') { showToast('Is order par pending return nahi hai.', 'error'); return; }
+  if(decision === 'accepted') {
+    const w = loadWallet(), acc = walletFor(o.customerPhone, w);
+    // never reverse the same order twice
+    if(acc.entries.some(x => x.type === 'reverse' && x.orderId === o.id)) { showToast('Is order ke points pehle hi minus ho chuke hain.', 'error'); return; }
+    // reverse the points that were earned on this order (any points redeemed on it stay as a debit)
+    const earned = acc.entries.filter(x => x.type === 'earn' && x.orderId === o.id).reduce((a, x) => a + x.points, 0);
+    if(earned > 0) {
+      acc.entries.push({ type: 'reverse', orderId: o.id, points: earned, state: 'done', ts: Date.now(), note: 'Return accepted: ' + o.id + ' (points reversed)' });
+      acc.entries.forEach(x => { if(x.type === 'earn' && x.orderId === o.id) x.reversed = true; });
+    }
+    saveWallet(w);
+    o.returnStatus = 'accepted';
+    o.returnDecidedBy = currentUser.role;
+    o.returnDecidedTs = Date.now();
+    showToast(`Return accept ho gaya. ${earned} points minus kiye gaye.`, 'success');
+  } else {
+    o.returnStatus = 'rejected';
+    o.returnDecidedBy = currentUser.role;
+    o.returnDecidedTs = Date.now();
+    showToast('Return reject kar diya gaya.', 'info');
+  }
+  persistOrders();
+  if(typeof renderMasterPanel === 'function') renderMasterPanel();
 }
 
 // SESSION RESTORE ON REFRESH
@@ -7684,6 +7904,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initPinCheckBar();
   initSiteEditor();
   seedRsdProducts();
+  renderWalletBar();
   startIstClock();
   setLang(CUR_LANG);
   renderLangSelect();
