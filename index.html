@@ -421,6 +421,9 @@ header{background:var(--fk-blue);color:#fff;position:sticky;top:0;z-index:100;bo
 footer{background:#172337;color:#878787;padding:20px 14px 16px;font-size:11px;border-top:1px solid #2d3e56;margin-top:20px;text-align:center}
 footer a{color:#fff;text-decoration:none}
 
+/* 🔃 SHORT BY (NEW) */
+.short-by{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.short-by select{border:1px solid var(--line);border-radius:4px;padding:7px;font:inherit;font-size:13px;background:#fff}
 /* 📱 AUTOMATIC MOBILE RESPONSIVENESS */
 @media (max-width: 1024px) {
   .layout{grid-template-columns:200px 1fr}
@@ -720,6 +723,17 @@ body.lang-hi{font-family:"Nirmala UI","Mangal","Noto Sans Devanagari",-apple-sys
   <!-- 1. LEFT SIDEBAR -->
   <aside class="sidebar">
     <h3>Filters</h3>
+    <div class="short-by">
+      <b>Short by</b>
+      <select id="shortBySelect" onchange="setShortBy(this.value)">
+        <option value="default">Default</option>
+        <option value="price_asc">Price: low to high</option>
+        <option value="price_desc">Price: high to low</option>
+        <option value="rating">Customer rating</option>
+        <option value="discount">Biggest discount</option>
+        <option value="newest">Newest first</option>
+      </select>
+    </div>
     <div class="filter-group" id="sidebarFilterGroup">
       <b>Categories</b>
       <label><input type="radio" name="f_cat" checked onclick="filterByCategory('All')"> All Products</label>
@@ -1192,6 +1206,8 @@ body.lang-hi{font-family:"Nirmala UI","Mangal","Noto Sans Devanagari",-apple-sys
       <button class="admin-tab-btn" id="btnTabMail" onclick="switchAdminTab('mail')">📧 Mail (Inbox / Send)</button>
       <button class="admin-tab-btn" id="btnTabMaster" onclick="switchAdminTab('master')" style="display:none;background:#fef3c7;border-color:#d97706;">👑 Master Control</button>
       <button class="admin-tab-btn" id="btnTabSecurity" onclick="switchAdminTab('security')" style="display:none;background:#fee2e2;border-color:#dc2626;">🔒 Login Security</button>
+      <button class="admin-tab-btn" id="btnTabNewOrd" onclick="switchAdminTab('neworders')" style="display:none;background:#dcfce7;border-color:#16a34a;">🆕 New Orders</button>
+      <button class="admin-tab-btn" id="btnTabReturns" onclick="switchAdminTab('returns')" style="display:none;background:#fff7ed;border-color:#ea580c;">↩️ Return Orders</button>
       <button class="admin-tab-btn" id="btnTabAi" onclick="switchAdminTab('ai')" style="display:none;background:#ede9fe;border-color:#7c3aed;">🤖 AI Assistant</button>
     </div>
 
@@ -1202,6 +1218,18 @@ body.lang-hi{font-family:"Nirmala UI","Mangal","Noto Sans Devanagari",-apple-sys
         <span id="adminOrdersCountBadge">0 Orders</span>
       </div>
       <div id="adminMailboxContainer"></div>
+    </div>
+
+    <!-- 🆕 NEW ORDERS (all staff) -->
+    <div id="adminNewOrdSection" class="mailbox-card" style="display:none;padding:14px;">
+      <div class="mailbox-header" style="background:#fff;padding:0 0 10px 0;"><span><b>🆕 New orders (not yet delivered)</b></span><span id="newOrdCount"></span></div>
+      <div id="newOrdList"></div>
+    </div>
+
+    <!-- ↩️ RETURN ORDERS (all staff) -->
+    <div id="adminReturnSection" class="mailbox-card" style="display:none;padding:14px;">
+      <div class="mailbox-header" style="background:#fff;padding:0 0 10px 0;"><span><b>↩️ Return orders</b></span><span id="retCount"></span></div>
+      <div id="retList"></div>
     </div>
 
     <!-- 10. 🤖 AI ASSISTANT -->
@@ -2315,6 +2343,7 @@ function buildOrderCardHTML(matched) {
         ${matched.etaText ? `<div><b>Estimated Delivery:</b> ${matched.etaText}</div>` : ''}
         ${Number(matched.statusStep) === 4 ? rateButtonsHtml(matched) : ''}
         ${Number(matched.statusStep) === 4 ? returnFormHtml(matched, orders.indexOf(matched)) : ''}
+        ${matched.returnStatus ? returnStatusLabel(matched) : ''}
         <div><b>Ordered Items:</b> ${matched.items}</div>
         <div><b>Total:</b> ₹${matched.totalPayable.toLocaleString('en-IN')} (${matched.paymentMethod})</div>
       </div>
@@ -2395,6 +2424,8 @@ function openAdminPortal(role = "Super Admin") {
   btnMaster.style.display = role === 'Master Admin' ? 'inline-block' : 'none';
   document.getElementById('btnTabSecurity').style.display = ['Master Admin', 'Super Admin', 'Sub-Admin'].includes(role) ? 'inline-block' : 'none';
   document.getElementById('btnTabAi').style.display = role === 'Master Admin' ? 'inline-block' : 'none';
+  document.getElementById('btnTabNewOrd').style.display = 'inline-block';
+  document.getElementById('btnTabReturns').style.display = 'inline-block';
 
   // 1. SUPER ADMIN: Full Access
   if(role === "Super Admin" || role === "Master Admin") {
@@ -2479,6 +2510,8 @@ function switchAdminTab(tab) {
   document.getElementById('adminMailSection').style.display = tab === 'mail' ? 'block' : 'none';
   document.getElementById('adminMasterSection').style.display = tab === 'master' ? 'block' : 'none';
   document.getElementById('adminSecuritySection').style.display = tab === 'security' ? 'block' : 'none';
+  document.getElementById('adminNewOrdSection').style.display = tab === 'neworders' ? 'block' : 'none';
+  document.getElementById('adminReturnSection').style.display = tab === 'returns' ? 'block' : 'none';
   document.getElementById('adminAISection').style.display = (tab === 'ai' && typeof isMaster === 'function' && isMaster()) ? 'block' : 'none';
 
   document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -2489,6 +2522,8 @@ function switchAdminTab(tab) {
   if(tab === 'mail') renderMailAdmin();
   if(tab === 'master') renderMasterPanel();
   if(tab === 'security') renderSecurityPanel();
+  if(tab === 'neworders') renderNewOrders();
+  if(tab === 'returns') renderReturnOrders();
   if(tab === 'ai') renderAIPanel();
 }
 
@@ -3249,7 +3284,7 @@ function closeOrderDetailsModal() {
 function progressOrderStatus(idx) {
   if (orders[idx] && orders[idx].statusStep < 3) {
     orders[idx].statusStep += 1;
-    if(orders[idx].statusStep === 4) { orders[idx].deliveredTs = Date.now(); walletConfirmForOrder(orders[idx]); }
+    if(orders[idx].statusStep === 4) { orders[idx].deliveredTs = Date.now(); walletConfirmForOrder(orders[idx]); renderWalletBar(); }
     persistOrders();
     openOrderDetailsModal(idx);
     showToast("Order status successfully updated!", "success");
@@ -3278,6 +3313,7 @@ function verifyDeliveryCodePrompt(idx) {
     orders[idx].deliveredTs = Date.now();
     walletConfirmForOrder(orders[idx]);
     persistOrders();
+    renderWalletBar();
     closeOrderDetailsModal();
     showToast("PIN MATCHED! Order successfully marked as DELIVERED!", "success");
   } else {
@@ -3801,10 +3837,25 @@ function updateItemQuantity(id, delta) {
   }
 }
 
+function inStock(p) { return Number(p.stock) > 0; }
+let SHORT_BY = 'default';
+function sortProducts(list) {
+  const arr = list.slice();
+  const disc = p => (p.orig > 0 ? 1 - p.price / p.orig : 0);
+  switch(SHORT_BY) {
+    case 'price_asc': return arr.sort((a, b) => a.price - b.price);
+    case 'price_desc': return arr.sort((a, b) => b.price - a.price);
+    case 'rating': return arr.sort((a, b) => effRating(b) - effRating(a));
+    case 'discount': return arr.sort((a, b) => disc(b) - disc(a));
+    case 'newest': return arr.sort((a, b) => (b.id || 0) - (a.id || 0));
+    default: return arr;
+  }
+}
 function displayProducts(items) {
   const grid = document.getElementById('productGrid');
   const countLabel = document.getElementById('totalProductsCount');
   if(!grid) return;
+  items = sortProducts((items || []).filter(inStock));
   countLabel.innerText = `${items.length} items`;
 
   if(!items.length) {
@@ -3846,6 +3897,14 @@ function displayProducts(items) {
   }).join('');
 }
 
+function setShortBy(v) {
+  SHORT_BY = v;
+  const sel = document.getElementById('shortBySelect');
+  if(sel && sel.value !== v) sel.value = v;
+  const cur = document.getElementById('productSectionTitle');
+  const active = cur ? cur.innerText : 'Deals of the Day';
+  filterByCategory(active === 'Deals of the Day' ? 'All' : active);
+}
 function filterByCategory(cat) {
   document.querySelectorAll('#catNavList li').forEach(li => {
     li.classList.toggle('active', li.innerText === cat || (cat === 'All' && li.innerText === 'All Products'));
@@ -7892,6 +7951,48 @@ function staffDecideReturn(idx, decision) {
   }
   persistOrders();
   if(typeof renderMasterPanel === 'function') renderMasterPanel();
+}
+
+// ==========================================
+// 🆕 NEW ORDERS & ↩️ RETURN ORDERS (staff) + return status (customer)
+// ==========================================
+const ORDER_STEP_NAMES = ['', 'Order Placed', 'Packed', 'Out for Delivery', 'Delivered'];
+function renderNewOrders() {
+  const list = document.getElementById('newOrdList'), cnt = document.getElementById('newOrdCount');
+  if(!list) return;
+  const rows = orders.map((o, idx) => ({ o, idx })).filter(x => Number(x.o.statusStep) < 4);
+  if(cnt) cnt.textContent = rows.length + ' open';
+  list.innerHTML = rows.length ? rows.map(({ o, idx }) => `
+    <div class="mail-row" style="grid-template-columns:110px 1fr 110px 110px;" onclick="openOrderDetailsModal(${idx})">
+      <span class="mail-orderid">${esc(o.id)}</span>
+      <span><b>${esc(o.customerName)}</b> · ${esc(o.customerPhone)}<br><small style="color:#64748b">${esc(String(o.items || '').slice(0, 90))}</small></span>
+      <span>₹${Number(o.totalPayable || 0).toLocaleString('en-IN')}</span>
+      <span class="mail-status-pill st-${o.statusStep}">${ORDER_STEP_NAMES[o.statusStep] || ''}</span>
+    </div>`).join('') : '<div class="mail-empty">Koi naya order nahi hai.</div>';
+}
+function renderReturnOrders() {
+  const list = document.getElementById('retList'), cnt = document.getElementById('retCount');
+  if(!list) return;
+  const rows = orders.map((o, idx) => ({ o, idx })).filter(x => x.o.returnStatus);
+  if(cnt) cnt.textContent = rows.length + ' returns';
+  list.innerHTML = rows.length ? rows.map(({ o, idx }) => `
+    <div class="mail-row" style="grid-template-columns:110px 1fr 110px 120px;" onclick="openOrderDetailsModal(${idx})">
+      <span class="mail-orderid">${esc(o.id)}</span>
+      <span><b>${esc(o.customerName)}</b> · ${esc(o.customerPhone)}<br><small style="color:#92400e">Reason: ${esc(o.returnReason || '-')}</small></span>
+      <span>₹${Number(o.totalPayable || 0).toLocaleString('en-IN')}</span>
+      <span class="ret-status ${o.returnStatus === 'accepted' ? 'rs-ok' : o.returnStatus === 'rejected' ? 'rs-no' : 'rs-req'}">${esc(o.returnStatus)}</span>
+    </div>`).join('') : '<div class="mail-empty">Koi return request nahi hai.</div>';
+}
+
+// customer: return status row (always visible on a returned order)
+function returnStatusLabel(o) {
+  const map = {
+    requested: ['rs-req', '⏳ Return requested — team review kar rahi hai'],
+    accepted:  ['rs-ok',  '✅ Return accepted — points minus kiye gaye'],
+    rejected:  ['rs-no',  '❌ Return rejected'],
+  };
+  const m = map[o.returnStatus];
+  return m ? `<div class="ret-box"><b style="font-size:12px">↩️ Return status</b><br><span class="ret-status ${m[0]}">${m[1]}</span>${o.returnReason ? `<div style="font-size:11px;color:#64748b;margin-top:4px">Reason: ${esc(o.returnReason)}</div>` : ''}</div>` : '';
 }
 
 // SESSION RESTORE ON REFRESH
