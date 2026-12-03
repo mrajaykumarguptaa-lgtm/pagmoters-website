@@ -1000,10 +1000,7 @@ html[data-theme="dark"] #busyOverlay .busy-ring{background:#111a2e;border-color:
           <button type="submit" class="auth-btn-primary" id="signupBtn">Create Secure Account</button>
         </form>
         <div id="signupOtpBox" style="display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;">
-          <div class="sec-badge">📱 <b>OTP:</b> aapke mobile par 6 digit OTP bheja gaya hai.</div>
-          <input type="text" id="signupOtp" inputmode="numeric" maxlength="6" placeholder="6 digit OTP" autocomplete="one-time-code">
-          <button type="button" class="auth-btn-primary" onclick="signupVerifyOtp()">Verify OTP &amp; Create Account</button>
-          <div id="signupOtpMsg" class="auth-msg"></div>
+          <!--signup-otp-->
         </div>
         <div id="recaptcha-signup"></div>
         <div class="auth-switch">
@@ -1043,9 +1040,7 @@ html[data-theme="dark"] #busyOverlay .busy-ring{background:#111a2e;border-color:
         </form>
 
         <div id="forgotOtpBox" style="display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;">
-          <div class="sec-badge">📱 <b>OTP:</b> aapke mobile par 6 digit OTP bheja gaya hai.</div>
-          <input type="text" id="forgotOtp" inputmode="numeric" maxlength="6" placeholder="6 digit OTP" autocomplete="one-time-code">
-          <button type="button" class="auth-btn-primary" onclick="forgotVerifyOtp()">Verify OTP</button>
+          <!--forgot-otp-->
         </div>
         <div id="recaptcha-forgot"></div>
         <div id="forgotStep2Box" style="display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;">
@@ -3663,6 +3658,7 @@ function handleLoginSubmitCore(e) {
     if(user.pass === pass) {
       currentUser = user;
       persistCurrentUser();
+      checkPhoneVerification(currentUser);
       msg.className = "auth-msg ok";
       msg.innerText = "Login successful!";
       showToast(`Welcome back, ${user.name}!`, "success");
@@ -8271,6 +8267,7 @@ async function otpSendFor(phoneRaw, boxId, msgId) {
   try {
     await withBusy('OTP bhej rahe hain...', () => window.pagOtpSend(phone, boxId));
     setMsg('OTP aapke mobile par bheja gaya hai.', false);
+    otpStartTimer(msgId);
     return true;
   } catch(e) {
     setMsg('OTP nahi gaya: ' + (e.code || e.message), true);
@@ -8293,6 +8290,148 @@ async function otpVerifyFor(code, msgId, onOk) {
   }
 }
 
+// ---- OTP countdown (60s). Resend only after it reaches 0. Each send counts toward the 2-OTP limit.
+let _otpTick = null, _otpLeft = 0;
+function otpStartTimer(msgId) {
+  _otpLeft = 60;
+  if(_otpTick) clearInterval(_otpTick);
+  const paint = () => {
+    const el = document.getElementById('otpTimer');
+    if(!el) return;
+    if(_otpLeft > 0) { el.textContent = 'OTP ' + _otpLeft + ' second me dobara bhej sakte hain'; el.dataset.ready = '0'; }
+    else { el.textContent = 'OTP nahi mila? Dobara bhejein'; el.dataset.ready = '1'; }
+    const btn = document.getElementById('otpResendBtn');
+    if(btn) btn.disabled = _otpLeft > 0;
+  };
+  paint();
+  _otpTick = setInterval(() => { _otpLeft--; paint(); if(_otpLeft <= 0) { clearInterval(_otpTick); _otpTick = null; } }, 1000);
+}
+function otpBoxHtml(kind) {
+  return `<div class="otp-box">
+    <div class="sec-badge">📱 <b>OTP:</b> aapke mobile par 6 digit OTP bheja gaya hai.</div>
+    <input type="text" id="${kind}Otp" inputmode="numeric" maxlength="6" placeholder="6 digit OTP (paste kar sakte hain)" autocomplete="one-time-code" style="letter-spacing:4px;text-align:center;font-size:18px;">
+    <div id="otpTimer" style="font-size:12px;color:#64748b;margin:6px 0;"></div>
+    <button type="button" class="auth-btn-primary" onclick="${kind === 'signup' ? 'signupVerifyOtp()' : 'forgotVerifyOtp()'}">Verify OTP</button>
+    <button type="button" id="otpResendBtn" class="auth-btn-primary" style="background:#475569;margin-top:6px;" onclick="otpResend('${kind}')" disabled>Resend OTP</button>
+  </div>`;
+}
+function otpResend(kind) {
+  const lock = otpLockedFor();
+  if(lock > 0) { showToast('OTP limit khatam. ' + fmtLeft(lock) + ' baad try karein.', 'error'); return; }
+  if(kind === 'signup') {
+    const p = document.getElementById('regPhone').value;
+    otpSendFor(p, 'recaptcha-signup', 'signupOtpMsg');
+  } else {
+    const u = userVerifying;
+    if(u) otpSendFor(u.phone, 'recaptcha-forgot', 'forgotMsg');
+  }
+}
+
+// ==========================================
+// 📱 NEW: OLD ACCOUNT MOBILE VERIFICATION (3 days) + 19-MINUTE REVIEW POPUP
+// ==========================================
+const VERIFY_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
+const REVIEW_POPUP_MS = 19 * 60 * 1000;
+function accountVerifiedFlag(u) { return !!(u && u.phoneVerified); }
+// called after login: if the account is not phone-verified, start the 3-day countdown and ask for OTP
+function checkPhoneVerification(u) {
+  if(!u || u.isAdmin || accountVerifiedFlag(u)) return;
+  if(!u.verifyDeadline) {
+    u.verifyDeadline = Date.now() + VERIFY_GRACE_MS;
+    try { const all = JSON.parse(localStorage.getItem('pag_users_db')) || []; const i = all.findIndex(x => cleanPhone(x.phone) === cleanPhone(u.phone)); if(i > -1) { all[i].verifyDeadline = u.verifyDeadline; localStorage.setItem('pag_users_db', JSON.stringify(all)); } } catch(e) {}
+  }
+  if(Date.now() > u.verifyDeadline) {
+    u.isBlocked = true;
+    try { const all = JSON.parse(localStorage.getItem('pag_users_db')) || []; const i = all.findIndex(x => cleanPhone(x.phone) === cleanPhone(u.phone)); if(i > -1) { all[i].isBlocked = true; localStorage.setItem('pag_users_db', JSON.stringify(all)); } } catch(e) {}
+    showToast('Mobile verify nahi hua. Account block ho gaya. Support se sampark karein.', 'error');
+    handleUserLogout();
+    return;
+  }
+  showVerifyPopup(u);
+}
+let _verifyUser = null;
+function showVerifyPopup(u) {
+  _verifyUser = u;
+  const left = Math.max(0, Math.ceil((u.verifyDeadline - Date.now()) / 3600000));
+  let el = document.getElementById('verifyPopup');
+  if(!el) {
+    el = document.createElement('div');
+    el.id = 'verifyPopup';
+    el.className = 'overlay show';
+    el.innerHTML = `<div class="modal-track" style="max-width:420px">
+      <div class="modal-head"><h3>📱 Mobile number verify karein</h3></div>
+      <div class="modal-body">
+        <p style="font-size:13px">Aapka account abhi tak mobile OTP se verify nahi hua. <b>${left} ghante</b> ke andar verify karein, warna account block ho jayega.</p>
+        <button type="button" class="auth-btn-primary" onclick="verifySendNow()">OTP bhejein</button>
+        <div id="verifyBox" style="margin-top:8px"></div>
+        <div id="verifyMsg" class="auth-msg"></div>
+      </div></div>`;
+    document.body.appendChild(el);
+  } else { el.classList.add('show'); el.style.display = 'flex'; }
+  document.getElementById('verifyBox').innerHTML = '';
+  document.getElementById('verifyMsg').className = 'auth-msg';
+}
+function closeVerifyPopup() { const el = document.getElementById('verifyPopup'); if(el) el.style.display = 'none'; }
+async function verifySendNow() {
+  if(!_verifyUser) return;
+  const ok = await otpSendFor(_verifyUser.phone, 'recaptcha-verify', 'verifyMsg');
+  if(!ok) return;
+  document.getElementById('verifyBox').innerHTML = `<input type="text" id="verifyOtp" inputmode="numeric" maxlength="6" placeholder="6 digit OTP" style="letter-spacing:4px;text-align:center;font-size:18px;width:100%;padding:8px;border:1px solid var(--line);border-radius:4px;">
+    <button type="button" class="auth-btn-primary" onclick="verifyConfirmNow()" style="margin-top:6px">Verify</button>`;
+}
+function verifyConfirmNow() {
+  const code = document.getElementById('verifyOtp').value;
+  otpVerifyFor(code, 'verifyMsg', () => {
+    const u = _verifyUser;
+    u.phoneVerified = true; u.verifyDeadline = null;
+    try { const all = JSON.parse(localStorage.getItem('pag_users_db')) || []; const i = all.findIndex(x => cleanPhone(x.phone) === cleanPhone(u.phone)); if(i > -1) { all[i].phoneVerified = true; all[i].verifyDeadline = null; localStorage.setItem('pag_users_db', JSON.stringify(all)); } } catch(e) {}
+    closeVerifyPopup();
+    showToast('Mobile verify ho gaya. Dhanyavaad!', 'success');
+  });
+}
+
+// ---- 19-minute review popup for customers who have a delivered order (shows when the site is in use)
+let _reviewTimerId = null;
+function reviewPendingItems() {
+  if(!currentUser || currentUser.isAdmin) return [];
+  let all = []; try { all = JSON.parse(localStorage.getItem('pag_orders_db')) || []; } catch(e) {}
+  const ph = cleanPhone(currentUser.phone);
+  const out = [];
+  all.filter(o => cleanPhone(o.customerPhone) === ph && Number(o.statusStep) === 4).forEach(o => {
+    (o.itemList || []).forEach(it => {
+      const p = catalog.find(x => x.id == it.id);
+      if(p && !myReviewFor(p.id)) out.push({ id: p.id, name: p.name });
+    });
+  });
+  return out;
+}
+function maybeShowReviewPopup() {
+  if(!currentUser || currentUser.isAdmin) return;
+  if(document.getElementById('verifyPopup') && document.getElementById('verifyPopup').style.display !== 'none' && document.getElementById('verifyPopup').classList.contains('show')) return;
+  const items = reviewPendingItems();
+  if(!items.length) return;
+  const it = items[0];
+  let el = document.getElementById('reviewPopup');
+  if(!el) {
+    el = document.createElement('div');
+    el.id = 'reviewPopup';
+    el.className = 'overlay';
+    el.innerHTML = `<div class="modal-track" style="max-width:380px">
+      <div class="modal-head"><h3>⭐ Product review dein</h3><button class="btn-close" onclick="closeReviewPopup()">✕</button></div>
+      <div class="modal-body"><p id="reviewPopupText" style="font-size:13px"></p>
+        <button type="button" class="auth-btn-primary" id="reviewPopupBtn">Review dein</button></div></div>`;
+    document.body.appendChild(el);
+  }
+  document.getElementById('reviewPopupText').textContent = `Aapne "${it.name}" kharida tha. Kaisa laga? Ek review dein, dusre customers ki madad hogi.`;
+  document.getElementById('reviewPopupBtn').onclick = () => { closeReviewPopup(); openProductDetail(it.id, true); };
+  el.classList.add('show'); el.style.display = 'flex';
+}
+function closeReviewPopup() { const el = document.getElementById('reviewPopup'); if(el) el.style.display = 'none'; }
+function startReviewPopupTimer() {
+  if(_reviewTimerId) clearInterval(_reviewTimerId);
+  _reviewTimerId = setInterval(maybeShowReviewPopup, REVIEW_POPUP_MS);
+}
+
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
   displayProducts(catalog);
@@ -8303,6 +8442,10 @@ window.addEventListener('DOMContentLoaded', () => {
   initPinCheckBar();
   initSiteEditor();
   seedRsdProducts();
+  startReviewPopupTimer();
+  if(currentUser && !currentUser.isAdmin) checkPhoneVerification(currentUser);
+  document.querySelectorAll('#signupOtpBox').forEach(b=>{ b.innerHTML = otpBoxHtml('signup'); });
+  document.querySelectorAll('#forgotOtpBox').forEach(b=>{ b.innerHTML = otpBoxHtml('forgot'); });
   applyThemeMode();
   renderWalletBar();
   setLang(CUR_LANG);
