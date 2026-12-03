@@ -715,10 +715,20 @@ html[data-theme="dark"] footer{background:#050a14;color:#9ca3af}
   #walletBar .wb-item{min-width:0;flex:1 1 45%}
   #walletBar .wb-btn{width:100%;margin-left:0;text-align:center}
 }
+/* 🌀 BUSY SPINNER (NEW): shows while the site is doing something */
+#busyOverlay{position:fixed;inset:0;background:rgba(15,23,42,.18);z-index:99998;display:none;align-items:center;justify-content:center;pointer-events:all}
+#busyOverlay.show{display:flex}
+#busyOverlay .busy-ring{width:54px;height:54px;border-radius:50%;border:5px solid #e2e8f0;border-top-color:var(--fk-blue);animation:busySpin .8s linear infinite;box-shadow:0 4px 18px rgba(0,0,0,.18);background:#fff}
+#busyOverlay .busy-msg{position:absolute;margin-top:90px;background:#1e293b;color:#fff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:14px}
+@keyframes busySpin{to{transform:rotate(360deg)}}
+html[data-theme="dark"] #busyOverlay .busy-ring{background:#111a2e;border-color:#26324a;border-top-color:#4c8dff}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "PAG Moters", "description": "EV spare parts, lithium batteries, fast chargers, helmets, mobile charging cables, earphones and bike accessories.", "url": "https://pagmoters.online/", "telephone": "", "priceRange": "₹₹", "openingHours": "Mo-Su 09:00-21:00", "areaServed": [{"@type": "City", "name": "Ulhasnagar"}, {"@type": "City", "name": "Kalyan"}, {"@type": "City", "name": "Thane"}, {"@type": "City", "name": "Dombivli"}, {"@type": "City", "name": "Bhiwandi"}], "knowsAbout": ["EV battery", "scooter charger", "scooty battery", "mobile accessories", "earphones", "mobile charging cable", "helmets", "bike covers"]}</script>
 </head>
 <body>
+
+<!-- 🌀 BUSY SPINNER -->
+<div id="busyOverlay" aria-live="polite" aria-busy="true"><div class="busy-ring"></div><div class="busy-msg" id="busyMsg">Please wait...</div></div>
 
 <!-- TOAST NOTIFICATION CONTAINER -->
 <div id="toastContainer"></div>
@@ -987,8 +997,15 @@ html[data-theme="dark"] footer{background:#050a14;color:#9ca3af}
             <label>Secret Security Answer</label>
             <input type="text" id="regSecA" placeholder="Type answer" required>
           </div>
-          <button type="submit" class="auth-btn-primary">Create Secure Account</button>
+          <button type="submit" class="auth-btn-primary" id="signupBtn">Create Secure Account</button>
         </form>
+        <div id="signupOtpBox" style="display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;">
+          <div class="sec-badge">📱 <b>OTP:</b> aapke mobile par 6 digit OTP bheja gaya hai.</div>
+          <input type="text" id="signupOtp" inputmode="numeric" maxlength="6" placeholder="6 digit OTP" autocomplete="one-time-code">
+          <button type="button" class="auth-btn-primary" onclick="signupVerifyOtp()">Verify OTP &amp; Create Account</button>
+          <div id="signupOtpMsg" class="auth-msg"></div>
+        </div>
+        <div id="recaptcha-signup"></div>
         <div class="auth-switch">
           Existing user? <a onclick="openAuthModal('login')">Log in</a>
         </div>
@@ -1025,6 +1042,12 @@ html[data-theme="dark"] footer{background:#050a14;color:#9ca3af}
           <button type="submit" class="auth-btn-primary">Verify Account</button>
         </form>
 
+        <div id="forgotOtpBox" style="display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;">
+          <div class="sec-badge">📱 <b>OTP:</b> aapke mobile par 6 digit OTP bheja gaya hai.</div>
+          <input type="text" id="forgotOtp" inputmode="numeric" maxlength="6" placeholder="6 digit OTP" autocomplete="one-time-code">
+          <button type="button" class="auth-btn-primary" onclick="forgotVerifyOtp()">Verify OTP</button>
+        </div>
+        <div id="recaptcha-forgot"></div>
         <div id="forgotStep2Box" style="display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;">
           <form class="auth-form" onsubmit="handleForgotStep2(event)">
             <div class="sec-badge">🔒 <b>Identity Verification:</b> Please answer your secret question.</div>
@@ -1783,6 +1806,30 @@ html[data-theme="dark"] footer{background:#050a14;color:#9ca3af}
   </div>
 </div>
 
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+const PAG_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC2_CY_vjuQMiPgnyQn9RtBjNBGD5z8aWI",
+  authDomain: "pag-otp-953ae.firebaseapp.com",
+  projectId: "pag-otp-953ae",
+  appId: "1:134936189174:web:f6673e268af889b350b4d7"
+};
+let _pagAuth = null, _pagConfirm = null, _pagVerifier = null;
+function pagAuth(){ if(!_pagAuth){ _pagAuth = getAuth(initializeApp(PAG_FIREBASE_CONFIG)); } return _pagAuth; }
+window.pagOtpSend = async function(phone, containerId){
+  const auth = pagAuth();
+  if(!_pagVerifier){ _pagVerifier = new RecaptchaVerifier(auth, containerId, { size: 'invisible' }); }
+  _pagConfirm = await signInWithPhoneNumber(auth, '+91' + phone, _pagVerifier);
+  return true;
+};
+window.pagOtpCheck = async function(code){
+  if(!_pagConfirm) throw new Error('OTP pehle bhejna hoga.');
+  const cred = await _pagConfirm.confirm(code);
+  return cred.user;
+};
+window.pagOtpReset = function(){ _pagConfirm = null; if(_pagVerifier){ try{ _pagVerifier.clear(); }catch(e){} _pagVerifier = null; } };
+</script>
 <script>
 // ==========================================================
 // ☁️ CLOUD SYNC  (same data on desktop, mobile, every device)
@@ -2345,6 +2392,9 @@ function closeTrackModal() {
 }
 
 function performOrderSearch() {
+  busyFor('Tracking order...', () => _performOrderSearchCore());
+}
+function _performOrderSearchCore() {
   try { orders = JSON.parse(localStorage.getItem('pag_orders_db')) || []; } catch(e){ orders = []; }
   
   const rawInput = document.getElementById('trackInput').value.trim();
@@ -3631,6 +3681,26 @@ function handleLoginSubmitCore(e) {
 
 function handleSignupSubmit(e) {
   e.preventDefault();
+  // customers must verify the mobile by OTP first (staff/admin numbers are not affected)
+  const _p = cleanPhone(document.getElementById('regPhone').value.trim());
+  if(_p !== ADMIN_PHONE && !teamMembers.some(t => cleanPhone(t.phone) === _p)) {
+    window._pendingSignupEvent = e;
+    otpSendFor(_p, 'recaptcha-signup', 'signupOtpMsg').then(ok => {
+      if(ok) { document.getElementById('signupOtpBox').style.display = 'block'; document.getElementById('signupBtn').style.display = 'none'; }
+    });
+    return;
+  }
+  signupCreateAccount(e);
+}
+function signupVerifyOtp() {
+  const code = document.getElementById('signupOtp').value;
+  otpVerifyFor(code, 'signupOtpMsg', () => {
+    document.getElementById('signupOtpBox').style.display = 'none';
+    document.getElementById('signupBtn').style.display = '';
+    signupCreateAccount(window._pendingSignupEvent || { preventDefault(){} });
+  });
+}
+function signupCreateAccount(e) {
   const name = document.getElementById('regName').value.trim();
   const email = document.getElementById('regEmail').value.trim().toLowerCase();
   const rawPhone = document.getElementById('regPhone').value.trim();
@@ -3713,6 +3783,15 @@ function handleForgotStep1(e) {
   }
 
   userVerifying = user;
+  // 7-hour / 2-OTP limit also applies here; OTP must be verified before the secret question
+  otpSendFor(user.phone, 'recaptcha-forgot', 'forgotMsg').then(ok => {
+    if(!ok) return;
+    document.getElementById('forgotStep1Form').style.display = 'none';
+    document.getElementById('forgotOtpBox').style.display = 'block';
+  });
+  msg.className = "auth-msg ok";
+  msg.innerText = `Account located for ${user.name}. OTP bheja ja raha hai...`;
+  return;
   msg.className = "auth-msg ok";
   msg.innerText = `Account located for ${user.name}. Please answer below.`;
 
@@ -3721,6 +3800,15 @@ function handleForgotStep1(e) {
   document.getElementById('forgotStep2Box').style.display = 'block';
 }
 
+function forgotVerifyOtp() {
+  const code = document.getElementById('forgotOtp').value;
+  otpVerifyFor(code, 'forgotMsg', () => {
+    document.getElementById('forgotOtpBox').style.display = 'none';
+    document.getElementById('displaySecQuestion').innerText = userVerifying.secQuestion || "What is your secret key?";
+    document.getElementById('forgotStep2Box').style.display = 'block';
+    document.getElementById('forgotMsg').innerText = 'OTP verified. Ab secret question ka jawab dein.';
+  });
+}
 function handleForgotStep2(e) {
   e.preventDefault();
   const ans = document.getElementById('verifySecAnswer').value.trim().toLowerCase();
@@ -3839,6 +3927,9 @@ function makeButtonHtml(id, qty, stock = 10) {
 
 // 🔒 STRICT LOGIN CHECK BEFORE ADD TO CART
 function handleAddToCartAnimation(id, btn) {
+  busyFor('Adding to cart...', () => _addToCartCore(id, btn));
+}
+function _addToCartCore(id, btn) {
   if (!currentUser) {
     showToast("Please log in first to add products to the cart!", "error");
     openAuthModal('login');
@@ -3971,7 +4062,7 @@ function displayProducts(items) {
 }
 
 function setShortBy(v) {
-  SHORT_BY = v;
+  busyFor('Sorting...', () => {}); SHORT_BY = v;
   const sel = document.getElementById('shortBySelect');
   if(sel && sel.value !== v) sel.value = v;
   const cur = document.getElementById('productSectionTitle');
@@ -3979,6 +4070,9 @@ function setShortBy(v) {
   filterByCategory(active === 'Deals of the Day' ? 'All' : active);
 }
 function filterByCategory(cat) {
+  busyFor('Loading products...', () => _filterByCategoryCore(cat));
+}
+function _filterByCategoryCore(cat) {
   document.querySelectorAll('#catNavList li').forEach(li => {
     li.classList.toggle('active', li.innerText === cat || (cat === 'All' && li.innerText === 'All Products'));
   });
@@ -3989,7 +4083,7 @@ function filterByCategory(cat) {
 
 function liveSearch() {
   const query = document.getElementById('searchQuery').value.toLowerCase().trim();
-  displayProducts(catalog.filter(p => p.name.toLowerCase().includes(query) || p.cat.toLowerCase().includes(query)));
+  busyFor('Searching...', () => displayProducts(catalog.filter(p => p.name.toLowerCase().includes(query) || p.cat.toLowerCase().includes(query))));
 }
 
 function toggleCartDrawer(open) {
@@ -4118,6 +4212,9 @@ function renderCartDrawerContent() {
 // 🔒 STRICT LOGIN CHECK BEFORE ORDER PLACEMENT
 function processOrderPlacement(e) {
   e.preventDefault();
+  busyFor('Placing your order...', () => _processOrderCore(e));
+}
+function _processOrderCore(e) {
 
   if (!currentUser) {
     showToast("Please log in first to place an order!", "error");
@@ -8109,6 +8206,91 @@ function returnStatusLabel(o) {
   };
   const m = map[o.returnStatus];
   return m ? `<div class="ret-box"><b style="font-size:12px">↩️ Return status</b><br><span class="ret-status ${m[0]}">${m[1]}</span>${o.returnReason ? `<div style="font-size:11px;color:#64748b;margin-top:4px">Reason: ${esc(o.returnReason)}</div>` : ''}</div>` : '';
+}
+
+// ==========================================
+// 🌀 NEW: BUSY SPINNER (shows while work is in progress, min 0.6s, stays until finished)
+// ==========================================
+const BUSY_MIN_MS = 600;
+let _busyCount = 0, _busyShownAt = 0, _busyHideTimer = null;
+function busyStart(msg) {
+  _busyCount++;
+  const el = document.getElementById('busyOverlay');
+  if(!el) return;
+  if(msg) { const m = document.getElementById('busyMsg'); if(m) m.textContent = msg; }
+  if(_busyHideTimer) { clearTimeout(_busyHideTimer); _busyHideTimer = null; }
+  if(!el.classList.contains('show')) { el.classList.add('show'); _busyShownAt = Date.now(); }
+}
+function busyEnd() {
+  _busyCount = Math.max(0, _busyCount - 1);
+  if(_busyCount > 0) return;
+  const el = document.getElementById('busyOverlay');
+  if(!el) return;
+  const wait = Math.max(0, BUSY_MIN_MS - (Date.now() - _busyShownAt));
+  _busyHideTimer = setTimeout(() => { if(_busyCount === 0) el.classList.remove('show'); _busyHideTimer = null; }, wait);
+}
+// run any async task with the spinner
+async function withBusy(msg, fn) {
+  busyStart(msg);
+  try { return await fn(); } finally { busyEnd(); }
+}
+// short user actions: show spinner for the action's duration (min 0.6s)
+function busyFor(msg, fn) {
+  busyStart(msg);
+  try { const r = fn(); return r; } finally { setTimeout(busyEnd, 0); }
+}
+
+// ==========================================
+// 🔐 NEW: OTP for customers (signup + forgot password). Max 2 OTPs, then 7 hours lock.
+// ==========================================
+const OTP_MAX = 2;
+const OTP_LOCK_MS = 7 * 60 * 60 * 1000;
+function otpState() { try { return JSON.parse(localStorage.getItem('pag_otp_limit')) || { count: 0, lockUntil: 0 }; } catch(e) { return { count: 0, lockUntil: 0 }; } }
+function saveOtpState(st) { try { localStorage.setItem('pag_otp_limit', JSON.stringify(st)); } catch(e) {} }
+function otpLockedFor() {
+  const st = otpState();
+  if(st.lockUntil && st.lockUntil > Date.now()) return st.lockUntil - Date.now();
+  if(st.lockUntil && st.lockUntil <= Date.now()) saveOtpState({ count: 0, lockUntil: 0 });
+  return 0;
+}
+function fmtLeft(ms) { const m = Math.ceil(ms / 60000); return Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; }
+function otpRecordUse() {
+  const st = otpState();
+  st.count = (st.count || 0) + 1;
+  if(st.count >= OTP_MAX) { st.lockUntil = Date.now() + OTP_LOCK_MS; st.count = 0; }
+  saveOtpState(st);
+}
+// Send OTP to a customer mobile (checks the lock first)
+async function otpSendFor(phoneRaw, boxId, msgId) {
+  const phone = cleanPhone(phoneRaw);
+  const msg = document.getElementById(msgId);
+  const setMsg = (t, err) => { if(msg){ msg.className = 'auth-msg ' + (err ? 'err' : 'ok'); msg.textContent = t; } };
+  const lock = otpLockedFor();
+  if(lock > 0) { setMsg('OTP limit khatam. ' + fmtLeft(lock) + ' baad dobara try karein.', true); return false; }
+  if(!/^[6-9][0-9]{9}$/.test(phone)) { setMsg('Sahi 10 digit mobile number daalein.', true); return false; }
+  try {
+    await withBusy('OTP bhej rahe hain...', () => window.pagOtpSend(phone, boxId));
+    setMsg('OTP aapke mobile par bheja gaya hai.', false);
+    return true;
+  } catch(e) {
+    setMsg('OTP nahi gaya: ' + (e.code || e.message), true);
+    window.pagOtpReset();
+    return false;
+  }
+}
+// Verify the OTP. Each successful verification counts as one OTP use.
+async function otpVerifyFor(code, msgId, onOk) {
+  const msg = document.getElementById(msgId);
+  const setMsg = (t, err) => { if(msg){ msg.className = 'auth-msg ' + (err ? 'err' : 'ok'); msg.textContent = t; } };
+  if(!/^[0-9]{6}$/.test(String(code).trim())) { setMsg('6 digit OTP daalein.', true); return; }
+  try {
+    await withBusy('OTP check ho raha hai...', () => window.pagOtpCheck(String(code).trim()));
+    otpRecordUse();
+    window.pagOtpReset();
+    onOk();
+  } catch(e) {
+    setMsg('Galat OTP. Dobara try karein.', true);
+  }
 }
 
 // SESSION RESTORE ON REFRESH
