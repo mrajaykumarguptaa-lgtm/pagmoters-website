@@ -8268,13 +8268,17 @@ async function otpSendFor(phoneRaw, boxId, msgId) {
   const lock = otpLockedFor();
   if(lock > 0) { setMsg('OTP limit khatam. ' + fmtLeft(lock) + ' baad dobara try karein.', true); return false; }
   if(!/^[6-9][0-9]{9}$/.test(phone)) { setMsg('Sahi 10 digit mobile number daalein.', true); return false; }
+  if(typeof window.pagOtpSend !== 'function') {
+    setMsg('OTP service abhi load nahi hui. Internet check karke page refresh karein.', true);
+    return false;
+  }
   try {
     await withBusy('OTP bhej rahe hain...', () => window.pagOtpSend(phone, boxId));
     setMsg('OTP aapke mobile par bheja gaya hai.', false);
     otpStartTimer(msgId);
     return true;
   } catch(e) {
-    setMsg('OTP nahi gaya: ' + (e.code || e.message), true);
+    setMsg('OTP nahi gaya: ' + (e.code || '') + ' ' + (e.message || '') , true);
     window.pagOtpReset();
     return false;
   }
