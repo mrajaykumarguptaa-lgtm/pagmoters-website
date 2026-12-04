@@ -1814,7 +1814,11 @@ let _pagAuth = null, _pagConfirm = null, _pagVerifier = null;
 function pagAuth(){ if(!_pagAuth){ _pagAuth = getAuth(initializeApp(PAG_FIREBASE_CONFIG)); } return _pagAuth; }
 window.pagOtpSend = async function(phone, containerId){
   const auth = pagAuth();
-  if(!_pagVerifier){ _pagVerifier = new RecaptchaVerifier(auth, containerId, { size: 'invisible' }); }
+  // a real, always-present hidden div for reCAPTCHA (created on demand)
+  let box = document.getElementById('pagRecaptchaBox');
+  if(!box){ box = document.createElement('div'); box.id = 'pagRecaptchaBox'; box.style.display = 'none'; document.body.appendChild(box); }
+  if(_pagVerifier){ try{ _pagVerifier.clear(); }catch(e){} _pagVerifier = null; }
+  _pagVerifier = new RecaptchaVerifier(auth, 'pagRecaptchaBox', { size: 'invisible' });
   _pagConfirm = await signInWithPhoneNumber(auth, '+91' + phone, _pagVerifier);
   return true;
 };
@@ -8363,6 +8367,7 @@ function showVerifyPopup(u) {
       <div class="modal-body">
         <p style="font-size:13px">Aapka account abhi tak mobile OTP se verify nahi hua. <b>${left} ghante</b> ke andar verify karein, warna account block ho jayega.</p>
         <button type="button" class="auth-btn-primary" onclick="verifySendNow()">OTP bhejein</button>
+        <button type="button" class="auth-btn-primary" style="background:#475569;margin-top:6px;" onclick="closeVerifyPopup()">Baad me (Skip)</button>
         <div id="verifyBox" style="margin-top:8px"></div>
         <div id="verifyMsg" class="auth-msg"></div>
       </div></div>`;
@@ -8397,7 +8402,7 @@ function reviewPendingItems() {
   let all = []; try { all = JSON.parse(localStorage.getItem('pag_orders_db')) || []; } catch(e) {}
   const ph = cleanPhone(currentUser.phone);
   const out = [];
-  all.filter(o => cleanPhone(o.customerPhone) === ph && Number(o.statusStep) === 4).forEach(o => {
+  all.filter(o => cleanPhone(o.customerPhone) === ph && (Number(o.statusStep) === 4 || o.returnStatus)).forEach(o => {
     (o.itemList || []).forEach(it => {
       const p = catalog.find(x => x.id == it.id);
       if(p && !myReviewFor(p.id)) out.push({ id: p.id, name: p.name });
@@ -8419,7 +8424,8 @@ function maybeShowReviewPopup() {
     el.innerHTML = `<div class="modal-track" style="max-width:380px">
       <div class="modal-head"><h3>⭐ Product review dein</h3><button class="btn-close" onclick="closeReviewPopup()">✕</button></div>
       <div class="modal-body"><p id="reviewPopupText" style="font-size:13px"></p>
-        <button type="button" class="auth-btn-primary" id="reviewPopupBtn">Review dein</button></div></div>`;
+        <button type="button" class="auth-btn-primary" id="reviewPopupBtn">Review dein</button>
+        <button type="button" class="auth-btn-primary" style="background:#475569;margin-top:6px;" onclick="closeReviewPopup()">Skip</button></div></div>`;
     document.body.appendChild(el);
   }
   document.getElementById('reviewPopupText').textContent = `Aapne "${it.name}" kharida tha. Kaisa laga? Ek review dein, dusre customers ki madad hogi.`;
