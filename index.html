@@ -722,6 +722,17 @@ html[data-theme="dark"] footer{background:#050a14;color:#9ca3af}
 #busyOverlay .busy-msg{position:absolute;margin-top:90px;background:#1e293b;color:#fff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:14px}
 @keyframes busySpin{to{transform:rotate(360deg)}}
 html[data-theme="dark"] #busyOverlay .busy-ring{background:#111a2e;border-color:#26324a;border-top-color:#4c8dff}
+/* 👤 CUSTOMER PROFILE (NEW) */
+.prof-box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:10px 0}
+.prof-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.prof-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#e2e8f0;border:2px solid var(--line)}
+.prof-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prof-grid label{font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:2px}
+.prof-grid input,.prof-grid textarea,.prof-grid select{width:100%;border:1px solid var(--line);border-radius:4px;padding:7px;font:inherit;font-size:12px;background:#fff}
+.prof-full{grid-column:1/-1}
+@media (max-width:600px){.prof-grid{grid-template-columns:1fr}}
+html[data-theme="dark"] .prof-box{background:#111a2e}
+html[data-theme="dark"] .prof-grid input,html[data-theme="dark"] .prof-grid textarea,html[data-theme="dark"] .prof-grid select{background:#0f1a2e;color:#e5e7eb}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "PAG Moters", "description": "EV spare parts, lithium batteries, fast chargers, helmets, mobile charging cables, earphones and bike accessories.", "url": "https://pagmoters.online/", "telephone": "", "priceRange": "₹₹", "openingHours": "Mo-Su 09:00-21:00", "areaServed": [{"@type": "City", "name": "Ulhasnagar"}, {"@type": "City", "name": "Kalyan"}, {"@type": "City", "name": "Thane"}, {"@type": "City", "name": "Dombivli"}, {"@type": "City", "name": "Bhiwandi"}], "knowsAbout": ["EV battery", "scooter charger", "scooty battery", "mobile accessories", "earphones", "mobile charging cable", "helmets", "bike covers"]}</script>
 </head>
@@ -1448,6 +1459,14 @@ html[data-theme="dark"] #busyOverlay .busy-ring{background:#111a2e;border-color:
         <button type="button" style="background:var(--fk-blue);" onclick="pagSyncTestUrl()">🔌 Test Connection</button>
         <button type="button" style="background:#16a34a;" onclick="pagSyncUploadAll()">⬆️ Upload this device data to Cloud</button>
         <button type="button" style="background:#7c3aed;" onclick="pagSyncPullNow()">⬇️ Pull latest from Cloud</button>
+      </div>
+
+      <h4 class="master-h"><span>👤 Customer Profiles (view &amp; edit)</span></h4>
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead><tr><th>Photo</th><th>Customer</th><th>DOB</th><th>Address</th><th>Resume</th><th>Filled</th><th>Action</th></tr></thead>
+          <tbody id="profilesBody"></tbody>
+        </table>
       </div>
 
       <h4 class="master-h"><span>🌓 Light / Dark Mode</span></h4>
@@ -2605,7 +2624,7 @@ function switchAdminTab(tab) {
 
   if(tab === 'chat') renderChatView();
   if(tab === 'mail') renderMailAdmin();
-  if(tab === 'master') renderMasterPanel();
+  if(tab === 'master') { renderMasterPanel(); renderProfilesAdmin(); }
   if(tab === 'security') renderSecurityPanel();
   if(tab === 'neworders') renderNewOrders();
   if(tab === 'returns') renderReturnOrders();
@@ -3625,6 +3644,7 @@ function handleLoginSubmitCore(e) {
     if(user.pass === pass) {
       currentUser = user;
       persistCurrentUser();
+      setTimeout(maybeShowReviewPopup, 1500);
       msg.className = "auth-msg ok";
       msg.innerText = "Login successful!";
       showToast(`Welcome back, ${user.name}!`, "success");
@@ -3788,6 +3808,7 @@ function syncAuthUI() {
         <button class="user-menu-btn">👤 ${currentUser.name.split(' ')[0]} ▾</button>
         <div class="user-dropdown">
           ${currentUser.isAdmin ? `<a onclick="openAdminPortal('${currentUser.role || 'Super Admin'}')" style="color:#d97706;font-weight:700;">⚙️ Workspace</a>` : ''}
+          <a onclick="openProfileModal()">👤 My profile</a>
           <a onclick="openMyOrdersModal()">📋 My Orders</a>
           <a onclick="openTrackModal()">📦 Track Order</a>
           <a onclick="openAuthModal('mandatory_security')">Update Security</a>
@@ -8209,7 +8230,140 @@ function maybeShowReviewPopup() {
 function closeReviewPopup() { const el = document.getElementById('reviewPopup'); if(el) el.style.display = 'none'; }
 function startReviewPopupTimer() {
   if(_reviewTimerId) clearInterval(_reviewTimerId);
+  // check now (after login / reload), then again every 19 minutes
+  setTimeout(maybeShowReviewPopup, 2500);
   _reviewTimerId = setInterval(maybeShowReviewPopup, REVIEW_POPUP_MS);
+}
+
+// ==========================================
+// 👤 NEW: CUSTOMER PROFILE (all optional). Master can view and edit.
+// fields: photo, dateOfBirth, additionalAddresses, resume (short bio), gender, city
+// ==========================================
+function profileOf(u) { return (u && u.profile) ? u.profile : {}; }
+function saveUserProfile(phone, profile) {
+  const key = cleanPhone(phone);
+  try {
+    const all = JSON.parse(localStorage.getItem('pag_users_db')) || [];
+    const i = all.findIndex(x => cleanPhone(x.phone) === key);
+    if(i > -1) { all[i].profile = profile; localStorage.setItem('pag_users_db', JSON.stringify(all)); }
+  } catch(e) {}
+  if(currentUser && cleanPhone(currentUser.phone) === key) { currentUser.profile = profile; persistCurrentUser(); }
+  if(typeof renderMasterPanel === 'function') renderMasterPanel();
+}
+function profilePhotoFromFile(e, cb) {
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 240, sc = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(f);
+}
+function openProfileModal() {
+  if(!currentUser || currentUser.isAdmin) { openAuthModal('login'); return; }
+  const p = profileOf(currentUser);
+  const addrs = Array.isArray(p.addresses) ? p.addresses : [];
+  const box = document.getElementById('mailViewBody'), title = document.getElementById('mailViewTitle');
+  if(title) title.textContent = '👤 My profile (optional)';
+  const mv = document.getElementById('mailViewModalOverlay');
+  if(mv && mv.parentElement !== document.body) document.body.appendChild(mv);
+  if(mv) { const bx = mv.querySelector('.edit-modal-box'); if(bx){ bx.style.width='min(560px,95%)'; bx.style.maxHeight='92vh'; } }
+  if(box) box.innerHTML = `
+    <div class="prof-box">
+      <div class="prof-head">
+        <img id="profPhotoPrev" class="prof-photo" src="${esc(p.photo || '')}" alt="">
+        <div><b>${esc(currentUser.name || '')}</b><br><small style="color:#64748b">${esc(currentUser.phone || '')}</small></div>
+      </div>
+      <div class="prof-grid">
+        <div class="prof-full"><label>Photo (optional)</label><input type="file" accept="image/*" onchange="profPickPhoto(event)"></div>
+        <div><label>Date of birth (optional)</label><input type="date" id="profDob" value="${esc(p.dob || '')}"></div>
+        <div><label>Gender (optional)</label><select id="profGender"><option value="">--</option>${['Male','Female','Other'].map(g => `<option ${p.gender===g?'selected':''}>${g}</option>`).join('')}</select></div>
+        <div class="prof-full"><label>Primary address (optional)</label><textarea id="profAddr" rows="2">${esc(p.address || '')}</textarea></div>
+        <div class="prof-full"><label>Additional addresses (optional, ek line me ek address)</label><textarea id="profAddrs" rows="3">${esc(addrs.join('\n'))}</textarea></div>
+        <div><label>City (optional)</label><input type="text" id="profCity" value="${esc(p.city || '')}"></div>
+        <div><label>Email (optional)</label><input type="email" id="profEmail" value="${esc(currentUser.email || '')}"></div>
+        <div class="prof-full"><label>Resume / about me (optional)</label><textarea id="profResume" rows="4" placeholder="Apne baare me kuch likhein (optional)">${esc(p.resume || '')}</textarea></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button type="button" class="master-btn green" onclick="profSave()">💾 Save profile</button>
+        <button type="button" class="master-btn" style="background:#e2e8f0;color:#334155" onclick="closeMailView()">Close</button>
+      </div>
+    </div>`;
+  profPendingPhoto = p.photo || '';
+  const ov = document.getElementById('mailViewModalOverlay'); if(ov){ ov.style.display = 'flex'; ov.scrollTop = 0; }
+  if(box){ box.style.maxHeight = '75vh'; box.style.overflowY = 'auto'; }
+}
+let profPendingPhoto = '';
+function profPickPhoto(e) { profilePhotoFromFile(e, d => { profPendingPhoto = d; const im = document.getElementById('profPhotoPrev'); if(im) im.src = d; }); }
+function profSave() {
+  if(!currentUser) return;
+  const addrs = document.getElementById('profAddrs').value.split('\n').map(x => x.trim()).filter(Boolean);
+  const profile = {
+    photo: profPendingPhoto || '',
+    dob: document.getElementById('profDob').value || '',
+    gender: document.getElementById('profGender').value || '',
+    address: document.getElementById('profAddr').value.trim(),
+    addresses: addrs,
+    city: document.getElementById('profCity').value.trim(),
+    resume: document.getElementById('profResume').value.trim(),
+    updatedAt: Date.now()
+  };
+  const em = document.getElementById('profEmail').value.trim().toLowerCase();
+  if(em) currentUser.email = em;
+  saveUserProfile(currentUser.phone, profile);
+  closeMailView();
+  showToast('Profile save ho gaya.', 'success');
+}
+
+// Master: a table of all customer profiles, with an edit form
+function renderProfilesAdmin() {
+  const body = document.getElementById('profilesBody');
+  if(!body) return;
+  let all = []; try { all = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {}
+  body.innerHTML = all.length ? all.map((u, i) => {
+    const p = profileOf(u);
+    const filled = [p.photo, p.dob, p.address, (p.addresses||[]).length, p.resume].filter(Boolean).length;
+    return `<tr>
+      <td>${p.photo ? `<img src="${esc(p.photo)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover">` : '—'}</td>
+      <td><b>${esc(u.name || '')}</b><br><small>${esc(u.phone || '')}</small></td>
+      <td>${esc(p.dob || '-')}</td>
+      <td>${esc(p.address || '-')}${(p.addresses||[]).length ? `<br><small>+${(p.addresses||[]).length} more</small>` : ''}</td>
+      <td>${esc((p.resume || '-').slice(0, 60))}</td>
+      <td><small>${filled}/5 filled</small></td>
+      <td><button class="master-btn green" onclick="masterEditProfile(${i})">Edit</button></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" style="text-align:center;padding:14px;color:#64748b">Abhi koi customer nahi.</td></tr>';
+}
+function masterEditProfile(i) {
+  if(!isMaster()) { showToast('Sirf Master edit kar sakta hai.', 'error'); return; }
+  let all = []; try { all = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {}
+  const u = all[i]; if(!u) return;
+  const p = profileOf(u);
+  masterOpenForm('✏️ Profile: ' + (u.name || ''), [
+    {key:'dob', label:'Date of birth', type:'date', value: p.dob || ''},
+    {key:'gender', label:'Gender', type:'select', value: p.gender || '', options:[['','--'],['Male','Male'],['Female','Female'],['Other','Other']]},
+    {key:'address', label:'Primary address', type:'textarea', value: p.address || ''},
+    {key:'addresses', label:'Additional addresses (ek line me ek)', type:'textarea', value: (p.addresses||[]).join('\n')},
+    {key:'city', label:'City', value: p.city || ''},
+    {key:'resume', label:'Resume / about me', type:'textarea', value: p.resume || ''},
+  ], v => {
+    const profile = Object.assign({}, p, {
+      dob: v.dob || '', gender: v.gender || '', address: v.address.trim(),
+      addresses: v.addresses.split('\n').map(x => x.trim()).filter(Boolean),
+      city: v.city.trim(), resume: v.resume.trim(), updatedAt: Date.now(), editedByMaster: true
+    });
+    saveUserProfile(u.phone, profile);
+    closeMasterForm();
+    renderProfilesAdmin();
+    showToast('Profile update ho gaya.', 'success');
+  });
 }
 
 // SESSION RESTORE ON REFRESH
@@ -8222,6 +8376,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initPinCheckBar();
   initSiteEditor();
   seedRsdProducts();
+  ['mailViewModalOverlay','orderDetailsModalOverlay','masterEditOverlay','editProductModalOverlay'].forEach(id=>{ const el=document.getElementById(id); if(el && el.parentElement!==document.body) document.body.appendChild(el); });
   startReviewPopupTimer();
   applyThemeMode();
   renderWalletBar();
