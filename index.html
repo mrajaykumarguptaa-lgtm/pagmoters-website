@@ -1308,6 +1308,7 @@ html[data-theme="dark"] .dl-row input{background:#0f1a2e;color:#e5e7eb}
       <button class="admin-tab-btn" id="btnTabMail" onclick="switchAdminTab('mail')">📧 Mail (Inbox / Send)</button>
       <button class="admin-tab-btn" id="btnTabMaster" onclick="switchAdminTab('master')" style="display:none;background:#fef3c7;border-color:#d97706;">👑 Master Control</button>
       <button class="admin-tab-btn" id="btnTabSecurity" onclick="switchAdminTab('security')" style="display:none;background:#fee2e2;border-color:#dc2626;">🔒 Login Security</button>
+      <button class="admin-tab-btn" id="btnTabDealers" onclick="switchAdminTab('dealers')" style="display:none;background:#ede9fe;border-color:#7c3aed;">🏪 Dealers</button>
       <button class="admin-tab-btn" id="btnTabNewOrd" onclick="switchAdminTab('neworders')" style="display:none;background:#dcfce7;border-color:#16a34a;">🆕 New Orders</button>
       <button class="admin-tab-btn" id="btnTabReturns" onclick="switchAdminTab('returns')" style="display:none;background:#fff7ed;border-color:#ea580c;">↩️ Return Orders</button>
       <button class="admin-tab-btn" id="btnTabAi" onclick="switchAdminTab('ai')" style="display:none;background:#ede9fe;border-color:#7c3aed;">🤖 AI Assistant</button>
@@ -1320,6 +1321,12 @@ html[data-theme="dark"] .dl-row input{background:#0f1a2e;color:#e5e7eb}
         <span id="adminOrdersCountBadge">0 Orders</span>
       </div>
       <div id="adminMailboxContainer"></div>
+    </div>
+
+    <!-- 🏪 DEALERS (Master full control) -->
+    <div id="adminDealersSection" class="mailbox-card" style="display:none;padding:14px;">
+      <div class="mailbox-header" style="background:#fff;padding:0 0 10px 0;"><span><b>🏪 Dealers — full control</b></span></div>
+      <div id="adminDealersBody"></div>
     </div>
 
     <!-- 🆕 NEW ORDERS (all staff) -->
@@ -2553,6 +2560,7 @@ function openAdminPortal(role = "Super Admin") {
   document.getElementById('btnTabSecurity').style.display = ['Master Admin', 'Super Admin', 'Sub-Admin'].includes(role) ? 'inline-block' : 'none';
   document.getElementById('btnTabAi').style.display = role === 'Master Admin' ? 'inline-block' : 'none';
   document.getElementById('btnTabNewOrd').style.display = 'inline-block';
+  document.getElementById('btnTabDealers').style.display = isMaster() ? 'inline-block' : 'none';
   document.getElementById('btnTabReturns').style.display = 'inline-block';
 
   // 1. SUPER ADMIN: Full Access
@@ -2628,7 +2636,7 @@ function closeAdminPortal() {
   handleUserLogout();
 }
 
-function switchAdminTab(tab) {
+function _switchAdminTabOld(tab) {
   document.getElementById('adminOrdersSection').style.display = tab === 'orders' ? 'block' : 'none';
   document.getElementById('adminProductsSection').style.display = tab === 'products' ? 'block' : 'none';
   document.getElementById('adminChatSection').style.display = tab === 'chat' ? 'block' : 'none';
@@ -3622,7 +3630,7 @@ function handleLoginSubmitCore(e) {
     currentUser = { name: dealerUser.name, phone: dealerUser.phone, email: dealerUser.email || '', isAdmin: false, isDealer: true, role: 'Dealer', shop: dealerUser.shop };
     persistCurrentUser();
     msg.className = "auth-msg ok"; msg.innerText = "Welcome dealer! Dealer panel khul raha hai...";
-    setTimeout(() => { closeAuthModal(); openDealerPanel(); }, 500);
+    setTimeout(() => { closeAuthModal(); openDealerPanel(); checkNoticePopups(); }, 800);
     return;
   }
 
@@ -3681,7 +3689,7 @@ function handleLoginSubmitCore(e) {
     if(user.pass === pass) {
       currentUser = user;
       persistCurrentUser();
-      setTimeout(maybeShowReviewPopup, 1500);
+      setTimeout(() => { maybeShowReviewPopup(); checkNoticePopups(); }, 1500);
       msg.className = "auth-msg ok";
       msg.innerText = "Login successful!";
       showToast(`Welcome back, ${user.name}!`, "success");
@@ -3860,6 +3868,7 @@ function syncAuthUI() {
 }
 
 function handleUserLogout() {
+  closeNoticePopup();
   currentUser = null;
   persistCurrentUser();
   showToast("Logged out successfully.", "info");
@@ -8941,6 +8950,341 @@ function renderDealersAdmin() {
     : '<div style="color:#64748b;padding:6px 0">Koi product approval ke liye pending nahi.</div>';
 }
 
+// ==========================================
+// 🏪 MASTER DEALER CONTROL (A to Z), DOCUMENT CHECK + REQUESTS, SKIP-ABLE POPUPS
+// ==========================================
+const DOC_KEYS = [['gst','GST / Enrolment ID'],['pan','PAN card'],['bank','Bank proof (passbook / cheque)'],['cheque','Cancelled cheque photo'],['address','Pickup address proof']];
+const POPUPS_KEY = 'pag_popups_db';
+let MD_PHONE = '';
+
+function dealerDocs(d) {
+  const base = d.docs || {}; const out = {};
+  DOC_KEYS.forEach(([k]) => {
+    if(base[k]) { out[k] = base[k]; return; }
+    const has = k === 'gst' ? !!d.gst : k === 'pan' ? !!d.pan : k === 'bank' ? !!(d.bank && d.bank.acc) : k === 'cheque' ? !!d.cheque : !!d.pickup;
+    out[k] = { status: has ? 'uploaded' : 'missing', note: '', file: k === 'cheque' ? (d.cheque || '') : '' };
+  });
+  return out;
+}
+function dealerDocsNeedAction(d) { const dd = dealerDocs(d); return Object.values(dd).some(x => ['missing','requested','rejected','uploaded'].includes(x.status)); }
+function phoneTaken(ph, exceptPhone) {
+  const k = cleanPhone(ph); if(exceptPhone && cleanPhone(exceptPhone) === k) return false;
+  let users = [], team = []; try { users = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {} try { team = JSON.parse(localStorage.getItem('pag_team_db')) || []; } catch(e) {}
+  return users.some(u => cleanPhone(u.phone) === k) || team.some(t => cleanPhone(t.phone) === k) || loadDealers().some(d => cleanPhone(d.phone) === k) || k === ADMIN_PHONE;
+}
+// money per dealer (used by Master and by the dealer's own dashboard)
+function dealerMoneyFor(ph) {
+  const k = cleanPhone(ph);
+  const ids = new Set(catalog.filter(p => p.dealerPhone && cleanPhone(p.dealerPhone) === k).map(p => Number(p.id)));
+  let gross = 0, pendingAmt = 0, n = 0;
+  orders.forEach(o => {
+    const items = (o.itemList || []).filter(it => ids.has(Number(it.id))); if(!items.length) return;
+    const amt = items.reduce((a, it) => a + ddItemAmt(it), 0);
+    if(Number(o.statusStep) === 4) { gross += amt; n++; } else { pendingAmt += amt; }
+  });
+  const d = dealerByPhone(k) || {};
+  const pct = (d.commissionOverride !== undefined && d.commissionOverride !== '') ? Number(d.commissionOverride) : dealerCfg().commission;
+  const commission = Math.round(gross * pct / 100);
+  return { gross, commission, net: gross - commission, pendingAmt, n, pct };
+}
+function ddMoney() { return dealerMoneyFor(ddPhone()); }
+function ddPayments() {
+  const m = ddMoney();
+  return `<div class="prof-box"><b>Hisab (estimate)</b><div style="font-size:13px;margin-top:6px;line-height:1.9">Delivered sales: <b>₹${m.gross}</b> (${m.n} orders)<br>
+    Commission (${m.pct}%): <b>− ₹${m.commission}</b><br>Net payable: <b>₹${m.net}</b><br>Pending (delivery baaki): <b>₹${m.pendingAmt}</b></div>
+    <div style="font-size:11px;color:#64748b;margin-top:8px">Payout Master ki taraf se manually hota hai.</div></div>`;
+}
+// customers / dealers only see approved, non-holiday, non-blocked dealer products
+function dealerVisible(p) {
+  if(p.dealerStatus && p.dealerStatus !== 'approved') return false;
+  if(p.dealerPhone) { const d = dealerByPhone(p.dealerPhone); if(d && (d.holiday || d.status !== 'approved')) return false; }
+  return true;
+}
+
+// ---- popups (customers + dealers), every popup has Skip
+function loadPopups() { try { return JSON.parse(localStorage.getItem(POPUPS_KEY)) || []; } catch(e) { return []; } }
+function savePopups(a) { try { localStorage.setItem(POPUPS_KEY, JSON.stringify(a)); } catch(e) {} }
+function addPopup(item) { const a = loadPopups(); if(a.some(x => x.id === item.id)) return; a.push(Object.assign({ seen: {}, ts: Date.now() }, item)); savePopups(a); }
+function popupIdentity() { if(!currentUser) return 'guest'; return currentUser.isDealer ? 'dealer:' + cleanPhone(currentUser.phone) : 'customer:' + cleanPhone(currentUser.phone); }
+function popupMatches(p, id) {
+  const t = p.target || 'all';
+  if(t === 'all') return true;
+  if(t === 'customers') return id.startsWith('customer:') || id === 'guest';
+  if(t === 'dealers') return id.startsWith('dealer:');
+  return t === id;
+}
+function checkNoticePopups() {
+  const o = document.getElementById('noticePopupOverlay');
+  // a popup opened for another user (or a previous login) must not stay on screen
+  if(o && o.style.display === 'flex') { if(window._noticeId === popupIdentity()) return; closeNoticePopup(); }
+  const id = popupIdentity();
+  const next = loadPopups().find(p => popupMatches(p, id) && !((p.seen || {})[id]));
+  if(next) showNoticePopup(next);
+}
+function showNoticePopup(p) {
+  window._noticeId = popupIdentity(); window._noticePid = p.id;
+  let o = document.getElementById('noticePopupOverlay');
+  if(!o) { o = document.createElement('div'); o.id = 'noticePopupOverlay'; o.className = 'overlay'; o.style.zIndex = '100000'; document.body.appendChild(o); }
+  o.innerHTML = `<div class="modal-track" style="max-width:380px;width:92%"><div class="modal-head"><h3>${esc(p.title)}</h3></div>
+    <div class="modal-body"><p style="font-size:13px;white-space:pre-wrap">${esc(p.body)}</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${p.action ? `<button type="button" class="auth-btn-primary" style="flex:1" onclick="noticePopupAction('${esc(p.id)}')">Open</button>` : ''}
+    <button type="button" class="auth-btn-primary" style="flex:1;background:#64748b" onclick="skipNoticePopup('${esc(p.id)}')">Skip</button></div></div></div>`;
+  o.style.display = 'flex';
+}
+function markPopupSeen(pid) { const a = loadPopups(); const it = a.find(x => x.id === pid); const who = window._noticeId || popupIdentity(); if(it) { it.seen = it.seen || {}; it.seen[who] = Date.now(); savePopups(a); } }
+function closeNoticePopup() { const o = document.getElementById('noticePopupOverlay'); if(o) o.style.display = 'none'; window._noticeId = null; }
+function skipNoticePopup(pid) { markPopupSeen(pid); closeNoticePopup(); setTimeout(checkNoticePopups, 400); }
+function noticePopupAction(pid) {
+  const p = loadPopups().find(x => x.id === pid); markPopupSeen(pid); closeNoticePopup();
+  if(p && p.action === 'profile' && currentUser && currentUser.isDealer) { openDealerDash(); renderDealerDash('profile'); }
+  else if(p && p.action === 'orders' && typeof openMyOrdersModal === 'function') { openMyOrdersModal(); }
+  setTimeout(checkNoticePopups, 400);
+}
+
+// ---- Master: Dealers tab
+function renderMasterDealersTab() {
+  const body = document.getElementById('adminDealersBody'); if(!body) return;
+  if(!isMaster()) { body.innerHTML = '<div class="mail-empty">Sirf Master.</div>'; return; }
+  if(!document.getElementById('mdTable')) {
+    body.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+      <input id="mdSearch" placeholder="Search naam / shop / phone" oninput="mdTableOnly()" style="flex:1;min-width:160px;padding:7px;border:1px solid var(--line);border-radius:4px">
+      <select id="mdStatus" onchange="mdTableOnly()" style="padding:7px;border:1px solid var(--line);border-radius:4px"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="blocked">Blocked</option></select></div>
+      <div id="mdSummary" style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;margin-bottom:8px"></div>
+      <div id="mdTable"></div>
+      <div style="font-size:13px;font-weight:700;margin:14px 0 6px">📢 Popup bhejein (customer / dealer, Skip ke saath)</div>
+      <div id="mdPopupBox"></div>`;
+  }
+  mdTableOnly(); renderMasterPopupBox();
+}
+function mdTableOnly() {
+  const all = loadDealers();
+  const q = (document.getElementById('mdSearch') || {}).value || '';
+  const st = (document.getElementById('mdStatus') || {}).value || 'all';
+  const cnt = s => all.filter(d => d.status === s).length;
+  const sum = document.getElementById('mdSummary');
+  if(sum) sum.innerHTML = `<span class="dl-pill dl-pending">Pending ${cnt('pending')}</span><span class="dl-pill dl-approved">Approved ${cnt('approved')}</span><span class="dl-pill dl-blocked">Blocked ${cnt('blocked')}</span><span class="dl-pill dl-rejected">Docs action: ${all.filter(dealerDocsNeedAction).length}</span>`;
+  const list = all.filter(d => (st === 'all' || d.status === st) && (!q || [d.name, d.display, d.shop, d.phone].join(' ').toLowerCase().includes(q.toLowerCase())));
+  const t = document.getElementById('mdTable'); if(!t) return;
+  t.innerHTML = `<div class="users-table-wrap"><table class="users-table"><thead><tr><th>Dealer</th><th>Shop</th><th>Phone</th><th>Status</th><th>Docs</th><th></th></tr></thead><tbody>${
+    list.length ? list.map(d => { const dd = dealerDocs(d); const ok = Object.values(dd).filter(x => x.status === 'verified' || x.status === 'uploaded').length;
+      return `<tr><td><b>${esc(d.display || d.name)}</b></td><td>${esc(d.shop)}<br><small>${esc(d.city || '')}</small></td><td>${esc(d.phone)}</td>
+      <td><span class="dl-pill dl-${esc(d.status)}">${esc(d.status)}</span></td>
+      <td><small>${ok}/${DOC_KEYS.length} ok${dealerDocsNeedAction(d) ? ' · action' : ''}</small></td>
+      <td><button class="master-btn green" onclick="masterOpenDealer('${esc(d.phone)}')">Open</button></td></tr>`; }).join('')
+    : '<tr><td colspan="6" style="text-align:center;padding:12px;color:#64748b">Koi dealer nahi mila.</td></tr>'}</tbody></table></div>`;
+}
+function renderMasterPopupBox() {
+  const box = document.getElementById('mdPopupBox'); if(!box) return;
+  const items = loadPopups().slice().reverse().slice(0, 8);
+  box.innerHTML = `<div style="display:grid;grid-template-columns:1fr;gap:6px">
+    <select id="pbTarget"><option value="all">Sab (customer + dealer)</option><option value="customers">Sirf customers</option><option value="dealers">Sirf dealers</option></select>
+    <input id="pbTitle" placeholder="Title"><textarea id="pbBody" rows="2" placeholder="Message"></textarea>
+    <button type="button" class="master-btn green" onclick="masterSendPopup()">Popup bhejein</button></div>
+    <div style="margin-top:8px;font-size:12px">${items.length ? items.map(p => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(p.title)}</b> <small>→ ${esc(p.target || 'all')}</small><br><small>${esc(p.body)}</small></div><button class="master-btn red" onclick="masterDeletePopup('${esc(p.id)}')">Delete</button></div>`).join('') : '<small>Abhi koi popup nahi.</small>'}</div>`;
+}
+function masterSendPopup() {
+  if(!isMaster()) return;
+  const title = document.getElementById('pbTitle').value.trim(), body = document.getElementById('pbBody').value.trim();
+  if(!title || !body) { showToast('Title aur message dono likhein.', 'error'); return; }
+  addPopup({ id: 'bc_' + Date.now(), target: document.getElementById('pbTarget').value, title, body, action: null });
+  showToast('Popup bhej diya gaya.', 'success'); renderMasterPopupBox();
+}
+function masterDeletePopup(id) { savePopups(loadPopups().filter(p => p.id !== id)); renderMasterPopupBox(); }
+
+// ---- Master: a dealer's full detail (all fields, status, controls, documents, requests, products)
+function masterOpenDealer(ph) {
+  if(!isMaster()) return;
+  MD_PHONE = cleanPhone(ph);
+  let o = document.getElementById('dealerDetailOverlay');
+  if(!o) { o = document.createElement('div'); o.id = 'dealerDetailOverlay'; o.className = 'overlay'; o.style.zIndex = '99998'; document.body.appendChild(o); }
+  o.style.display = 'flex';
+  renderMasterDealerDetail();
+}
+function closeMasterDealer() { const o = document.getElementById('dealerDetailOverlay'); if(o) o.style.display = 'none'; }
+function refreshMD() { if(MD_PHONE && document.getElementById('dealerDetailOverlay') && document.getElementById('dealerDetailOverlay').style.display === 'flex') renderMasterDealerDetail(); mdTableOnly(); }
+function renderMasterDealerDetail() {
+  const o = document.getElementById('dealerDetailOverlay'); if(!o) return;
+  const d = dealerByPhone(MD_PHONE); if(!d) { closeMasterDealer(); return; }
+  const dd = dealerDocs(d); const m = dealerMoneyFor(MD_PHONE);
+  const prods = catalog.filter(p => p.dealerPhone && cleanPhone(p.dealerPhone) === MD_PHONE);
+  const inp = (id, label, val, extra) => `<label style="font-size:11px;font-weight:700;color:#475569;display:block">${label}<input id="md_${id}" value="${esc(val || '')}" ${extra || ''} style="width:100%;border:1px solid var(--line);border-radius:4px;padding:6px;font:inherit;font-size:12px;font-weight:400"></label>`;
+  const docRows = DOC_KEYS.map(([k, l]) => { const x = dd[k];
+    return `<div class="dl-row" style="grid-template-columns:52px 1fr auto">${x.file ? `<img src="${esc(x.file)}" alt="">` : '<div></div>'}
+      <div><b>${esc(l)}</b><br><span class="dl-pill dl-${x.status === 'verified' ? 'approved' : x.status === 'rejected' || x.status === 'missing' ? 'rejected' : 'pending'}">${esc(x.status)}</span>${x.note ? ` <small>${esc(x.note)}</small>` : ''}
+        <br><input id="mdn_${k}" placeholder="Note (reject ke liye zaroori)" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:4px;padding:4px;font-size:11px"></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><button class="master-btn green" onclick="masterVerifyDoc('${k}','verified')">Verify</button><button class="master-btn red" onclick="masterVerifyDoc('${k}','rejected')">Reject</button></div></div>`; }).join('');
+  const reqRows = (d.docRequests || []).slice().reverse().map(r => `<div style="font-size:12px;padding:4px 0;border-bottom:1px dashed var(--line)">${new Date(r.ts).toLocaleString('en-IN')} · ${esc(r.docs.map(k => (DOC_KEYS.find(x => x[0] === k) || [k, k])[1]).join(', '))} · <b>${esc(r.status)}</b>${r.message ? ' · ' + esc(r.message) : ''}</div>`).join('') || '<small>Koi request nahi.</small>';
+  o.innerHTML = `<div class="modal-track" style="max-width:860px;width:97%;max-height:94vh;overflow:auto">
+    <div class="modal-head"><h3>🏪 ${esc(d.shop || '')} · <span class="dl-pill dl-${esc(d.status)}">${esc(d.status)}</span></h3><button class="btn-close" onclick="closeMasterDealer()">✕</button></div>
+    <div class="modal-body" style="font-size:13px">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;margin-bottom:8px"><span class="dl-pill dl-approved">Products ${prods.length}</span><span class="dl-pill dl-approved">Delivered ${m.n}</span><span class="dl-pill dl-pending">Gross ₹${m.gross}</span><span class="dl-pill dl-pending">Commission ${m.pct}%</span><span class="dl-pill dl-rejected">Claims ${(d.claims || []).length}</span><span class="dl-pill dl-pending">Ads ${(d.adRequests || []).length}</span></div>
+
+      <b>1. Status & control</b>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px">
+        <button class="master-btn green" onclick="masterSetStatus('approved')">Approve</button>
+        <button class="master-btn" onclick="masterSetStatus('pending')">Pending</button>
+        <button class="master-btn red" onclick="masterSetStatus('blocked')">Block</button>
+        <button class="master-btn red" onclick="masterDeleteDealer()">Delete dealer</button></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        ${inp('comm', 'Commission % (blank = global ' + dealerCfg().commission + '%)', d.commissionOverride === undefined ? '' : d.commissionOverride, 'type="number" min="0" max="100"')}
+        <label style="font-size:11px;font-weight:700;color:#475569;display:block">Tier (override)<select id="md_tier" style="width:100%;border:1px solid var(--line);border-radius:4px;padding:6px;font-size:12px"><option value="">Auto (sales se)</option>${['Rising','Bronze','Silver','Gold'].map(t => `<option ${d.tierOverride === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <div style="font-size:12px;align-self:end">Holiday: <b>${d.holiday ? 'ON' : 'off'}</b></div>
+      </div>
+      <button class="master-btn green" style="margin-top:6px" onclick="masterSaveControls()">Save controls</button>
+      <div style="display:flex;gap:6px;margin-top:8px"><input id="md_newpass" placeholder="Naya password (min 4)" style="flex:1;border:1px solid var(--line);border-radius:4px;padding:6px"><button class="master-btn" onclick="masterResetPass()">Password reset</button></div>
+
+      <b style="display:block;margin-top:14px">2. Details (sab edit ho sakti hain)</b>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+        ${inp('name', 'Owner naam', d.name)}${inp('display', 'Display name', d.display)}${inp('shop', 'Business name', d.shop)}${inp('phone', 'Mobile', d.phone, 'inputmode="numeric" maxlength="10"')}
+        ${inp('email', 'Email', d.email)}${inp('city', 'City', d.city)}
+        <label style="font-size:11px;font-weight:700;color:#475569;display:block">GST type<select id="md_gstType" style="width:100%;border:1px solid var(--line);border-radius:4px;padding:6px;font-size:12px"><option value="GSTIN" ${d.gstType !== 'ENROL' ? 'selected' : ''}>GSTIN</option><option value="ENROL" ${d.gstType === 'ENROL' ? 'selected' : ''}>Enrolment ID</option></select></label>
+        ${inp('gst', 'GST / Enrolment', d.gst)}${inp('pan', 'PAN', d.pan, 'maxlength="10"')}
+        ${inp('accHolder', 'Account holder', (d.bank || {}).holder)}${inp('acc', 'Account number', (d.bank || {}).acc)}${inp('ifsc', 'IFSC', (d.bank || {}).ifsc, 'maxlength="11"')}
+        ${inp('pincode', 'Pickup pincode', d.pincode, 'maxlength="6"')}
+        <label style="font-size:11px;font-weight:700;color:#475569;display:block;grid-column:1/-1">Pickup address<textarea id="md_pickup" rows="2" style="width:100%;border:1px solid var(--line);border-radius:4px;padding:6px;font:inherit;font-size:12px">${esc(d.pickup || '')}</textarea></label>
+      </div>
+      <button class="master-btn green" style="margin-top:6px" onclick="masterSaveDetails()">Save details</button>
+
+      <b style="display:block;margin-top:14px">3. Documents (verify / reject)</b>
+      <div style="margin-top:6px">${docRows}</div>
+
+      <b style="display:block;margin-top:14px">4. Document request (dealer ko popup jayega, Skip option ke saath)</b>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0;font-size:12px">${DOC_KEYS.map(([k, l]) => `<label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="mdr_${k}" style="width:auto">${esc(l)}</label>`).join('')}</div>
+      <textarea id="mdmsg" rows="2" placeholder="Message (kya kharab / kya chahiye)" style="width:100%;border:1px solid var(--line);border-radius:4px;padding:6px;font:inherit;font-size:12px"></textarea>
+      <button class="master-btn green" style="margin-top:6px" onclick="masterRequestDocs()">Document request bhejein</button>
+      <div style="margin-top:8px">${reqRows}</div>
+
+      <b style="display:block;margin-top:14px">5. Products (approve / reject)</b>
+      <div style="margin-top:6px">${prods.length ? prods.map(p => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(p.name)}</b><br><small>₹${Number(p.price)} · stock ${Number(p.stock)} · <span class="dl-pill dl-${esc(p.dealerStatus || 'pending')}">${esc(p.dealerStatus || 'pending')}</span></small></div><div style="display:flex;gap:4px"><button class="master-btn green" onclick="masterDecideDealerProduct(${p.id},'approved');refreshMD()">Approve</button><button class="master-btn red" onclick="masterDecideDealerProduct(${p.id},'rejected');refreshMD()">Reject</button></div></div>`).join('') : '<small>Koi product nahi.</small>'}</div>
+    </div></div>`;
+}
+function masterSetStatus(st) {
+  if(!isMaster()) return;
+  const d = updateDealer(MD_PHONE, x => { x.status = st; });
+  if(d) addPopup({ id: 'st_' + MD_PHONE + '_' + Date.now(), target: 'dealer:' + MD_PHONE, title: st === 'approved' ? '✅ Dealer account approved' : st === 'blocked' ? '⛔ Dealer account blocked' : 'ℹ️ Dealer status update', body: 'Aapka dealer account status ab: ' + st + '.', action: null });
+  showToast('Status: ' + st, 'success'); refreshMD();
+}
+function masterSaveControls() {
+  if(!isMaster()) return;
+  const c = document.getElementById('md_comm').value;
+  updateDealer(MD_PHONE, x => { x.commissionOverride = c === '' ? '' : Math.max(0, Math.min(100, Number(c) || 0)); x.tierOverride = document.getElementById('md_tier').value; });
+  showToast('Controls save ho gaye.', 'success'); refreshMD();
+}
+function masterResetPass() {
+  if(!isMaster()) return;
+  const p = document.getElementById('md_newpass').value.trim();
+  if(p.length < 4) { showToast('Password kam se kam 4 character.', 'error'); return; }
+  updateDealer(MD_PHONE, x => { x.pass = p; }); showToast('Password reset ho gaya.', 'success'); refreshMD();
+}
+function masterSaveDetails() {
+  if(!isMaster()) return;
+  const v = id => document.getElementById('md_' + id).value.trim();
+  const phone = cleanPhone(v('phone')), gstType = document.getElementById('md_gstType').value;
+  const gst = v('gst').toUpperCase(), pan = v('pan').toUpperCase(), ifsc = v('ifsc').toUpperCase(), acc = v('acc').replace(/\s/g, ''), pin = v('pincode');
+  if(!/^[6-9][0-9]{9}$/.test(phone)) return showToast('Mobile 10 digit sahi daalein.', 'error');
+  if(phone !== MD_PHONE && phoneTaken(phone)) return showToast('Ye mobile pehle se registered hai.', 'error');
+  if(gstType === 'GSTIN' && !GST_RE.test(gst)) return showToast('GSTIN format galat hai.', 'error');
+  if(!PAN_RE.test(pan)) return showToast('PAN format galat hai.', 'error');
+  if(ifsc && !IFSC_RE.test(ifsc)) return showToast('IFSC format galat hai.', 'error');
+  if(acc && !/^[0-9]{9,18}$/.test(acc)) return showToast('Account number galat hai.', 'error');
+  if(!/^[0-9]{6}$/.test(pin)) return showToast('Pincode 6 digit ka daalein.', 'error');
+  const old = MD_PHONE;
+  updateDealer(old, x => {
+    Object.assign(x, { name: v('name'), display: v('display'), shop: v('shop'), phone, email: v('email').toLowerCase(), city: v('city'),
+      gstType, gst, pan, pickup: document.getElementById('md_pickup').value.trim(), pincode: pin,
+      bank: { holder: v('accHolder'), acc, ifsc } });
+  });
+  if(phone !== old) {
+    catalog.forEach(p => { if(p.dealerPhone && cleanPhone(p.dealerPhone) === old) { p.dealerPhone = phone; } });
+    persistCatalog(); MD_PHONE = phone;
+  }
+  showToast('Details save ho gayi.', 'success'); refreshMD();
+}
+function masterDeleteDealer() {
+  if(!isMaster()) return;
+  if(!confirm('Ye dealer delete karna hai? Iske products hide ho jayenge.')) return;
+  saveDealers(loadDealers().filter(d => cleanPhone(d.phone) !== MD_PHONE));
+  catalog.forEach(p => { if(p.dealerPhone && cleanPhone(p.dealerPhone) === MD_PHONE) p.dealerStatus = 'rejected'; });
+  persistCatalog(); closeMasterDealer(); mdTableOnly(); showToast('Dealer delete ho gaya.', 'success');
+}
+function masterVerifyDoc(key, status) {
+  if(!isMaster()) return;
+  const note = (document.getElementById('mdn_' + key) || {}).value || '';
+  if(status === 'rejected' && !note.trim()) { showToast('Reject karne ka reason likhein.', 'error'); return; }
+  updateDealer(MD_PHONE, d => { d.docs = dealerDocs(d); d.docs[key] = Object.assign({}, d.docs[key], { status, note: note.trim(), by: currentUser.role, ts: Date.now() }); });
+  if(status === 'rejected') addPopup({ id: 'docrej_' + MD_PHONE + '_' + key + '_' + Date.now(), target: 'dealer:' + MD_PHONE, title: '❌ Document reject', body: (DOC_KEYS.find(x => x[0] === key) || [key, key])[1] + ' reject hua. Reason: ' + note.trim() + '. Dobara upload karein.', action: 'profile' });
+  showToast('Document ' + status, 'success'); refreshMD();
+}
+function masterRequestDocs() {
+  if(!isMaster()) return;
+  const keys = DOC_KEYS.map(x => x[0]).filter(k => { const el = document.getElementById('mdr_' + k); return el && el.checked; });
+  if(!keys.length) { showToast('Kam se kam ek document chunein.', 'error'); return; }
+  const msg = (document.getElementById('mdmsg').value || '').trim();
+  const id = Date.now();
+  updateDealer(MD_PHONE, d => {
+    d.docs = dealerDocs(d);
+    keys.forEach(k => { if(d.docs[k].status !== 'verified') d.docs[k] = Object.assign({}, d.docs[k], { status: 'requested', note: msg }); });
+    d.docRequests = (d.docRequests || []).concat([{ id, docs: keys, message: msg, status: 'open', ts: id }]);
+  });
+  const labels = keys.map(k => DOC_KEYS.find(x => x[0] === k)[1]).join(', ');
+  addPopup({ id: 'docreq_' + id, target: 'dealer:' + MD_PHONE, title: '📄 Documents maange gaye hain', body: 'Kripya ye documents upload karein: ' + labels + (msg ? '\nNote: ' + msg : ''), action: 'profile' });
+  showToast('Document request bhej di gayi (dealer ko popup jayega).', 'success'); refreshMD();
+}
+
+// ---- dealer side: upload a document, request auto-closes when all requested docs are in
+function compressImageFile(f, max, cb) {
+  const r = new FileReader();
+  r.onload = ev => { const img = new Image(); img.onload = () => { const sc = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', 0.8)); }; img.src = ev.target.result; };
+  r.readAsDataURL(f);
+}
+function ddUploadDoc(key, e) {
+  const f = e.target.files[0]; if(!f) return;
+  compressImageFile(f, 900, data => {
+    updateDealer(ddPhone(), d => {
+      d.docs = dealerDocs(d); d.docs[key] = { status: 'uploaded', file: data, note: '', ts: Date.now() };
+      (d.docRequests || []).forEach(r => { if(r.status === 'open' && r.docs.indexOf(key) > -1) { const left = r.docs.filter(k => !['uploaded', 'verified'].includes(d.docs[k].status)); if(!left.length) r.status = 'done'; } });
+    });
+    showToast('Document upload ho gaya. Master verify karega.', 'success');
+    renderDealerDash('profile');
+  });
+}
+function ddDocsHtml(d) {
+  const dd = dealerDocs(d);
+  return DOC_KEYS.map(([k, l]) => { const x = dd[k];
+    return `<div class="dl-row" style="grid-template-columns:52px 1fr auto">${x.file ? `<img src="${esc(x.file)}" alt="">` : '<div></div>'}
+      <div><b>${esc(l)}</b><br><span class="dl-pill dl-${x.status === 'verified' ? 'approved' : (x.status === 'rejected' || x.status === 'missing' || x.status === 'requested') ? 'rejected' : 'pending'}">${esc(x.status)}</span>${x.note ? ` <small>${esc(x.note)}</small>` : ''}</div>
+      ${x.status === 'verified' ? '<small>✔ verified</small>' : `<label class="master-btn" style="cursor:pointer;text-align:center;margin:0">Upload<input type="file" accept="image/*" style="display:none" onchange="ddUploadDoc('${k}',event)"></label>`}</div>`; }).join('');
+}
+function ddTier2(n, override) { if(override) return [override, 'Master ne set kiya']; return ddTier(n); }
+function ddProfile() {
+  const d = dealerByPhone(ddPhone()) || {};
+  const m = ddMoney(); const tier = ddTier2(m.n, d.tierOverride); const mask = s => s ? '•••• ' + String(s).slice(-4) : '-';
+  const openReq = (d.docRequests || []).filter(r => r.status === 'open');
+  return `<div class="prof-box" style="font-size:13px;line-height:1.8">
+    <b>Business</b><br>Display: ${esc(d.display || '-')} · Business: ${esc(d.shop || '-')}<br>Pickup: ${esc(d.pickup || '-')} (${esc(d.pincode || '-')})<br>City: ${esc(d.city || '-')} · Email: ${esc(d.email || '-')}<br>
+    <b>GST / PAN</b><br>${esc(d.gstType === 'ENROL' ? 'Enrolment ID' : 'GSTIN')}: ${esc(mask(d.gst))} · PAN: ${esc(d.pan ? d.pan.slice(0, 2) + '•••••' + d.pan.slice(-2) : '-')}<br>
+    <b>Bank</b><br>${esc((d.bank && d.bank.holder) || '-')} · A/c ${esc(mask(d.bank && d.bank.acc))} · IFSC ${esc((d.bank && d.bank.ifsc) || '-')}<br>
+    <b>Tier:</b> ${esc(tier[0])} — <small>${esc(tier[1])}</small><br>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" ${d.holiday ? 'checked' : ''} onchange="ddHoliday(this.checked)" style="width:auto"> Holiday mode</label>
+  </div>
+  <div class="prof-box"><b>📄 Documents</b>${openReq.length ? `<div style="font-size:12px;color:#92400e;margin:4px 0">Open request: ${openReq.map(r => esc(r.docs.join(', '))).join(' | ')}</div>` : ''}
+    <div style="margin-top:6px">${ddDocsHtml(d)}</div></div>`;
+}
+function ddHoliday(on) {
+  updateDealer(ddPhone(), x => { x.holiday = !!on; });
+  showToast(on ? 'Holiday mode ON: products chhup gaye.' : 'Holiday mode OFF.', 'info');
+  renderDealerDash('profile');
+  if(typeof displayProducts === 'function') displayProducts(catalog);
+}
+
+// ---- wire the Master Dealers tab (wrapper around the old switch)
+function switchAdminTab(tab) {
+  const sec = document.getElementById('adminDealersSection');
+  _switchAdminTabOld(tab);
+  if(sec) sec.style.display = tab === 'dealers' ? 'block' : 'none';
+  if(tab === 'dealers') renderMasterDealersTab();
+}
+
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
   displayProducts(catalog);
@@ -8953,6 +9297,7 @@ window.addEventListener('DOMContentLoaded', () => {
   seedRsdProducts();
   ['mailViewModalOverlay','orderDetailsModalOverlay','masterEditOverlay','editProductModalOverlay'].forEach(id=>{ const el=document.getElementById(id); if(el && el.parentElement!==document.body) document.body.appendChild(el); });
   startReviewPopupTimer();
+  setTimeout(checkNoticePopups, 2200);
   applyThemeMode();
   renderWalletBar();
   setLang(CUR_LANG);
