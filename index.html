@@ -741,6 +741,10 @@ html[data-theme="dark"] .prof-grid input,html[data-theme="dark"] .prof-grid text
 .dl-pending{background:#fef3c7;color:#92400e}.dl-approved{background:#dcfce7;color:#166534}.dl-rejected{background:#fee2e2;color:#991b1b}.dl-blocked{background:#e2e8f0;color:#334155}
 @media (max-width:600px){.dl-row{grid-template-columns:44px 1fr;}.dl-row>*:nth-child(n+3){grid-column:2}}
 html[data-theme="dark"] .dl-row input{background:#0f1a2e;color:#e5e7eb}
+/* 🏪 DEALER DASHBOARD (NEW) */
+.dd-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.dd-tabs button{width:auto;padding:6px 10px;font-size:12px;background:#e2e8f0;color:#334155;border-radius:6px;margin:0}
+.dd-tabs button.on{background:var(--fk-blue);color:#fff}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "PAG Moters", "description": "EV spare parts, lithium batteries, fast chargers, helmets, mobile charging cables, earphones and bike accessories.", "url": "https://pagmoters.online/", "telephone": "", "priceRange": "₹₹", "openingHours": "Mo-Su 09:00-21:00", "areaServed": [{"@type": "City", "name": "Ulhasnagar"}, {"@type": "City", "name": "Kalyan"}, {"@type": "City", "name": "Thane"}, {"@type": "City", "name": "Dombivli"}, {"@type": "City", "name": "Bhiwandi"}], "knowsAbout": ["EV battery", "scooter charger", "scooty battery", "mobile accessories", "earphones", "mobile charging cable", "helmets", "bike covers"]}</script>
 </head>
@@ -786,6 +790,7 @@ html[data-theme="dark"] .dl-row input{background:#0f1a2e;color:#e5e7eb}
       </button>
 
       <div id="authHeaderContainer">
+        <button class="btn-nav" onclick="openDealerSignup()" style="background:#fff8e1;color:#92400e;font-weight:700;">🏪 Dealer</button>
         <button class="btn-login-main" onclick="openAuthModal('login')">Login</button>
       </div>
 
@@ -1020,6 +1025,7 @@ html[data-theme="dark"] .dl-row input{background:#0f1a2e;color:#e5e7eb}
         </form>
         <div class="auth-switch">
           Existing user? <a onclick="openAuthModal('login')">Log in</a>
+        <div style="margin-top:6px;font-size:13px;">🏪 Dealer ho? <a onclick="openDealerSignup()" style="color:var(--fk-blue);font-weight:700;cursor:pointer;">Dealer ke roop me register karein</a></div>
         </div>
       </div>
 
@@ -3849,7 +3855,7 @@ function syncAuthUI() {
       </div>
     `;
   } else {
-    container.innerHTML = `<button class="btn-login-main" onclick="openAuthModal('login')">Login</button>`;
+    container.innerHTML = `<button class="btn-nav" onclick="openDealerSignup()" style="background:#fff8e1;color:#92400e;font-weight:700;">🏪 Dealer</button> <button class="btn-login-main" onclick="openAuthModal('login')">Login</button>`;
   }
 }
 
@@ -3999,7 +4005,7 @@ function displayProducts(items) {
   const grid = document.getElementById('productGrid');
   const countLabel = document.getElementById('totalProductsCount');
   if(!grid) return;
-  items = sortProducts((items || []).filter(inStock).filter(p => !p.dealerStatus || p.dealerStatus === 'approved'));
+  items = sortProducts((items || []).filter(inStock).filter(dealerVisible));
   countLabel.innerText = `${items.length} items`;
 
   if(!items.length) {
@@ -8590,6 +8596,349 @@ function masterDecideDealerProduct(id, status) {
   const p = catalog.find(x => x.id === id); if(!p) return;
   p.dealerStatus = status; persistCatalog(); renderDealersAdmin();
   showToast('Product ' + status + '.', 'success');
+}
+
+// ==========================================
+// 🏪 DEALER DASHBOARD (full). Registration (GST/PAN/bank/pickup), orders, catalog (single + CSV),
+// inventory, payments (estimate), returns/RTO claims, ads request, quality & price, profile, holiday mode.
+// ==========================================
+const DEALER_CFG_KEY = 'pag_dealer_cfg';
+const GST_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+let _dsCheque = '';
+let DD_TAB = 'orders';
+function dealerCfg() { try { return Object.assign({ commission: 10 }, JSON.parse(localStorage.getItem(DEALER_CFG_KEY)) || {}); } catch(e) { return { commission: 10 }; } }
+function dealerByPhone(ph) { const k = cleanPhone(ph); return loadDealers().find(d => cleanPhone(d.phone) === k); }
+function updateDealer(ph, fn) { const all = loadDealers(); const i = all.findIndex(d => cleanPhone(d.phone) === cleanPhone(ph)); if(i < 0) return null; fn(all[i]); saveDealers(all); return all[i]; }
+// customers see a dealer product only if approved and the dealer is not on holiday
+function dealerVisible(p) {
+  if(p.dealerStatus && p.dealerStatus !== 'approved') return false;
+  if(p.dealerPhone) { const d = dealerByPhone(p.dealerPhone); if(d && d.holiday) return false; }
+  return true;
+}
+function ddPhone() { return currentUser ? cleanPhone(currentUser.phone) : ''; }
+function ddOwn() { const ph = ddPhone(); return catalog.filter(p => p.dealerPhone && cleanPhone(p.dealerPhone) === ph); }
+
+// ---- registration
+function ensureDealerSignup2() {
+  const old = document.getElementById('dealerSignupOverlay'); if(old) old.remove();
+  const d = document.createElement('div');
+  d.id = 'dealerSignupOverlay'; d.className = 'overlay';
+  d.innerHTML = `<div class="modal-track" style="max-width:560px;width:96%;max-height:92vh;overflow:auto">
+   <div class="modal-head"><h3>🏪 Dealer registration</h3><button class="btn-close" onclick="closeDealerOverlay('dealerSignupOverlay')">✕</button></div>
+   <div class="modal-body">
+    <p style="font-size:12px;color:#64748b;margin:0 0 8px">Ye details Master verify karega. Approval ke baad login karke dashboard khulega.</p>
+    <form onsubmit="dealerSignupSubmit(event)" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div style="grid-column:1/-1;font-size:12px;font-weight:700">Basic details</div>
+      <input id="dsName" placeholder="Owner / contact naam" required>
+      <input id="dsDisplay" placeholder="Display name (site par)" required>
+      <input id="dsShop" placeholder="Business name" required>
+      <input id="dsPhone" placeholder="Mobile (10 digit)" inputmode="numeric" maxlength="10" required>
+      <input id="dsEmail" type="email" placeholder="Email" required>
+      <input id="dsCity" placeholder="City" required>
+      <input id="dsPass" type="password" placeholder="Password (min 4)" required>
+      <div style="grid-column:1/-1;font-size:12px;font-weight:700;margin-top:4px">GST / PAN</div>
+      <select id="dsGstType" onchange="dealerGstHint()"><option value="GSTIN">GSTIN</option><option value="ENROL">Enrolment ID (GST-exempt)</option></select>
+      <input id="dsGst" placeholder="GSTIN (15 character)" required>
+      <input id="dsPan" placeholder="PAN (ABCDE1234F)" maxlength="10" style="text-transform:uppercase" required>
+      <div style="grid-column:1/-1;font-size:12px;font-weight:700;margin-top:4px">Bank details</div>
+      <input id="dsAccHolder" placeholder="Account holder name" required>
+      <input id="dsAccNo" placeholder="Account number" inputmode="numeric" required>
+      <input id="dsIfsc" placeholder="IFSC (e.g. SBIN0001234)" maxlength="11" style="text-transform:uppercase" required>
+      <div style="grid-column:1/-1;font-size:12px;font-weight:700;margin-top:4px">Pickup address</div>
+      <textarea id="dsPickup" rows="2" placeholder="Courier pickup address" required style="grid-column:1/-1"></textarea>
+      <input id="dsPincode" placeholder="Pincode (6 digit)" inputmode="numeric" maxlength="6" required>
+      <div><small style="font-size:11px">Cancelled cheque / passbook (optional)</small><input type="file" accept="image/*" onchange="dealerChequePick(event)"></div>
+      <button type="submit" class="auth-btn-primary" style="grid-column:1/-1">Register as dealer</button>
+      <div id="dsMsg" class="auth-msg" style="grid-column:1/-1"></div>
+    </form></div></div>`;
+  document.body.appendChild(d);
+}
+function dealerGstHint() { const t = document.getElementById('dsGstType').value; document.getElementById('dsGst').placeholder = t === 'GSTIN' ? 'GSTIN (15 character)' : 'Enrolment ID'; }
+function dealerChequePick(e) {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => { const img = new Image(); img.onload = () => { const sc = Math.min(1, 800 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); _dsCheque = c.toDataURL('image/jpeg', 0.8); }; img.src = ev.target.result; };
+  r.readAsDataURL(f);
+}
+function openDealerSignup() { ensureDealerSignup2(); document.getElementById('dealerSignupOverlay').style.display = 'flex'; closeAuthModal(); }
+function dealerSignupSubmit(e) {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const msg = document.getElementById('dsMsg');
+  const set = (t, err) => { msg.className = 'auth-msg ' + (err ? 'err' : 'ok'); msg.textContent = t; };
+  const phone = cleanPhone(v('dsPhone'));
+  const gstType = v('dsGstType'), gst = v('dsGst').toUpperCase(), pan = v('dsPan').toUpperCase();
+  const ifsc = v('dsIfsc').toUpperCase(), acc = v('dsAccNo').replace(/\s/g, ''), pin = v('dsPincode'), pass = v('dsPass');
+  if(!/^[6-9][0-9]{9}$/.test(phone)) return set('Sahi 10 digit mobile daalein.', true);
+  if(pass.length < 4) return set('Password kam se kam 4 character ka rakhein.', true);
+  if(gstType === 'GSTIN' && !GST_RE.test(gst)) return set('GSTIN sahi format me nahi hai (15 character).', true);
+  if(gstType === 'ENROL' && gst.length < 4) return set('Enrolment ID daalein.', true);
+  if(!PAN_RE.test(pan)) return set('PAN sahi format me daalein (ABCDE1234F).', true);
+  if(!IFSC_RE.test(ifsc)) return set('IFSC sahi format me nahi hai.', true);
+  if(!/^[0-9]{9,18}$/.test(acc)) return set('Account number 9 se 18 digit ka hona chahiye.', true);
+  if(!/^[0-9]{6}$/.test(pin)) return set('Pincode 6 digit ka daalein.', true);
+  let users = [], team = []; try { users = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(x) {} try { team = JSON.parse(localStorage.getItem('pag_team_db')) || []; } catch(x) {}
+  const dealers = loadDealers();
+  if(users.some(u => cleanPhone(u.phone) === phone) || team.some(t => cleanPhone(t.phone) === phone) || dealers.some(d => cleanPhone(d.phone) === phone) || phone === ADMIN_PHONE) return set('Ye mobile number pehle se registered hai.', true);
+  dealers.push({ name: v('dsName'), display: v('dsDisplay'), shop: v('dsShop'), phone, email: v('dsEmail').toLowerCase(), city: v('dsCity'), pass,
+    status: 'pending', gstType, gst, pan, bank: { holder: v('dsAccHolder'), acc, ifsc }, pickup: v('dsPickup'), pincode: pin,
+    cheque: _dsCheque || '', holiday: false, adRequests: [], claims: [], createdAt: Date.now() });
+  saveDealers(dealers); _dsCheque = '';
+  e.target.reset();
+  showToast('Dealer registration ho gaya. Master approval ke baad login karein.', 'success');
+  setTimeout(() => { closeDealerOverlay('dealerSignupOverlay'); openAuthModal('login'); }, 1200);
+}
+
+// ---- dashboard shell
+const DD_TABS = [['orders','📦 Orders'],['catalog','➕ Catalog'],['inventory','🗂️ Inventory'],['payments','💰 Payments'],['returns','↩️ Returns/RTO'],['ads','📣 Ads'],['quality','⭐ Quality & price'],['profile','👤 Profile']];
+function openDealerDash() {
+  if(!currentUser || !currentUser.isDealer) { openAuthModal('login'); return; }
+  let d = document.getElementById('dealerDashOverlay');
+  if(!d) {
+    d = document.createElement('div'); d.id = 'dealerDashOverlay'; d.className = 'overlay';
+    d.innerHTML = `<div class="modal-track" style="max-width:840px;width:97%;max-height:94vh;overflow:auto">
+      <div class="modal-head"><h3 id="ddTitle">🏪 Dealer dashboard</h3><button class="btn-close" onclick="closeDealerOverlay('dealerDashOverlay')">✕</button></div>
+      <div class="modal-body"><div class="dd-tabs" id="ddTabs"></div><div id="ddBody" style="margin-top:10px"></div>
+      <button type="button" class="auth-btn-primary" style="background:#e2e8f0;color:#334155;margin-top:12px" onclick="dealerLogout()">Logout</button></div></div>`;
+    document.body.appendChild(d);
+  }
+  d.style.display = 'flex';
+  const me = dealerByPhone(currentUser.phone);
+  document.getElementById('ddTitle').textContent = '🏪 ' + ((me && me.shop) || currentUser.shop || currentUser.name) + ' — Dashboard';
+  renderDealerDash();
+}
+function openDealerPanel() { openDealerDash(); }
+function renderDealerDash(tab) {
+  if(tab) DD_TAB = tab;
+  const tabs = document.getElementById('ddTabs'); if(!tabs) return;
+  tabs.innerHTML = DD_TABS.map(([k, l]) => `<button type="button" class="${DD_TAB === k ? 'on' : ''}" onclick="renderDealerDash('${k}')">${l}</button>`).join('');
+  const fn = { orders: ddOrders, catalog: ddCatalog, inventory: ddInventory, payments: ddPayments, returns: ddReturns, ads: ddAds, quality: ddQuality, profile: ddProfile }[DD_TAB];
+  document.getElementById('ddBody').innerHTML = fn();
+}
+
+// ---- orders (only orders that contain this dealer's products)
+function ddOrderRows() {
+  const ids = new Set(ddOwn().map(p => Number(p.id)));
+  return orders.map((o, idx) => ({ o, idx, items: (o.itemList || []).filter(it => ids.has(Number(it.id))) })).filter(x => x.items.length);
+}
+function ddOrders() {
+  const rows = ddOrderRows(); if(!rows.length) return '<div class="mail-empty">Abhi koi order nahi.</div>';
+  const ph = ddPhone();
+  return rows.map(({ o, idx, items }) => {
+    const st = (o.dealerState && o.dealerState[ph]) || 'new';
+    return `<div class="dl-row" style="grid-template-columns:1fr auto">
+      <div><b>${esc(o.id)}</b> · ${esc(o.customerName || '')}<br><small>${items.map(it => esc(it.name) + ' × ' + (Number(it.qty) || 1)).join(', ')}</small><br>
+        <span class="dl-pill dl-pending">${esc(st)}</span> <small>Order: ${Number(o.statusStep) === 4 ? 'Delivered' : 'Step ' + o.statusStep}</small></div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <button class="master-btn green" onclick="ddSetOrderState(${idx},'accepted')">Accept</button>
+        <button class="master-btn" onclick="ddSetOrderState(${idx},'ready')">Ready to ship</button>
+        <button class="master-btn" onclick="ddLabel(${idx})">Label download</button></div></div>`;
+  }).join('');
+}
+function ddSetOrderState(idx, state) {
+  const o = orders[idx]; if(!o) return;
+  o.dealerState = o.dealerState || {}; o.dealerState[ddPhone()] = state;
+  persistOrders(); renderDealerDash(); showToast('Order ' + state, 'success');
+}
+function ddLabel(idx) {
+  const o = orders[idx]; if(!o) return;
+  const me = dealerByPhone(ddPhone()) || {};
+  const row = ddOrderRows().find(r => r.idx === idx);
+  const lines = ['SHIPPING LABEL', 'Order: ' + o.id, '', 'FROM: ' + (me.shop || '') + ' (' + (me.display || me.name || '') + ')',
+    'Pickup: ' + (me.pickup || '') + ' - ' + (me.pincode || ''), '', 'TO: ' + (o.customerName || '') + ' | ' + (o.customerPhone || ''),
+    'Address: ' + (o.address || o.deliveryAddress || '-'), 'Pincode: ' + (o.pincode || o.customerPincode || '-'), '', 'ITEMS:']
+    .concat((row ? row.items : []).map(it => '- ' + it.name + ' x' + (Number(it.qty) || 1)));
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'label-' + o.id + '.txt';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// ---- catalog (single + CSV bulk). Products go in as pending until Master approves.
+function ddBuildProduct(name, cat, orig, price, stock, size, desc, specsText, img) {
+  return { id: Date.now() + Math.floor(Math.random() * 100000), name, cat, price, orig, stock,
+    rating: 4.5, reviews: 0, img: img || 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400', gallery: [],
+    specs: textToSpecs((size ? 'Size: ' + size + '\n' : '') + (specsText || '')), desc: desc || '',
+    dealerPhone: currentUser.phone, dealerName: (dealerByPhone(currentUser.phone) || {}).shop || currentUser.name, dealerStatus: 'pending' };
+}
+function ddCatalog() {
+  const cats = [...new Set(catalog.map(p => p.cat).filter(Boolean))];
+  return `<div style="font-size:12px;font-weight:700">Single product</div>
+  <form onsubmit="ddAddProduct(event)" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+    <input id="dpName" placeholder="Product name" required style="grid-column:1/-1">
+    <input id="dpCat" list="dpCatList" placeholder="Category" required>
+    <datalist id="dpCatList">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <input id="dpStock" type="number" min="0" value="10" placeholder="Stock units" required>
+    <input id="dpOrig" type="number" min="1" placeholder="MRP ₹" required>
+    <input id="dpPrice" type="number" min="1" placeholder="Selling price ₹" required>
+    <input id="dpSize" placeholder="Size (e.g. XL, 1 pc)">
+    <input id="dpImgUrl" type="url" placeholder="Photo URL (optional)">
+    <div style="grid-column:1/-1"><small>Photo upload (optional)</small><input type="file" accept="image/*" onchange="dealerPickImage(event)"></div>
+    <textarea id="dpDesc" rows="2" placeholder="Description" style="grid-column:1/-1"></textarea>
+    <textarea id="dpSpecs" rows="2" placeholder="Specs, ek line me ek" style="grid-column:1/-1"></textarea>
+    <button type="submit" class="auth-btn-primary" style="grid-column:1/-1">➕ Add product (Master approval ke baad live)</button>
+  </form>
+  <div style="font-size:12px;font-weight:700;margin-top:14px">Bulk upload (CSV paste karein)</div>
+  <small style="color:#64748b">Har line: name,category,mrp,price,stock,size. Pehli line header ho to chhod di jayegi.</small>
+  <textarea id="dpCsv" rows="4" placeholder="Charger 40W,Chargers,600,450,10,1 pc"></textarea>
+  <button type="button" class="master-btn green" onclick="ddBulk()">Bulk add</button>`;
+}
+function ddAddProduct(e) {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const orig = Number(v('dpOrig')), price = Number(v('dpPrice')), stock = Math.max(0, Number(v('dpStock')) || 0);
+  if(!(price > 0) || price > orig) { showToast('Selling price 0 se zyada aur MRP se kam ya barabar hona chahiye.', 'error'); return; }
+  const img = _dpImage || v('dpImgUrl');
+  catalog.unshift(ddBuildProduct(v('dpName'), v('dpCat'), orig, price, stock, v('dpSize'), v('dpDesc'), document.getElementById('dpSpecs').value, img));
+  _dpImage = ''; persistCatalog();
+  showToast('Product submit ho gaya. Master approval ke baad live hoga.', 'success');
+  renderDealerDash('catalog');
+}
+function ddBulk() {
+  const lines = document.getElementById('dpCsv').value.split('\n').map(x => x.trim()).filter(Boolean);
+  let ok = 0, bad = 0;
+  lines.forEach((ln, i) => {
+    const c = ln.split(',').map(x => x.trim());
+    if(i === 0 && /^name/i.test(c[0])) return;
+    const [name, cat, mrp, price, stock, size] = c;
+    const orig = Number(mrp), pr = Number(price);
+    if(!name || !cat || !(pr > 0) || !(orig >= pr)) { bad++; return; }
+    catalog.unshift(ddBuildProduct(name, cat, orig, pr, Math.max(0, Number(stock) || 0), size || '', '', '', ''));
+    ok++;
+  });
+  if(ok) persistCatalog();
+  showToast(ok + ' product add hue' + (bad ? ', ' + bad + ' line me galti thi' : '') + '.', bad ? 'info' : 'success');
+  renderDealerDash('catalog');
+}
+
+// ---- inventory
+function ddInventory() {
+  const rows = ddOwn(); if(!rows.length) return '<div class="mail-empty">Pehle product add karein.</div>';
+  return rows.map(p => `<div class="dl-row" style="grid-template-columns:52px 1fr 90px auto">
+    <img src="${esc(p.img || '')}" alt="">
+    <div><b>${esc(p.name)}</b><br><span class="dl-pill dl-${esc(p.dealerStatus || 'pending')}">${esc(p.dealerStatus || 'pending')}</span> <small>${Number(p.stock) > 0 ? 'In stock' : 'Out of stock'}</small></div>
+    <div><input type="number" min="0" id="inv_${esc(String(p.id))}" value="${Number(p.stock) || 0}"></div>
+    <div style="display:flex;flex-direction:column;gap:4px"><button class="master-btn green" onclick="ddInvSave('${esc(String(p.id))}')">Save</button>
+      <button class="master-btn" onclick="ddInvToggle('${esc(String(p.id))}')">${Number(p.stock) > 0 ? 'Out of stock' : 'In stock'}</button></div></div>`).join('');
+}
+function ddInvSave(id) { const p = catalog.find(x => String(x.id) === String(id)); if(!p) return; p.stock = Math.max(0, Number(document.getElementById('inv_' + id).value) || 0); persistCatalog(); renderDealerDash('inventory'); showToast('Stock update ho gaya.', 'success'); }
+function ddInvToggle(id) { const p = catalog.find(x => String(x.id) === String(id)); if(!p) return; if(Number(p.stock) > 0) { p.lastStock = p.stock; p.stock = 0; } else { p.stock = p.lastStock || 1; } persistCatalog(); renderDealerDash('inventory'); }
+
+// ---- payments (estimate from order data; payout is manual by Master)
+function ddItemAmt(it) { const p = catalog.find(x => Number(x.id) === Number(it.id)); return (p ? Number(p.price) : Number(it.price) || 0) * (Number(it.qty) || 1); }
+function ddMoney() {
+  let gross = 0, pendingAmt = 0, n = 0;
+  ddOrderRows().forEach(({ o, items }) => {
+    const amt = items.reduce((a, it) => a + ddItemAmt(it), 0);
+    if(Number(o.statusStep) === 4) { gross += amt; n++; } else { pendingAmt += amt; }
+  });
+  const commission = Math.round(gross * dealerCfg().commission / 100);
+  return { gross, commission, net: gross - commission, pendingAmt, n };
+}
+function ddPayments() {
+  const m = ddMoney();
+  return `<div class="prof-box"><b>Hisab (estimate)</b>
+    <div style="font-size:13px;margin-top:6px;line-height:1.9">Delivered sales: <b>₹${m.gross}</b> (${m.n} orders)<br>
+    Commission (${dealerCfg().commission}%): <b>− ₹${m.commission}</b><br>
+    Net payable: <b>₹${m.net}</b><br>Pending (delivery baaki): <b>₹${m.pendingAmt}</b></div>
+    <div style="font-size:11px;color:#64748b;margin-top:8px">Payout Master ki taraf se manually hota hai. Shipping charge ka hisaab abhi automatic nahi hai.</div></div>`;
+}
+
+// ---- returns / RTO + claims
+function ddReturns() {
+  const rows = ddOrderRows().filter(r => r.o.returnStatus); if(!rows.length) return '<div class="mail-empty">Koi return/RTO nahi.</div>';
+  return rows.map(({ o, idx, items }) => `<div class="dl-row" style="grid-template-columns:1fr auto">
+    <div><b>${esc(o.id)}</b> · ${items.map(it => esc(it.name)).join(', ')}<br><small>Return: ${esc(o.returnStatus)} · Reason: ${esc(o.returnReason || '-')}</small></div>
+    <div style="display:flex;flex-direction:column;gap:4px"><button class="master-btn red" onclick="ddClaim(${idx},'Damaged item')">Damage claim</button>
+      <button class="master-btn red" onclick="ddClaim(${idx},'Wrong item')">Wrong item claim</button></div></div>`).join('');
+}
+function ddClaim(idx, type) {
+  const o = orders[idx]; if(!o) return;
+  const d = updateDealer(ddPhone(), x => { x.claims = x.claims || []; x.claims.push({ orderId: o.id, type, ts: Date.now() }); });
+  if(d) { showToast('Claim raise ho gaya: ' + type, 'success'); renderDealerDash('returns'); }
+}
+
+// ---- ads (paid ads are not automatic yet: request goes to Master)
+function ddAds() {
+  const d = dealerByPhone(ddPhone()) || {};
+  return `<div class="prof-box"><b>📣 Paid ads</b>
+    <div style="font-size:12px;color:#475569;margin:6px 0">Paid ads abhi automatic nahi chalte. Yahan se request bhejein, Master ad setup karega. Requests bheji gayi: <b>${(d.adRequests || []).length}</b></div>
+    <button type="button" class="master-btn green" onclick="ddAdRequest()">Ad ke liye request bhejein</button></div>`;
+}
+function ddAdRequest() {
+  updateDealer(ddPhone(), x => { x.adRequests = x.adRequests || []; x.adRequests.push({ ts: Date.now(), status: 'requested' }); });
+  showToast('Ad request bhej di gayi.', 'success'); renderDealerDash('ads');
+}
+
+// ---- quality & price suggestion (compares with other approved products in the same category)
+function ddQuality() {
+  const own = ddOwn(); if(!own.length) return '<div class="mail-empty">Products add karein.</div>';
+  return own.map(p => {
+    const peers = catalog.filter(x => x.cat === p.cat && !(x.dealerPhone && cleanPhone(x.dealerPhone) === ddPhone()) && dealerVisible(x) && Number(x.price) > 0);
+    const avg = peers.length ? Math.round(peers.reduce((a, x) => a + Number(x.price), 0) / peers.length) : 0;
+    const tip = !avg ? 'Is category me comparison data nahi.'
+      : Number(p.price) > avg * 1.1 ? 'Price category average (₹' + avg + ') se zyada hai. Ghata sakte hain.'
+      : Number(p.price) < avg * 0.9 ? 'Price average (₹' + avg + ') se kaafi kam hai. Badha sakte hain.'
+      : 'Price category ke hisaab se sahi hai (avg ₹' + avg + ').';
+    return `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(p.name)}</b><br>
+      <small>Rating ${Number(p.rating) || 0} ★ · ${Number(p.reviews) || 0} reviews</small><br><small style="color:#1d4ed8">${esc(tip)}</small></div>
+      <div>₹${Number(p.price)}</div></div>`;
+  }).join('');
+}
+
+// ---- profile: details, tier, holiday mode
+function ddTier(n) {
+  if(n >= 50) return ['Gold', 'Priority listing aur dedicated support (benefits Master decide karega)'];
+  if(n >= 20) return ['Silver', 'Featured placement ke liye eligible'];
+  if(n >= 5) return ['Bronze', 'Standard benefits'];
+  return ['Rising', '5 delivered orders par Bronze tier milega'];
+}
+function ddProfile() {
+  const d = dealerByPhone(ddPhone()) || {};
+  const m = ddMoney(); const [tier, ben] = ddTier(m.n);
+  const mask = s => s ? '•••• ' + String(s).slice(-4) : '-';
+  return `<div class="prof-box" style="font-size:13px;line-height:1.8">
+    <b>Business</b><br>Display: ${esc(d.display || '-')} · Business: ${esc(d.shop || '-')}<br>
+    Pickup: ${esc(d.pickup || '-')} (${esc(d.pincode || '-')})<br>City: ${esc(d.city || '-')} · Email: ${esc(d.email || '-')}<br>
+    <b>GST / PAN</b><br>${esc(d.gstType === 'ENROL' ? 'Enrolment ID' : 'GSTIN')}: ${esc(mask(d.gst))} · PAN: ${esc(d.pan ? d.pan.slice(0, 2) + '•••••' + d.pan.slice(-2) : '-')}<br>
+    <b>Bank</b><br>${esc((d.bank && d.bank.holder) || '-')} · A/c ${esc(mask(d.bank && d.bank.acc))} · IFSC ${esc((d.bank && d.bank.ifsc) || '-')}<br>
+    <b>Tier:</b> ${esc(tier)} — <small>${esc(ben)}</small><br>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" ${d.holiday ? 'checked' : ''} onchange="ddHoliday(this.checked)" style="width:auto"> Holiday mode (products customers se chhup jayenge)</label>
+  </div>`;
+}
+function ddHoliday(on) {
+  updateDealer(ddPhone(), x => { x.holiday = !!on; });
+  showToast(on ? 'Holiday mode ON: products chhup gaye.' : 'Holiday mode OFF.', 'info');
+  renderDealerDash('profile');
+  if(typeof displayProducts === 'function') displayProducts(catalog);
+}
+
+// ---- Master: commission, dealer details, approve/block, and dealer product approval
+function masterSetCommission(v) {
+  if(!isMaster()) return;
+  const n = Math.max(0, Math.min(100, Number(v) || 0));
+  try { localStorage.setItem(DEALER_CFG_KEY, JSON.stringify({ commission: n })); } catch(e) {}
+  showToast('Commission ' + n + '% set.', 'success'); renderDealersAdmin();
+}
+function renderDealersAdmin() {
+  const body = document.getElementById('dealersAdminBody'); if(!body) return;
+  const dealers = loadDealers(); const cfg = dealerCfg();
+  body.innerHTML = `<tr><td colspan="5" style="font-size:12px">Commission % (sab dealers par):
+      <input type="number" min="0" max="100" value="${cfg.commission}" style="width:70px;margin:0 6px" onchange="masterSetCommission(this.value)"></td></tr>`
+    + (dealers.length ? dealers.map((d, i) => `<tr>
+      <td><b>${esc(d.display || d.name)}</b><br><small>${esc(d.name)}</small></td>
+      <td>${esc(d.shop)}<br><small>${esc(d.city || '')}</small></td>
+      <td>${esc(d.phone)}<br><small>${esc(d.gstType === 'ENROL' ? 'Enrol' : 'GST')} ${esc(d.gst || '-')}</small><br><small>PAN ${esc(d.pan || '-')}</small><br><small>IFSC ${esc((d.bank && d.bank.ifsc) || '-')} · A/c ${esc((d.bank && d.bank.acc) || '-')}</small></td>
+      <td><span class="dl-pill dl-${esc(d.status)}">${esc(d.status)}</span>${d.holiday ? ' <small>holiday</small>' : ''}<br><small>ads ${(d.adRequests || []).length} · claims ${(d.claims || []).length}</small></td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap">${d.status !== 'approved' ? `<button class="master-btn green" onclick="masterSetDealerStatus(${i},'approved')">Approve</button>` : ''}${d.status !== 'blocked' ? `<button class="master-btn red" onclick="masterSetDealerStatus(${i},'blocked')">Block</button>` : `<button class="master-btn green" onclick="masterSetDealerStatus(${i},'approved')">Unblock</button>`}</td></tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;padding:12px;color:#64748b">Abhi koi dealer nahi.</td></tr>');
+  const pend = catalog.filter(p => p.dealerStatus === 'pending');
+  const box = document.getElementById('dealerProdsAdmin');
+  if(box) box.innerHTML = pend.length ? pend.map(p => `<div class="dl-row" style="grid-template-columns:52px 1fr auto">
+      <img src="${esc(p.img || '')}" alt=""><div><b>${esc(p.name)}</b><br><small>${esc(p.dealerName || '')} · ₹${Number(p.price)} · stock ${Number(p.stock)}</small></div>
+      <div style="display:flex;gap:4px"><button class="master-btn green" onclick="masterDecideDealerProduct(${p.id},'approved')">Approve</button><button class="master-btn red" onclick="masterDecideDealerProduct(${p.id},'rejected')">Reject</button></div></div>`).join('')
+    : '<div style="color:#64748b;padding:6px 0">Koi product approval ke liye pending nahi.</div>';
 }
 
 // SESSION RESTORE ON REFRESH
