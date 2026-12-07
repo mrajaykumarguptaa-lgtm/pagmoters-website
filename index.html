@@ -745,6 +745,87 @@ html[data-theme="dark"] .dl-row input{background:#0f1a2e;color:#e5e7eb}
 .dd-tabs{display:flex;flex-wrap:wrap;gap:4px}
 .dd-tabs button{width:auto;padding:6px 10px;font-size:12px;background:#e2e8f0;color:#334155;border-radius:6px;margin:0}
 .dd-tabs button.on{background:var(--fk-blue);color:#fff}
+/* 💎 PREMIUM THEME (NEW): navy + gold + ivory. Replaces the marketplace look. */
+:root{
+  --bg:#f7f5f0;
+  --surface:#ffffff;
+  --text:#1c1a17;
+  --muted:#7a7468;
+  --line:#e8e3d9;
+  --fk-blue:#14213d;
+  --fk-yellow:#e9d8a6;
+  --fk-orange:#b8912f;
+  --fk-green:#2f6f4f;
+  --admin-dark:#0b1220;
+  --premium-radius:16px;
+  --premium-shadow:0 1px 2px rgba(20,33,61,.06),0 8px 24px rgba(20,33,61,.07);
+  --serif:Georgia,"Times New Roman",serif;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:.1px}
+h1,h2,h3,.panel-head h2,.sale-title,.big-sale-banner h1,.trust-box b{font-family:var(--serif);letter-spacing:.2px}
+
+/* top strip + header */
+.top-strip{background:#0b1220;color:#cbd5e1;font-size:11.5px;letter-spacing:.3px}
+.main-header,.main-header-wrap,header{background:linear-gradient(120deg,#14213d 0%,#1f2f52 60%,#2a3b63 100%) !important;box-shadow:0 2px 14px rgba(11,18,32,.18)}
+.brand-logo,.logo-text{font-family:var(--serif);letter-spacing:.5px}
+.btn-login-main{background:#e9d8a6;color:#14213d;border-radius:999px;padding:7px 18px;font-weight:700}
+.btn-nav{border-radius:999px}
+
+/* category nav */
+.nav-sub{background:#fff;box-shadow:0 1px 0 var(--line)}
+.nav-sub ul{gap:26px}
+.nav-sub li{color:#3b3730;font-weight:600;letter-spacing:.2px}
+.nav-sub li.active,.nav-sub li:hover{color:var(--fk-blue);border-bottom-color:#b8912f !important}
+
+/* hero / sale banner */
+.big-sale-banner{background:linear-gradient(120deg,#0b1220 0%,#14213d 55%,#3a2c12 100%) !important;border-radius:var(--premium-radius);box-shadow:var(--premium-shadow);padding:30px 34px}
+.big-sale-banner h1{font-size:30px;font-weight:700}
+.sale-badge,.sale-pill{background:#e9d8a6 !important;color:#14213d !important;border-radius:999px;font-weight:700;letter-spacing:1px}
+.sale-timer,.offer-timer{background:rgba(255,255,255,.08) !important;border:1px solid rgba(233,216,166,.4);border-radius:12px}
+
+/* panels and cards */
+.sidebar,.panel-head,.trust-box,.product-panel,.right-sidebar .widget-box,.svc-areas,.ist-clock,.wallet-box{border-radius:var(--premium-radius) !important;box-shadow:var(--premium-shadow) !important;border:1px solid #efeae0}
+.product-panel{background:transparent;box-shadow:none !important;border:0}
+.product-grid{gap:18px;padding:0}
+.product-card{background:#fff !important;border:1px solid #efeae0 !important;border-radius:var(--premium-radius) !important;box-shadow:var(--premium-shadow);overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
+.product-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(20,33,61,.12)}
+.product-card img{border-radius:12px}
+.prod-title{font-family:var(--serif);font-size:15px;font-weight:600;color:#1c1a17}
+.final-price{font-family:var(--serif);font-size:18px;color:#14213d}
+.orig-price{color:#a39d90}
+.disc,.discount-tag,.off-badge{color:#2f6f4f !important;font-weight:700}
+.rating-badge,.rating-chip{background:#14213d !important;color:#e9d8a6 !important;border-radius:999px}
+.stock-badge,.stock-pill{background:#f3ead2 !important;color:#7a5b10 !important;border-radius:999px}
+
+/* buttons */
+.btn-add-cart{background:#14213d !important;color:#fff !important;border-radius:999px !important;padding:10px !important;font-weight:700 !important;letter-spacing:.3px;transition:background .2s}
+.btn-add-cart:hover{background:#b8912f !important}
+.btn-place-order,.auth-btn-primary,.master-btn.green{background:linear-gradient(120deg,#b8912f,#d4af55) !important;color:#14213d !important;border-radius:999px !important;font-weight:700 !important}
+.btn-place-order:hover,.auth-btn-primary:hover{filter:brightness(1.05)}
+.master-btn{border-radius:999px !important}
+input,select,textarea{border-radius:10px !important;border:1px solid #e0d9c9 !important}
+input:focus,select:focus,textarea:focus{outline:2px solid #d4af55;outline-offset:0}
+
+/* footer + misc */
+footer,.site-footer{background:#0b1220 !important;color:#cbd5e1}
+.toast-msg{border-radius:12px;background:#14213d}
+.trust-strip{gap:14px}
+.trust-box{background:#fff;padding:16px}
+.trust-box .ico,.trust-box span:first-child{filter:saturate(.8)}
+@media (max-width:600px){
+  .big-sale-banner{padding:22px 20px}
+  .big-sale-banner h1{font-size:22px}
+  .product-grid{gap:12px}
+}
+/* 💎 premium fixes: header alignment, floating chat, widget buttons */
+#authHeaderContainer{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.bot-fab{background:linear-gradient(120deg,#14213d,#b8912f) !important;border-radius:999px !important;box-shadow:0 10px 26px rgba(20,33,61,.35) !important;color:#fff !important}
+.btn-widget-call{border-radius:999px !important;background:#14213d !important;color:#fff !important;font-weight:700}
+.btn-widget-call[style*="6d28d9"]{background:#b8912f !important;color:#14213d !important}
+@media (max-width:600px){
+  #authHeaderContainer .btn-login-main,#authHeaderContainer .btn-nav{padding:6px 11px !important;font-size:12px !important}
+  #authHeaderContainer{flex-wrap:wrap;justify-content:flex-end}
+}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "PAG Moters", "description": "EV spare parts, lithium batteries, fast chargers, helmets, mobile charging cables, earphones and bike accessories.", "url": "https://pagmoters.online/", "telephone": "", "priceRange": "₹₹", "openingHours": "Mo-Su 09:00-21:00", "areaServed": [{"@type": "City", "name": "Ulhasnagar"}, {"@type": "City", "name": "Kalyan"}, {"@type": "City", "name": "Thane"}, {"@type": "City", "name": "Dombivli"}, {"@type": "City", "name": "Bhiwandi"}], "knowsAbout": ["EV battery", "scooter charger", "scooty battery", "mobile accessories", "earphones", "mobile charging cable", "helmets", "bike covers"]}</script>
 </head>
