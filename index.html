@@ -946,6 +946,7 @@ footer,.site-footer{background:#0b1220 !important;color:#cbd5e1}
 
   <!-- 2. CENTER PANEL (PRODUCT GRID) -->
   <main class="product-panel">
+    <div id="plusBox" style="display:none;"></div>
     <div id="walletBar" class="wallet-box" style="display:none;"></div>
     <div class="panel-head">
       <h2 id="productSectionTitle">Deals of the Day</h2>
@@ -1389,6 +1390,8 @@ footer,.site-footer{background:#0b1220 !important;color:#cbd5e1}
       <button class="admin-tab-btn" id="btnTabMail" onclick="switchAdminTab('mail')">📧 Mail (Inbox / Send)</button>
       <button class="admin-tab-btn" id="btnTabMaster" onclick="switchAdminTab('master')" style="display:none;background:#fef3c7;border-color:#d97706;">👑 Master Control</button>
       <button class="admin-tab-btn" id="btnTabSecurity" onclick="switchAdminTab('security')" style="display:none;background:#fee2e2;border-color:#dc2626;">🔒 Login Security</button>
+      <button class="admin-tab-btn" id="btnTabAccess" onclick="switchAdminTab('access')" style="display:none;background:#fef9c3;border-color:#ca8a04;">👥 Access</button>
+      <button class="admin-tab-btn" id="btnTabPlus" onclick="switchAdminTab('plus')" style="display:none;background:#fef3c7;border-color:#b8912f;">⭐ Plus</button>
       <button class="admin-tab-btn" id="btnTabDealers" onclick="switchAdminTab('dealers')" style="display:none;background:#ede9fe;border-color:#7c3aed;">🏪 Dealers</button>
       <button class="admin-tab-btn" id="btnTabNewOrd" onclick="switchAdminTab('neworders')" style="display:none;background:#dcfce7;border-color:#16a34a;">🆕 New Orders</button>
       <button class="admin-tab-btn" id="btnTabReturns" onclick="switchAdminTab('returns')" style="display:none;background:#fff7ed;border-color:#ea580c;">↩️ Return Orders</button>
@@ -1402,6 +1405,17 @@ footer,.site-footer{background:#0b1220 !important;color:#cbd5e1}
         <span id="adminOrdersCountBadge">0 Orders</span>
       </div>
       <div id="adminMailboxContainer"></div>
+    </div>
+
+    <!-- 👥 ACCESS (Master: staff & admin, per-tab permissions) -->
+    <div id="adminAccessSection" class="mailbox-card" style="display:none;padding:14px;">
+      <div class="mailbox-header" style="background:#fff;padding:0 0 10px 0;"><span><b>👥 Staff &amp; Admin — access control</b></span></div>
+      <div id="adminAccessBody"></div>
+    </div>
+    <!-- ⭐ PLUS (Master: membership) -->
+    <div id="adminPlusSection" class="mailbox-card" style="display:none;padding:14px;">
+      <div class="mailbox-header" style="background:#fff;padding:0 0 10px 0;"><span><b>⭐ Plus membership</b></span></div>
+      <div id="adminPlusBody"></div>
     </div>
 
     <!-- 🏪 DEALERS (Master full control) -->
@@ -2620,7 +2634,7 @@ function renderMyOrdersList() {
 // ==========================================
 // 🛡️ WORKSPACE & STRICT PERMISSION LOGIC
 // ==========================================
-function openAdminPortal(role = "Super Admin") {
+function _openAdminPortalOld(role = "Super Admin") {
   closeAuthModal();
   document.getElementById('adminPanelModal').style.display = 'flex';
   if(typeof refreshMasterBar === 'function') refreshMasterBar();
@@ -3730,6 +3744,7 @@ function handleLoginSubmitCore(e) {
 
   // 2. SUB-ADMIN & STAFF CHECK WITH BLOCK CHECK
   try { teamMembers = JSON.parse(localStorage.getItem('pag_team_db')) || []; } catch(err){ teamMembers = []; }
+  { const _tm = teamMembers.find(t => cleanPhone(t.phone) === cleanedId && t.pass === pass); if(_tm && _tm.disabled) { msg.className = "auth-msg err"; msg.innerText = "Ye account Master ne band kiya hai."; return; } }
   const teamUser = teamMembers.find(t => (cleanPhone(t.phone) === cleanedId || (t.email && t.email.toLowerCase() === rawId.toLowerCase())) && t.pass === pass);
   if(teamUser) {
     if(teamUser.isBlocked) {
@@ -3770,7 +3785,7 @@ function handleLoginSubmitCore(e) {
     if(user.pass === pass) {
       currentUser = user;
       persistCurrentUser();
-      setTimeout(() => { maybeShowReviewPopup(); checkNoticePopups(); }, 1500);
+      setTimeout(() => { maybeShowReviewPopup(); checkNoticePopups(); renderPlusBox(); }, 1500);
       msg.className = "auth-msg ok";
       msg.innerText = "Login successful!";
       showToast(`Welcome back, ${user.name}!`, "success");
@@ -4354,7 +4369,8 @@ function _processOrderCore(e) {
     if(redeemPts > avail) redeemPts = avail;
     if(redeemPts > total) redeemPts = total;
   } else { redeemPts = 0; }
-  const payableAfterRedeem = total - redeemPts;
+  const memberDisc = memberDiscountFor(currentUser, total - redeemPts);
+  const payableAfterRedeem = total - redeemPts - memberDisc;
 
   const newOrder = {
     id: orderId,
@@ -4367,6 +4383,7 @@ function _processOrderCore(e) {
     totalPayable: payableAfterRedeem,
     subtotal: total,
     redeemedPoints: redeemPts,
+    memberDiscount: memberDisc,
     paymentMethod: payment,
     date: new Date().toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}),
     statusStep: 1,
@@ -8041,7 +8058,7 @@ function walletSummary(phone) {
 
 // Called when an order is placed: credit 1% as PENDING
 function walletCreditPending(order) {
-  const pts = Math.floor(order.totalPayable * EARN_RATE * POINT_VALUE);
+  const pts = Math.floor(order.totalPayable * (isMemberPhone(order.customerPhone) ? (plusCfg().bonusRatePct / 100) : EARN_RATE) * POINT_VALUE);
   if(pts <= 0) return;
   const w = loadWallet(), acc = walletFor(order.customerPhone, w);
   acc.entries.push({ type: 'earn', orderId: order.id, points: pts, state: 'pending', ts: Date.now(), note: 'Order ' + order.id });
@@ -9359,11 +9376,207 @@ function ddHoliday(on) {
 }
 
 // ---- wire the Master Dealers tab (wrapper around the old switch)
+
+// ==========================================
+// 👥 STAFF & ADMIN ACCESS (Master adds, edits, disables; per-tab permissions)
+// ⭐ PLUS MEMBERSHIP (₹99 payment or 99 points) + member perks
+// ==========================================
+const ACCESS_KEYS = [['orders','Orders'],['neworders','New orders'],['returns','Returns'],['products','Products'],['chat','Staff chat'],['notice','Notice board'],['team','Team'],['users','Customers'],['mail','Mail'],['security','Login security'],['dealers','Dealers'],['ai','AI assistant'],['master','Master control'],['access','Access control'],['plus','Plus membership']];
+const ACCESS_BTN = { orders:'btnTabOrders', neworders:'btnTabNewOrd', returns:'btnTabReturns', products:'btnTabProducts', chat:'btnTabChat', notice:'btnTabNotice', team:'btnTabTeam', users:'btnTabUsers', mail:'btnTabMail', security:'btnTabSecurity', dealers:'btnTabDealers', ai:'btnTabAi', master:'btnTabMaster', access:'btnTabAccess', plus:'btnTabPlus' };
+const ROLE_PRESETS = {
+  'Admin': ['orders','neworders','returns','products','chat','notice','team','users','mail','security','dealers','plus'],
+  'Sub-Admin': ['orders','neworders','returns','products','chat','notice','team','users','mail','security'],
+  'Staff - Order Manager': ['orders','neworders','returns','chat','mail'],
+  'Staff - Product Manager': ['products','chat','notice'],
+  'Staff - Delivery Partner': ['neworders','orders','returns','chat'],
+  'Staff - Support': ['chat','mail','users','returns']
+};
+const PLUS_CFG_KEY = 'pag_plus_cfg', MEMBERS_KEY = 'pag_members_db';
+let AE_PHONE = '';
+
+function loadTeamNow() { try { teamMembers = JSON.parse(localStorage.getItem('pag_team_db')) || []; } catch(e) { teamMembers = []; } return teamMembers; }
+function currentTeamMember() { if(!currentUser) return null; return loadTeamNow().find(t => cleanPhone(t.phone) === cleanPhone(currentUser.phone)) || null; }
+function tabAllowed(tab) { if(isMaster()) return true; const tm = currentTeamMember(); if(!tm || !tm.access) return true; return tm.access[tab] !== false; }
+
+// the portal shows only the tabs this user may use
+function openAdminPortal(role = "Super Admin") {
+  _openAdminPortalOld(role);
+  const master = isMaster();
+  ['btnTabAccess','btnTabPlus'].forEach(id => { const b = document.getElementById(id); if(b) b.style.display = master ? 'inline-block' : 'none'; });
+  const tm = currentTeamMember();
+  if(!master && tm && tm.access) {
+    Object.keys(ACCESS_BTN).forEach(k => { const b = document.getElementById(ACCESS_BTN[k]); if(b && !['access','plus'].includes(k)) b.style.display = tm.access[k] !== false ? 'inline-block' : 'none'; });
+  }
+}
 function switchAdminTab(tab) {
-  const sec = document.getElementById('adminDealersSection');
+  if(!tabAllowed(tab)) { showToast('Is tab ki permission nahi hai.', 'error'); return; }
   _switchAdminTabOld(tab);
-  if(sec) sec.style.display = tab === 'dealers' ? 'block' : 'none';
-  if(tab === 'dealers') renderMasterDealersTab();
+  const map = { dealers: 'adminDealersSection', access: 'adminAccessSection', plus: 'adminPlusSection' };
+  Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if(el) el.style.display = tab === k ? 'block' : 'none'; });
+  if(tab === 'dealers' && typeof renderMasterDealersTab === 'function') renderMasterDealersTab();
+  if(tab === 'access') renderAccessTab();
+  if(tab === 'plus') renderPlusTab();
+}
+
+// ---- Master: Access tab
+function renderAccessTab() {
+  const body = document.getElementById('adminAccessBody'); if(!body || !isMaster()) return;
+  loadTeamNow();
+  const rows = teamMembers.length ? teamMembers.map(t => {
+    const n = ACCESS_KEYS.filter(k => (t.access || {})[k[0]] !== false).length;
+    return `<div class="dl-row" style="grid-template-columns:1fr auto">
+      <div><b>${esc(t.name)}</b> <small>${esc(t.phone)}</small><br><span class="dl-pill ${t.disabled ? 'dl-rejected' : 'dl-approved'}">${t.disabled ? 'disabled' : 'active'}</span> <small>${esc(t.role)} · ${n} tabs</small></div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button class="master-btn green" onclick="accEdit('${esc(t.phone)}')">Access</button>
+        <button class="master-btn" onclick="accToggle('${esc(t.phone)}')">${t.disabled ? 'Enable' : 'Disable'}</button>
+        <button class="master-btn red" onclick="accRemove('${esc(t.phone)}')">Remove</button></div></div>`;
+  }).join('') : '<div class="mail-empty">Abhi koi staff/admin nahi.</div>';
+  body.innerHTML = `<div class="prof-box"><b>➕ Naya staff / admin</b>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+      <input id="aName" placeholder="Naam"><input id="aPhone" placeholder="Mobile (10 digit)" inputmode="numeric" maxlength="10">
+      <input id="aPass" placeholder="Password (min 4)"><select id="aRole" onchange="accRoleChange('aRole','aPerm')">${Object.keys(ROLE_PRESETS).map(r => `<option>${esc(r)}</option>`).join('')}</select>
+    </div>
+    <div id="aPerm" style="display:flex;flex-wrap:wrap;gap:8px 12px;margin:8px 0;font-size:12px">${ACCESS_KEYS.map(([k, l]) => `<label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="ac_${k}" ${ROLE_PRESETS['Admin'].includes(k) ? 'checked' : ''} style="width:auto">${esc(l)}</label>`).join('')}</div>
+    <button class="master-btn green" onclick="accAdd()">Add staff / admin</button></div>
+    <div style="margin-top:12px"><b>Staff &amp; admin list</b></div><div style="margin-top:6px">${rows}</div>
+    <div id="accEditBox" style="margin-top:12px"></div>`;
+  if(AE_PHONE) accRenderEdit();
+}
+function accRoleChange(selId, boxId) {
+  const role = document.getElementById(selId).value; const preset = ROLE_PRESETS[role] || [];
+  ACCESS_KEYS.forEach(([k]) => { const el = document.getElementById(boxId === 'aPerm' ? 'ac_' + k : 'ae_' + k); if(el) el.checked = preset.includes(k); });
+}
+function accAdd() {
+  if(!isMaster()) return;
+  const name = document.getElementById('aName').value.trim(), phone = cleanPhone(document.getElementById('aPhone').value.trim()), pass = document.getElementById('aPass').value.trim();
+  if(!name) return showToast('Naam daalein.', 'error');
+  if(!/^[6-9][0-9]{9}$/.test(phone)) return showToast('Sahi 10 digit mobile daalein.', 'error');
+  if(pass.length < 4) return showToast('Password kam se kam 4 character.', 'error');
+  if(phoneTaken(phone)) return showToast('Ye mobile pehle se registered hai.', 'error');
+  const access = {}; ACCESS_KEYS.forEach(([k]) => { access[k] = !!document.getElementById('ac_' + k).checked; });
+  loadTeamNow();
+  teamMembers.push({ name, phone, pass, role: document.getElementById('aRole').value, access, disabled: false, createdAt: Date.now() });
+  persistTeam(); showToast('Staff/admin add ho gaya.', 'success'); renderAccessTab();
+}
+function accEdit(ph) { AE_PHONE = cleanPhone(ph); accRenderEdit(); }
+function accRenderEdit() {
+  const box = document.getElementById('accEditBox'); if(!box) return;
+  loadTeamNow(); const t = teamMembers.find(x => cleanPhone(x.phone) === AE_PHONE); if(!t) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="prof-box"><b>Access: ${esc(t.name)} (${esc(t.phone)})</b>
+    <div style="display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap"><select id="ae_role">${Object.keys(ROLE_PRESETS).map(r => `<option ${t.role === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
+      <button class="master-btn" onclick="accRoleChange('ae_role','aeEdit')">Role ka preset lagayein</button></div>
+    <div id="aeEdit" style="display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px">${ACCESS_KEYS.map(([k, l]) => `<label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="ae_${k}" ${(t.access || {})[k] !== false && t.access ? 'checked' : (!t.access ? 'checked' : '')} style="width:auto">${esc(l)}</label>`).join('')}</div>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="master-btn green" onclick="accSave()">Access save karein</button>
+      <input id="ae_pass" placeholder="Naya password (optional)" style="flex:1;min-width:150px;border:1px solid var(--line);border-radius:6px;padding:6px"><button class="master-btn" onclick="accResetPass()">Password reset</button></div></div>`;
+}
+function accSave() {
+  if(!isMaster()) return;
+  loadTeamNow(); const t = teamMembers.find(x => cleanPhone(x.phone) === AE_PHONE); if(!t) return;
+  t.role = document.getElementById('ae_role').value;
+  t.access = {}; ACCESS_KEYS.forEach(([k]) => { t.access[k] = !!document.getElementById('ae_' + k).checked; });
+  persistTeam(); showToast('Access save ho gaya.', 'success'); renderAccessTab();
+}
+function accResetPass() {
+  loadTeamNow(); const t = teamMembers.find(x => cleanPhone(x.phone) === AE_PHONE); const p = (document.getElementById('ae_pass') || {}).value || '';
+  if(!t || p.trim().length < 4) return showToast('Password kam se kam 4 character.', 'error');
+  t.pass = p.trim(); persistTeam(); showToast('Password reset ho gaya.', 'success');
+}
+function accToggle(ph) { loadTeamNow(); const t = teamMembers.find(x => cleanPhone(x.phone) === cleanPhone(ph)); if(!t) return; t.disabled = !t.disabled; persistTeam(); renderAccessTab(); showToast(t.disabled ? 'Account disable hua (login band).' : 'Account enable hua.', 'success'); }
+function accRemove(ph) { if(!confirm('Ye staff/admin hatana hai?')) return; loadTeamNow(); teamMembers = teamMembers.filter(x => cleanPhone(x.phone) !== cleanPhone(ph)); persistTeam(); AE_PHONE = ''; renderAccessTab(); }
+
+// ---- Plus membership: config, storage, perks
+function plusCfg() {
+  const def = { price: 99, pointsCost: 99, durationDays: 365, memberDiscountPct: 5, bonusRatePct: 2, upi: '',
+    perks: ['Har order par 5% member discount', 'Reward points 2% (normal 1%)', 'Sab orders par free delivery', 'Sale ke liye early access', 'Priority support (Chat Bot par member tag)'] };
+  try { return Object.assign(def, JSON.parse(localStorage.getItem(PLUS_CFG_KEY)) || {}); } catch(e) { return def; }
+}
+function loadMembers() { try { return JSON.parse(localStorage.getItem(MEMBERS_KEY)) || []; } catch(e) { return []; } }
+function saveMembers(a) { try { localStorage.setItem(MEMBERS_KEY, JSON.stringify(a)); } catch(e) {} }
+function latestMember(ph) { const k = cleanPhone(ph); return loadMembers().filter(m => m.phone === k).sort((a, b) => b.requestedAt - a.requestedAt)[0] || null; }
+function isMemberPhone(ph) { const m = latestMember(ph); return !!(m && m.status === 'active' && m.activeUntil > Date.now()); }
+function memberDiscountFor(user, amount) { if(!user || user.isAdmin || user.isDealer) return 0; return isMemberPhone(user.phone) ? Math.floor(amount * plusCfg().memberDiscountPct / 100) : 0; }
+function fmtDate(ts) { return new Date(ts).toLocaleDateString('en-IN'); }
+
+function plusRequestPay(ref) {
+  if(!currentUser || currentUser.isAdmin || currentUser.isDealer) return showToast('Plus ke liye customer login karein.', 'error');
+  const r = (ref || '').trim();
+  if(r.length < 6) return showToast('Payment reference (UTR) sahi daalein.', 'error');
+  const all = loadMembers(); all.push({ phone: cleanPhone(currentUser.phone), name: currentUser.name, method: 'pay', ref: r, status: 'pending', requestedAt: Date.now(), activeUntil: 0 });
+  saveMembers(all); showToast('Payment bhej di gayi. Verify hone par Plus active hoga.', 'success'); renderPlusBox();
+}
+function plusRedeemPoints() {
+  if(!currentUser || currentUser.isAdmin || currentUser.isDealer) return;
+  const cfg = plusCfg(), bal = walletSummary(currentUser.phone).balance;
+  if(bal < cfg.pointsCost) return showToast('Points kam hain (' + bal + ' / ' + cfg.pointsCost + ').', 'error');
+  const w = loadWallet(), acc = walletFor(currentUser.phone, w);
+  acc.entries.push({ type: 'redeem', points: cfg.pointsCost, state: 'done', ts: Date.now(), note: 'Plus membership' });
+  saveWallet(w);
+  const all = loadMembers(); all.push({ phone: cleanPhone(currentUser.phone), name: currentUser.name, method: 'points', ref: 'points', status: 'active', requestedAt: Date.now(), activeUntil: Date.now() + cfg.durationDays * 86400000 });
+  saveMembers(all); showToast('Plus member ban gaye!', 'success'); renderPlusBox(); renderWalletBar();
+}
+function renderPlusBox() {
+  const box = document.getElementById('plusBox'); if(!box) return;
+  if(!currentUser || currentUser.isAdmin || currentUser.isDealer) { box.style.display = 'none'; return; }
+  const cfg = plusCfg(), m = latestMember(currentUser.phone), active = isMemberPhone(currentUser.phone);
+  const perks = cfg.perks.map(p => `<li>${esc(p)}</li>`).join('');
+  let action = '';
+  if(active) action = `<div style="font-size:13px;color:#14213d;font-weight:700">⭐ Plus member · valid till ${fmtDate(m.activeUntil)}</div>`;
+  else if(m && m.status === 'pending') action = `<div style="font-size:13px;color:#7a5b10">Payment verification pending (ref: ${esc(m.ref)}). Approval ke baad active hoga.</div>`;
+  else action = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="master-btn green" onclick="plusShowPay()">Pay ₹${cfg.price}</button>
+      <button class="master-btn green" onclick="plusRedeemPoints()" ${walletSummary(currentUser.phone).balance < cfg.pointsCost ? 'disabled style="opacity:.5"' : ''}>Redeem ${cfg.pointsCost} points</button>
+      <span id="plusPayBox"></span></div>`;
+  box.style.display = 'block';
+  box.innerHTML = `<div class="prof-box" style="border-color:#b8912f"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b style="font-family:var(--serif);font-size:16px">⭐ PAG Plus Membership</b><small>₹${cfg.price} ya ${cfg.pointsCost} points · ${cfg.durationDays} din</small></div>
+    <ul style="font-size:12px;margin:8px 0;padding-left:18px;line-height:1.7">${perks}</ul>${action}</div>`;
+}
+function plusShowPay() {
+  const cfg = plusCfg(); const box = document.getElementById('plusPayBox'); if(!box) return;
+  box.innerHTML = `<div style="width:100%;font-size:12px;margin-top:6px">${cfg.upi ? 'UPI: <b>' + esc(cfg.upi) + '</b> par ₹' + cfg.price + ' bhejein, phir UTR/reference number daalein.' : 'Payment ke liye hamare Chat Bot se UPI details lein, phir reference number daalein.'}
+    <div style="display:flex;gap:6px;margin-top:6px"><input id="plusRef" placeholder="UTR / reference no." style="flex:1;border:1px solid var(--line);border-radius:6px;padding:6px"><button class="master-btn green" onclick="plusRequestPay(document.getElementById('plusRef').value)">Payment bheja</button></div></div>`;
+}
+
+// ---- Master: Plus tab
+function renderPlusTab() {
+  const body = document.getElementById('adminPlusBody'); if(!body || !isMaster()) return;
+  const c = plusCfg(), all = loadMembers();
+  const pending = all.filter(m => m.status === 'pending');
+  const active = all.filter(m => m.status === 'active' && m.activeUntil > Date.now());
+  body.innerHTML = `<div class="prof-box"><b>Settings</b>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px;font-size:12px">
+      <label>Price ₹<input id="pl_price" type="number" value="${c.price}"></label>
+      <label>Points cost<input id="pl_points" type="number" value="${c.pointsCost}"></label>
+      <label>Valid (din)<input id="pl_days" type="number" value="${c.durationDays}"></label>
+      <label>Member discount %<input id="pl_disc" type="number" value="${c.memberDiscountPct}"></label>
+      <label>Bonus reward rate %<input id="pl_bonus" type="number" value="${c.bonusRatePct}"></label>
+      <label>UPI ID<input id="pl_upi" value="${esc(c.upi || '')}"></label>
+    </div>
+    <label style="font-size:12px;display:block;margin-top:6px">Perks (ek line me ek perk, future perks yahin add karein)<textarea id="pl_perks" rows="4" style="width:100%">${esc(c.perks.join('\n'))}</textarea></label>
+    <button class="master-btn green" style="margin-top:6px" onclick="masterSavePlus()">Settings save karein</button></div>
+    <div style="margin-top:12px"><b>Payment verify (${pending.length})</b></div>
+    <div style="margin-top:6px">${pending.length ? pending.map(m => { const i = all.indexOf(m); return `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(m.name || m.phone)}</b> <small>${esc(m.phone)}</small><br><small>Ref: ${esc(m.ref)} · ${fmtDate(m.requestedAt)}</small></div>
+      <div style="display:flex;gap:4px"><button class="master-btn green" onclick="masterPlusDecide(${i},'approve')">Approve</button><button class="master-btn red" onclick="masterPlusDecide(${i},'reject')">Reject</button></div></div>`; }).join('') : '<small>Koi pending payment nahi.</small>'}</div>
+    <div style="margin-top:12px"><b>Active members (${active.length})</b></div>
+    <div style="margin-top:6px">${active.length ? active.map(m => { const i = all.indexOf(m); return `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(m.name || m.phone)}</b> <small>${esc(m.phone)} · ${esc(m.method)} · till ${fmtDate(m.activeUntil)}</small></div><button class="master-btn red" onclick="masterPlusDecide(${i},'revoke')">Revoke</button></div>`; }).join('') : '<small>Abhi koi active member nahi.</small>'}</div>`;
+}
+function masterSavePlus() {
+  if(!isMaster()) return;
+  const cfg = { price: Number(document.getElementById('pl_price').value) || 99, pointsCost: Number(document.getElementById('pl_points').value) || 99,
+    durationDays: Number(document.getElementById('pl_days').value) || 365, memberDiscountPct: Number(document.getElementById('pl_disc').value) || 0,
+    bonusRatePct: Number(document.getElementById('pl_bonus').value) || 0, upi: document.getElementById('pl_upi').value.trim(),
+    perks: document.getElementById('pl_perks').value.split('\n').map(x => x.trim()).filter(Boolean) };
+  try { localStorage.setItem(PLUS_CFG_KEY, JSON.stringify(cfg)); } catch(e) {}
+  showToast('Plus settings save ho gayi.', 'success'); renderPlusTab(); renderPlusBox();
+}
+function masterPlusDecide(i, act) {
+  if(!isMaster()) return;
+  const all = loadMembers(); const m = all[i]; if(!m) return;
+  if(act === 'approve') { m.status = 'active'; m.activeUntil = Date.now() + plusCfg().durationDays * 86400000; }
+  if(act === 'reject') { m.status = 'rejected'; }
+  if(act === 'revoke') { m.status = 'revoked'; m.activeUntil = 0; }
+  saveMembers(all);
+  const title = act === 'approve' ? '⭐ Plus membership active' : act === 'reject' ? 'Plus payment reject' : 'Plus membership band';
+  addPopup({ id: 'plus_' + m.phone + '_' + Date.now(), target: 'customer:' + m.phone, title, body: act === 'approve' ? 'Aap ab PAG Plus member hain. Perks ka fayda uthayein.' : act === 'reject' ? 'Payment verify nahi hui. Dobara try karein.' : 'Aapka Plus membership band kar diya gaya.', action: null });
+  showToast('Done: ' + act, 'success'); renderPlusTab(); renderPlusBox();
 }
 
 // SESSION RESTORE ON REFRESH
@@ -9379,6 +9592,7 @@ window.addEventListener('DOMContentLoaded', () => {
   ['mailViewModalOverlay','orderDetailsModalOverlay','masterEditOverlay','editProductModalOverlay'].forEach(id=>{ const el=document.getElementById(id); if(el && el.parentElement!==document.body) document.body.appendChild(el); });
   startReviewPopupTimer();
   setTimeout(checkNoticePopups, 2200);
+  renderPlusBox();
   applyThemeMode();
   renderWalletBar();
   setLang(CUR_LANG);
