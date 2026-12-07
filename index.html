@@ -2298,6 +2298,7 @@ let activeChatStaffPhone = "";
 
 try { catalog = JSON.parse(localStorage.getItem('pag_catalog_db')) || defaultCatalog; } catch(e){ catalog = defaultCatalog; }
 try { cart = JSON.parse(localStorage.getItem('pag_cart_items')) || []; } catch(e){ cart = []; }
+try { cartPhotoFromCatalog(); } catch(e) {}
 try { orders = JSON.parse(localStorage.getItem('pag_orders_db')) || []; } catch(e){ orders = []; }
 try { users = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e){ users = []; }
 try { teamMembers = JSON.parse(localStorage.getItem('pag_team_db')) || []; } catch(e){ teamMembers = []; }
@@ -2314,8 +2315,26 @@ function persistCatalog() {
   renderAdminProductsTable(); 
   syncCategoryMenus();
 }
-function persistCart() { localStorage.setItem('pag_cart_items', JSON.stringify(cart)); syncCartUI(); }
-function persistOrders() { localStorage.setItem('pag_orders_db', JSON.stringify(orders)); renderAdminMailbox(); }
+function persistCart() {
+  // photos stay in the catalog only; the cart keeps a light copy
+  const light = cart.map(c => Object.assign({}, c, { img: (c.img && !String(c.img).startsWith('data:')) ? c.img : '' }));
+  try { localStorage.setItem('pag_cart_items', JSON.stringify(light)); }
+  catch(e) { showToast('Storage bhar gaya. Cart save nahi ho paya.', 'error'); }
+  syncCartUI();
+}
+function cartPhotoFromCatalog() {
+  cart.forEach(c => { if(!c.img) { const p = catalog.find(x => String(x.id) === String(c.id)); if(p) c.img = p.img; } });
+}
+function persistOrders() {
+  try { localStorage.setItem('pag_orders_db', JSON.stringify(orders)); }
+  catch(e) { showToast('Storage bhar gaya. Order save nahi ho paya. Master: purane data/photos clean karein.', 'error'); return false; }
+  renderAdminMailbox(); return true;
+}
+function compactStoredOrders() {
+  let changed = false;
+  orders.forEach(o => (o.itemList || []).forEach(it => { if(it.img && String(it.img).startsWith('data:')) { it.img = ''; changed = true; } }));
+  if(changed) { try { localStorage.setItem('pag_orders_db', JSON.stringify(orders)); } catch(e) {} }
+}
 function persistUsers() { localStorage.setItem('pag_users_db', JSON.stringify(users)); renderAdminUsersTable(); }
 function persistTeam() { localStorage.setItem('pag_team_db', JSON.stringify(teamMembers)); renderAdminTeamTable(); }
 function persistChats() { localStorage.setItem('pag_staff_chats_db', JSON.stringify(staffChats)); }
@@ -4360,7 +4379,7 @@ function _processOrderCore(e) {
     name: i.name,
     qty: i.qty,
     price: i.price,
-    img: i.img
+    img: (i.img && !String(i.img).startsWith('data:')) ? i.img : ''
   }));
 
   let redeemPts = redeemPointsNow();
@@ -4393,7 +4412,12 @@ function _processOrderCore(e) {
   };
 
   orders.unshift(newOrder);
-  persistOrders();
+  if(!persistOrders()) {
+    orders.shift();
+    for (let c of cart) { const prod = catalog.find(p => p.id === c.id); if(prod) prod.stock = prod.stock + c.qty; }
+    persistCatalog();
+    return;
+  }
   walletRecordRedeem(newOrder, redeemPts);
   walletCreditPending(newOrder);
   renderWalletBar();
@@ -9593,6 +9617,7 @@ window.addEventListener('DOMContentLoaded', () => {
   startReviewPopupTimer();
   setTimeout(checkNoticePopups, 2200);
   renderPlusBox();
+  compactStoredOrders();
   applyThemeMode();
   renderWalletBar();
   setLang(CUR_LANG);
