@@ -826,6 +826,10 @@ footer,.site-footer{background:#0b1220 !important;color:#cbd5e1}
   #authHeaderContainer .btn-login-main,#authHeaderContainer .btn-nav{padding:6px 11px !important;font-size:12px !important}
   #authHeaderContainer{flex-wrap:wrap;justify-content:flex-end}
 }
+/* ☑ BULK SELECT (NEW) */
+.bulk-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 8px}
+.bulk-bar button{width:auto !important;padding:6px 12px !important;font-size:12px !important}
+table td input.bulk-one,table th input.bulk-all{width:auto;margin:0 auto;display:block;cursor:pointer}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "PAG Moters", "description": "EV spare parts, lithium batteries, fast chargers, helmets, mobile charging cables, earphones and bike accessories.", "url": "https://pagmoters.online/", "telephone": "", "priceRange": "₹₹", "openingHours": "Mo-Su 09:00-21:00", "areaServed": [{"@type": "City", "name": "Ulhasnagar"}, {"@type": "City", "name": "Kalyan"}, {"@type": "City", "name": "Thane"}, {"@type": "City", "name": "Dombivli"}, {"@type": "City", "name": "Bhiwandi"}], "knowsAbout": ["EV battery", "scooter charger", "scooty battery", "mobile accessories", "earphones", "mobile charging cable", "helmets", "bike covers"]}</script>
 </head>
@@ -844,7 +848,7 @@ footer,.site-footer{background:#0b1220 !important;color:#cbd5e1}
     <div class="realtime-clock-badge">
       <span>🕒</span> <span id="realTimeClock">--:--:-- --</span>
     </div>
-    <span>💬 Contact number ke liye <a href="javascript:void(0)" onclick="toggleBot(true)">Chat Bot</a> se poochein</span>
+    <span>💬 Ask our <a href="javascript:void(0)" onclick="toggleBot(true)">Chat Bot</a> for the contact number</span>
   </div>
 </div>
 
@@ -1033,7 +1037,7 @@ footer,.site-footer{background:#0b1220 !important;color:#cbd5e1}
 </div>
 
 <footer>
-  <p><b>PAG Moters</b> – EV Spare Parts, Accessories &amp; Service<br>Address &amp; contact number ke liye <a href="javascript:void(0)" onclick="toggleBot(true)">Chat Bot</a> se poochein<br>© 2026 PAG Moters · pagmoters.online</p>
+  <p><b>PAG Moters</b> – EV Spare Parts, Accessories &amp; Service<br>Address &amp; contact number: ask our <a href="javascript:void(0)" onclick="toggleBot(true)">Chat Bot</a> se poochein<br>© 2026 PAG Moters · pagmoters.online</p>
 </footer>
 
 <!-- AUTH MODAL -->
@@ -1066,7 +1070,7 @@ footer,.site-footer{background:#0b1220 !important;color:#cbd5e1}
           <button type="submit" class="auth-btn-primary">Login to Continue</button>
         </form>
         <div class="auth-switch">
-          New to PAG Moters? <a onclick="openAuthModal('signup')">Create an account</a> <div style="margin-top:6px">🏪 Dealer ho? <a onclick="openDealerSignup()" style="color:var(--fk-blue);font-weight:700;cursor:pointer;">Dealer ke roop me register karein</a></div>
+          New to PAG Moters? <a onclick="openAuthModal('signup')">Create an account</a> <div style="margin-top:6px">🏪 Are you a dealer? <a onclick="openDealerSignup()" style="color:var(--fk-blue);font-weight:700;cursor:pointer;">Register as a dealer</a></div>
         </div>
       </div>
 
@@ -1107,7 +1111,7 @@ footer,.site-footer{background:#0b1220 !important;color:#cbd5e1}
         </form>
         <div class="auth-switch">
           Existing user? <a onclick="openAuthModal('login')">Log in</a>
-        <div style="margin-top:6px;font-size:13px;">🏪 Dealer ho? <a onclick="openDealerSignup()" style="color:var(--fk-blue);font-weight:700;cursor:pointer;">Dealer ke roop me register karein</a></div>
+        <div style="margin-top:6px;font-size:13px;">🏪 Are you a dealer? <a onclick="openDealerSignup()" style="color:var(--fk-blue);font-weight:700;cursor:pointer;">Register as a dealer</a></div>
         </div>
       </div>
 
@@ -1203,7 +1207,7 @@ footer,.site-footer{background:#0b1220 !important;color:#cbd5e1}
   <button type="button" class="red" onclick="resetSiteLayout()">↩️ Reset Layout</button>
   <span class="mb-chip" id="syncChip">☁️ ...</span>
   <button type="button" class="red" onclick="handleUserLogout()">🚪 Logout</button>
-  <div style="width:100%;text-align:center;font-size:10px;color:#9ca3af;">Text par click = edit · Block ke upar ⬆️⬇️👁🎨 buttons = layout · Product par click = product edit</div>
+  <div style="width:100%;text-align:center;font-size:10px;color:#9ca3af;">Click text to edit · Above the block ⬆️⬇️👁🎨 buttons = layout · Product par click = product edit</div>
 </div>
 
 <!-- ✏️ TEXT STYLE TOOLBAR -->
@@ -1603,7 +1607,7 @@ footer,.site-footer{background:#0b1220 !important;color:#cbd5e1}
       <h4 class="master-h"><span>🌐 Language Switch (customer portal)</span></h4>
       <div class="admin-prod-form" style="grid-template-columns:1fr;">
         <label style="font-size:13px;display:flex;align-items:center;gap:8px;"><input type="checkbox" id="mcLangShow" onchange="masterSetLangVisible(this.checked)" style="width:auto;"> Customer portal par language selector dikhayein</label>
-        <div style="font-size:11px;color:var(--muted);">Band karne par customers ko language selector nahi dikhega (site English/default me chalegi). Ye setting sab devices par sync hogi.</div>
+        <div style="font-size:11px;color:var(--muted);">When off, customers will not see the language selector (site runs in the default language). This setting syncs across devices.</div>
       </div>
 
       <h4 class="master-h"><span>🔐 Login Credentials Change</span></h4>
@@ -2319,7 +2323,7 @@ function persistCart() {
   // photos stay in the catalog only; the cart keeps a light copy
   const light = cart.map(c => Object.assign({}, c, { img: (c.img && !String(c.img).startsWith('data:')) ? c.img : '' }));
   try { localStorage.setItem('pag_cart_items', JSON.stringify(light)); }
-  catch(e) { showToast('Storage bhar gaya. Cart save nahi ho paya.', 'error'); }
+  catch(e) { showToast('Storage is full. Cart could not be saved.', 'error'); }
   syncCartUI();
 }
 function cartPhotoFromCatalog() {
@@ -2327,7 +2331,7 @@ function cartPhotoFromCatalog() {
 }
 function persistOrders() {
   try { localStorage.setItem('pag_orders_db', JSON.stringify(orders)); }
-  catch(e) { showToast('Storage bhar gaya. Order save nahi ho paya. Master: purane data/photos clean karein.', 'error'); return false; }
+  catch(e) { showToast('Storage is full. Order could not be saved. Master: clean up old data/photos.', 'error'); return false; }
   renderAdminMailbox(); return true;
 }
 function compactStoredOrders() {
@@ -3739,11 +3743,11 @@ function handleLoginSubmitCore(e) {
   try { window._dealers = JSON.parse(localStorage.getItem('pag_dealers_db')) || []; } catch(e) { window._dealers = []; }
   const dealerUser = window._dealers.find(d => cleanPhone(d.phone) === cleanedId && d.pass === pass);
   if(dealerUser) {
-    if(dealerUser.status === 'pending') { msg.className = "auth-msg err"; msg.innerText = "Aapka dealer account Master ki approval ka intezaar kar raha hai."; return; }
-    if(dealerUser.status === 'blocked') { msg.className = "auth-msg err"; msg.innerText = "Aapka dealer account block hai. Support se sampark karein."; return; }
+    if(dealerUser.status === 'pending') { msg.className = "auth-msg err"; msg.innerText = "Your dealer account is waiting for Master approval."; return; }
+    if(dealerUser.status === 'blocked') { msg.className = "auth-msg err"; msg.innerText = "Your dealer account is blocked. Please contact support."; return; }
     currentUser = { name: dealerUser.name, phone: dealerUser.phone, email: dealerUser.email || '', isAdmin: false, isDealer: true, role: 'Dealer', shop: dealerUser.shop };
     persistCurrentUser();
-    msg.className = "auth-msg ok"; msg.innerText = "Welcome dealer! Dealer panel khul raha hai...";
+    msg.className = "auth-msg ok"; msg.innerText = "Welcome, dealer! Opening your dashboard...";
     setTimeout(() => { closeAuthModal(); openDealerPanel(); checkNoticePopups(); }, 800);
     return;
   }
@@ -3763,7 +3767,7 @@ function handleLoginSubmitCore(e) {
 
   // 2. SUB-ADMIN & STAFF CHECK WITH BLOCK CHECK
   try { teamMembers = JSON.parse(localStorage.getItem('pag_team_db')) || []; } catch(err){ teamMembers = []; }
-  { const _tm = teamMembers.find(t => cleanPhone(t.phone) === cleanedId && t.pass === pass); if(_tm && _tm.disabled) { msg.className = "auth-msg err"; msg.innerText = "Ye account Master ne band kiya hai."; return; } }
+  { const _tm = teamMembers.find(t => cleanPhone(t.phone) === cleanedId && t.pass === pass); if(_tm && _tm.disabled) { msg.className = "auth-msg err"; msg.innerText = "This account has been disabled by Master."; return; } }
   const teamUser = teamMembers.find(t => (cleanPhone(t.phone) === cleanedId || (t.email && t.email.toLowerCase() === rawId.toLowerCase())) && t.pass === pass);
   if(teamUser) {
     if(teamUser.isBlocked) {
@@ -6474,7 +6478,7 @@ function masterSetThemeCfg(showToggle, defaultTheme) {
 function openThemeSettings() {
   if(!isMaster()) return;
   masterOpenForm('🌓 Light / Dark Mode Settings', [
-    {key:'showToggle', label:'Customer ko light/dark switch dikhayein?', type:'select', value: THEME_CFG.showToggle ? 'yes' : 'no', options:[['yes','Haan, dikhayein'],['no','Nahi, chhupayein']]},
+    {key:'showToggle', label:'Show the light/dark switch to customers?', type:'select', value: THEME_CFG.showToggle ? 'yes' : 'no', options:[['yes','Yes, show it'],['no','No, hide it']]},
     {key:'defaultTheme', label:'Default theme', type:'select', value: THEME_CFG.defaultTheme, options:[['light','Light'],['dark','Dark']]},
   ], v => {
     masterSetThemeCfg(v.showToggle === 'yes', v.defaultTheme);
@@ -6613,7 +6617,7 @@ function enterMasterEditor() {
   document.getElementById('adminPanelModal').style.display = 'none';
   setEditMode(false);
   refreshMasterBar();
-  showToast('👑 Master mode ON. Edit Mode ko button se ON karein.', 'info');
+  showToast('👑 Master mode ON. Turn on Edit Mode with the button.', 'info');
 }
 
 // ==========================================
@@ -8012,7 +8016,7 @@ function masterSetLangVisible(on) {
   LANG_UI_VISIBLE = !!on;
   try { localStorage.setItem('pag_lang_ui_visible', on ? '1' : '0'); } catch(e) {}
   renderLangSelect();
-  showToast(on ? 'Language selector customers ko dikhega.' : 'Language selector customers se chhupa diya gaya.', 'info');
+  showToast(on ? 'Language selector is now visible to customers.' : 'Language selector is now hidden from customers.', 'info');
 }
 
 // Walks every text node and attribute, swaps the English text for the chosen language.
@@ -8198,8 +8202,8 @@ function returnFormHtml(order, idx) {
 }
 function customerRequestReturn(idx) {
   const o = orders[idx];
-  if(!o || !currentUser || cleanPhone(currentUser.phone) !== cleanPhone(o.customerPhone)) { showToast('Ye order aapka nahi hai.', 'error'); return; }
-  if(!canRequestReturn(o)) { showToast('Return ka time khatam ho gaya (3 din) ya already request hai.', 'error'); return; }
+  if(!o || !currentUser || cleanPhone(currentUser.phone) !== cleanPhone(o.customerPhone)) { showToast('This order is not yours.', 'error'); return; }
+  if(!canRequestReturn(o)) { showToast('The return window (3 days) has passed or a request already exists.', 'error'); return; }
   const reason = document.getElementById('retReason' + idx).value;
   const note = (document.getElementById('retNote' + idx).value || '').trim();
   o.returnStatus = 'requested';
@@ -8228,7 +8232,7 @@ function retNextStep(cur) {
   return i >= 0 && i < RET_STEPS.length - 1 ? RET_STEPS[i + 1] : null;
 }
 function staffAdvanceReturn(idx) {
-  if(!canActOnReturns()) { showToast('Return update ki permission nahi hai.', 'error'); return; }
+  if(!canActOnReturns()) { showToast('You do not have permission to update returns.', 'error'); return; }
   const o = orders[idx];
   if(!o || !o.returnStatus) return;
   const next = retNextStep(o.returnStatus);
@@ -8244,13 +8248,13 @@ function staffAdvanceReturn(idx) {
   if(typeof renderMasterPanel === 'function') renderMasterPanel();
 }
 function staffDecideReturn(idx, decision) {
-  if(!canActOnReturns()) { showToast('Return accept karne ki permission nahi hai.', 'error'); return; }
+  if(!canActOnReturns()) { showToast('You do not have permission to accept returns.', 'error'); return; }
   const o = orders[idx];
-  if(!o || o.returnStatus !== 'requested') { showToast('Is order par pending return nahi hai.', 'error'); return; }
+  if(!o || o.returnStatus !== 'requested') { showToast('This order has no pending return.', 'error'); return; }
   if(decision === 'accepted') {
     const w = loadWallet(), acc = walletFor(o.customerPhone, w);
     // never reverse the same order twice
-    if(acc.entries.some(x => x.type === 'reverse' && x.orderId === o.id)) { showToast('Is order ke points pehle hi minus ho chuke hain.', 'error'); return; }
+    if(acc.entries.some(x => x.type === 'reverse' && x.orderId === o.id)) { showToast('Points for this order were already deducted.', 'error'); return; }
     // reverse the points that were earned on this order (any points redeemed on it stay as a debit)
     const earned = acc.entries.filter(x => x.type === 'earn' && x.orderId === o.id).reduce((a, x) => a + x.points, 0);
     if(earned > 0) {
@@ -8262,12 +8266,12 @@ function staffDecideReturn(idx, decision) {
     o.returnDecidedBy = currentUser.role;
     o.returnDecidedTs = Date.now();
     o.returnUpdates = (o.returnUpdates || []).concat([{ step: 'accepted', by: currentUser.role, ts: Date.now() }]);
-    showToast(`Return accept ho gaya. ${earned} points minus kiye gaye.`, 'success');
+    showToast(`Return accepted. ${earned} points deducted.`, 'success');
   } else {
     o.returnStatus = 'rejected';
     o.returnDecidedBy = currentUser.role;
     o.returnDecidedTs = Date.now();
-    showToast('Return reject kar diya gaya.', 'info');
+    showToast('Return rejected.', 'info');
   }
   persistOrders();
   if(typeof renderMasterPanel === 'function') renderMasterPanel();
@@ -8288,7 +8292,7 @@ function renderNewOrders() {
       <span><b>${esc(o.customerName)}</b> · ${esc(o.customerPhone)}<br><small style="color:#64748b">${esc(String(o.items || '').slice(0, 90))}</small></span>
       <span>₹${Number(o.totalPayable || 0).toLocaleString('en-IN')}</span>
       <span class="mail-status-pill st-${o.statusStep}">${ORDER_STEP_NAMES[o.statusStep] || ''}</span>
-    </div>`).join('') : '<div class="mail-empty">Koi naya order nahi hai.</div>';
+    </div>`).join('') : '<div class="mail-empty">No new orders.</div>';
 }
 function renderReturnOrders() {
   const list = document.getElementById('retList'), cnt = document.getElementById('retCount');
@@ -8302,7 +8306,7 @@ function renderReturnOrders() {
       <span>₹${Number(o.totalPayable || 0).toLocaleString('en-IN')}</span>
       <span class="ret-status ${o.returnStatus === 'refunded' ? 'rs-ok' : o.returnStatus === 'rejected' ? 'rs-no' : 'rs-req'}">${esc(RET_LABELS[o.returnStatus] || o.returnStatus)}</span>
       ${canActOnReturns() && retNextStep(o.returnStatus) ? `<button type="button" class="master-btn green" style="grid-column:1/-1;margin-top:4px;" onclick="event.stopPropagation();staffAdvanceReturn(${idx})">Next: ${esc(RET_LABELS[retNextStep(o.returnStatus)])}</button>` : ''}
-    </div>`).join('') : '<div class="mail-empty">Koi return request nahi hai.</div>';
+    </div>`).join('') : '<div class="mail-empty">No return requests.</div>';
 }
 
 // customer: return status row (always visible on a returned order)
@@ -8313,11 +8317,11 @@ function returnStatusLabel(o) {
     return `<div class="ret-box"><b style="font-size:12px">↩️ Return status</b><br>
       <span class="ret-status ${o.returnStatus === 'refunded' ? 'rs-ok' : 'rs-req'}">${esc(RET_LABELS[o.returnStatus])}</span>
       <div class="ret-progress">${prog}</div>
-      ${o.returnStatus === 'refunded' ? '<div style="font-size:11px;color:#166534;margin-top:4px">Refund ho gaya. Ye return complete hai.</div>' : ''}
+      ${o.returnStatus === 'refunded' ? '<div style="font-size:11px;color:#166534;margin-top:4px">Refund completed. This return is closed.</div>' : ''}
       ${o.returnReason ? `<div style="font-size:11px;color:#64748b;margin-top:4px">Reason: ${esc(o.returnReason)}</div>` : ''}</div>`;
   }
   const map = {
-    requested: ['rs-req', '⏳ Return requested — team review kar rahi hai'],
+    requested: ['rs-req', '⏳ Return requested — team is reviewing'],
     accepted:  ['rs-ok',  '✅ Return accepted — points minus kiye gaye'],
     rejected:  ['rs-no',  '❌ Return rejected'],
   };
@@ -8458,7 +8462,7 @@ function openProfileModal() {
         <div class="prof-full"><label>Additional addresses (optional, ek line me ek address)</label><textarea id="profAddrs" rows="3">${esc(addrs.join('\n'))}</textarea></div>
         <div><label>City (optional)</label><input type="text" id="profCity" value="${esc(p.city || '')}"></div>
         <div><label>Email (optional)</label><input type="email" id="profEmail" value="${esc(currentUser.email || '')}"></div>
-        <div class="prof-full"><label>Resume / about me (optional)</label><textarea id="profResume" rows="4" placeholder="Apne baare me kuch likhein (optional)">${esc(p.resume || '')}</textarea></div>
+        <div class="prof-full"><label>Resume / about me (optional)</label><textarea id="profResume" rows="4" placeholder="Write something about yourself (optional)">${esc(p.resume || '')}</textarea></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
         <button type="button" class="master-btn green" onclick="profSave()">💾 Save profile</button>
@@ -8488,7 +8492,7 @@ function profSave() {
   if(em) currentUser.email = em;
   saveUserProfile(currentUser.phone, profile);
   closeMailView();
-  showToast('Profile save ho gaya.', 'success');
+  showToast('Profile saved.', 'success');
 }
 
 // Master: a table of all customer profiles, with an edit form
@@ -8511,7 +8515,7 @@ function renderProfilesAdmin() {
   }).join('') : '<tr><td colspan="7" style="text-align:center;padding:14px;color:#64748b">Abhi koi customer nahi.</td></tr>';
 }
 function masterEditProfile(i) {
-  if(!isMaster()) { showToast('Sirf Master edit kar sakta hai.', 'error'); return; }
+  if(!isMaster()) { showToast('Only Master can edit.', 'error'); return; }
   let all = []; try { all = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {}
   const u = all[i]; if(!u) return;
   const p = profileOf(u);
@@ -8531,7 +8535,7 @@ function masterEditProfile(i) {
     saveUserProfile(u.phone, profile);
     closeMasterForm();
     renderProfilesAdmin();
-    showToast('Profile update ho gaya.', 'success');
+    showToast('Profile updated.', 'success');
   });
 }
 
@@ -8551,7 +8555,7 @@ function ensureDealerOverlays() {
     d.innerHTML = `<div class="modal-track" style="max-width:420px">
       <div class="modal-head"><h3>🏪 Dealer registration</h3><button class="btn-close" onclick="closeDealerOverlay('dealerSignupOverlay')">✕</button></div>
       <div class="modal-body">
-        <p style="font-size:12px;color:#64748b">Registration ke baad Master approval dega. Approval ke baad aap login karke apne products add kar sakte hain.</p>
+        <p style="font-size:12px;color:#64748b">Master will approve your registration. After approval you can log in and add your products.</p>
         <form onsubmit="dealerSignupSubmit(event)" class="auth-form" style="gap:8px">
           <input type="text" id="dsName" placeholder="Aapka naam" required>
           <input type="text" id="dsShop" placeholder="Dukan / company ka naam" required>
@@ -8603,20 +8607,20 @@ function dealerSignupSubmit(e) {
   const set = (t, err) => { msg.className = 'auth-msg ' + (err ? 'err' : 'ok'); msg.textContent = t; };
   const phone = cleanPhone(document.getElementById('dsPhone').value.trim());
   const pass = document.getElementById('dsPass').value.trim();
-  if(!/^[6-9][0-9]{9}$/.test(phone)) { set('Sahi 10 digit mobile daalein.', true); return; }
-  if(pass.length < 4) { set('Password kam se kam 4 character ka rakhein.', true); return; }
+  if(!/^[6-9][0-9]{9}$/.test(phone)) { set('Enter a valid 10-digit mobile number.', true); return; }
+  if(pass.length < 4) { set('Password must be at least 4 characters.', true); return; }
   let users = []; try { users = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(err) {}
   let team = []; try { team = JSON.parse(localStorage.getItem('pag_team_db')) || []; } catch(err) {}
   const dealers = loadDealers();
   const taken = users.some(u => cleanPhone(u.phone) === phone) || team.some(t => cleanPhone(t.phone) === phone) || dealers.some(d => cleanPhone(d.phone) === phone) || phone === ADMIN_PHONE;
-  if(taken) { set('Ye mobile number pehle se registered hai.', true); return; }
+  if(taken) { set('This mobile number is already registered.', true); return; }
   dealers.push({ name: document.getElementById('dsName').value.trim(), shop: document.getElementById('dsShop').value.trim(),
     phone, email: document.getElementById('dsEmail').value.trim().toLowerCase(), city: document.getElementById('dsCity').value.trim(),
     pass, status: 'pending', createdAt: Date.now() });
   saveDealers(dealers);
   e.target.reset();
   if(typeof renderDealersAdmin === 'function') renderDealersAdmin();
-  showToast('Dealer registration ho gaya. Master approval ke baad login kar sakte hain.', 'success');
+  showToast('Dealer registration complete. You can log in after Master approval.', 'success');
   setTimeout(() => { closeDealerOverlay('dealerSignupOverlay'); openAuthModal('login'); }, 1200);
 }
 
@@ -8657,7 +8661,7 @@ function renderDealerPanel() {
       <div><small>Price ₹</small><input type="number" min="1" id="dpr_${p.id}" value="${Number(p.price) || 0}"></div>
       <div><small>MRP ₹</small><input type="number" min="1" id="dmr_${p.id}" value="${Number(p.orig) || 0}"></div>
       <div style="display:flex;flex-direction:column;gap:4px"><button class="master-btn green" onclick="dealerUpdateProduct(${p.id})">Save</button><button class="master-btn red" onclick="dealerDeleteProduct(${p.id})">Delete</button></div>
-    </div>`).join('') : '<div style="font-size:12px;color:#64748b;padding:8px 0">Abhi koi product nahi. Upar se add karein.</div>';
+    </div>`).join('') : '<div style="font-size:12px;color:#64748b;padding:8px 0">No products yet. Add one above.</div>';
 }
 function dealerSaveProduct(e) {
   e.preventDefault();
@@ -8667,7 +8671,7 @@ function dealerSaveProduct(e) {
   const orig = Number(document.getElementById('dpOrig').value);
   const price = Number(document.getElementById('dpPrice').value);
   const stock = Number(document.getElementById('dpStock').value) || 0;
-  if(price > orig) { showToast('Selling price MRP se zyada nahi ho sakta.', 'error'); return; }
+  if(price > orig) { showToast('Selling price cannot be higher than MRP.', 'error'); return; }
   const img = _dpImage || document.getElementById('dpImgUrl').value.trim() || 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400';
   const prod = { id: Date.now(), name, cat, price, orig, stock, rating: 4.5, reviews: 0, img, gallery: [],
     specs: textToSpecs(document.getElementById('dpSpecs').value || ''), desc: '',
@@ -8676,21 +8680,21 @@ function dealerSaveProduct(e) {
   persistCatalog();
   e.target.reset(); _dpImage = '';
   renderDealerPanel();
-  showToast('Product submit ho gaya. Master approval ke baad site par dikhega.', 'success');
+  showToast('Product submitted. It will appear on the site after Master approval.', 'success');
 }
 function dealerUpdateProduct(id) {
   const p = catalog.find(x => x.id === id); if(!p || !dealerOwnProducts().includes(p)) return;
   const stock = Math.max(0, Number(document.getElementById('dst_' + id).value) || 0);
   const price = Number(document.getElementById('dpr_' + id).value) || 0;
   const orig = Number(document.getElementById('dmr_' + id).value) || 0;
-  if(price <= 0 || orig <= 0 || price > orig) { showToast('Price aur MRP sahi daalein (price MRP se kam ho).', 'error'); return; }
+  if(price <= 0 || orig <= 0 || price > orig) { showToast('Enter a valid price and MRP (price must be lower than MRP).', 'error'); return; }
   p.stock = stock; p.price = price; p.orig = orig;
   persistCatalog(); renderDealerPanel();
-  showToast('Product update ho gaya.', 'success');
+  showToast('Product updated.', 'success');
 }
 function dealerDeleteProduct(id) {
   const p = catalog.find(x => x.id === id); if(!p || !dealerOwnProducts().includes(p)) return;
-  if(!confirm('Ye product delete karna hai?')) return;
+  if(!confirm('Delete this product?')) return;
   catalog = catalog.filter(x => x.id !== id);
   persistCatalog(); renderDealerPanel();
 }
@@ -8708,22 +8712,22 @@ function renderDealersAdmin() {
       <td style="display:flex;gap:4px;flex-wrap:wrap">
         ${d.status !== 'approved' ? `<button class="master-btn green" onclick="masterSetDealerStatus(${i},'approved')">Approve</button>` : ''}
         ${d.status !== 'blocked' ? `<button class="master-btn red" onclick="masterSetDealerStatus(${i},'blocked')">Block</button>` : `<button class="master-btn green" onclick="masterSetDealerStatus(${i},'approved')">Unblock</button>`}
-      </td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;padding:12px;color:#64748b">Abhi koi dealer registration nahi.</td></tr>';
+      </td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;padding:12px;color:#64748b">No dealer registrations yet.</td></tr>';
   const pend = catalog.filter(p => p.dealerStatus === 'pending');
   const box = document.getElementById('dealerProdsAdmin');
   if(box) box.innerHTML = pend.length ? pend.map(p => `<div class="dl-row" style="grid-template-columns:52px 1fr auto">
       <img src="${esc(p.img || '')}" alt=""><div><b>${esc(p.name)}</b><br><small>${esc(p.dealerName || '')} · ₹${Number(p.price)} · stock ${Number(p.stock)}</small></div>
       <div style="display:flex;gap:4px"><button class="master-btn green" onclick="masterDecideDealerProduct(${p.id},'approved')">Approve</button><button class="master-btn red" onclick="masterDecideDealerProduct(${p.id},'rejected')">Reject</button></div></div>`).join('')
-    : '<div style="color:#64748b;padding:6px 0">Koi product approval ke liye pending nahi.</div>';
+    : '<div style="color:#64748b;padding:6px 0">No products waiting for approval.</div>';
 }
 function masterSetDealerStatus(i, status) {
-  if(!isMaster()) { showToast('Sirf Master ye kar sakta hai.', 'error'); return; }
+  if(!isMaster()) { showToast('Only Master can do this.', 'error'); return; }
   const d = loadDealers(); if(!d[i]) return;
   d[i].status = status; saveDealers(d); renderDealersAdmin();
   showToast('Dealer status: ' + status, 'success');
 }
 function masterDecideDealerProduct(id, status) {
-  if(!isMaster()) { showToast('Sirf Master ye kar sakta hai.', 'error'); return; }
+  if(!isMaster()) { showToast('Only Master can do this.', 'error'); return; }
   const p = catalog.find(x => x.id === id); if(!p) return;
   p.dealerStatus = status; persistCatalog(); renderDealersAdmin();
   showToast('Product ' + status + '.', 'success');
@@ -8802,23 +8806,23 @@ function dealerSignupSubmit(e) {
   const phone = cleanPhone(v('dsPhone'));
   const gstType = v('dsGstType'), gst = v('dsGst').toUpperCase(), pan = v('dsPan').toUpperCase();
   const ifsc = v('dsIfsc').toUpperCase(), acc = v('dsAccNo').replace(/\s/g, ''), pin = v('dsPincode'), pass = v('dsPass');
-  if(!/^[6-9][0-9]{9}$/.test(phone)) return set('Sahi 10 digit mobile daalein.', true);
-  if(pass.length < 4) return set('Password kam se kam 4 character ka rakhein.', true);
-  if(gstType === 'GSTIN' && !GST_RE.test(gst)) return set('GSTIN sahi format me nahi hai (15 character).', true);
+  if(!/^[6-9][0-9]{9}$/.test(phone)) return set('Enter a valid 10-digit mobile number.', true);
+  if(pass.length < 4) return set('Password must be at least 4 characters.', true);
+  if(gstType === 'GSTIN' && !GST_RE.test(gst)) return set('GSTIN format is invalid (15 characters).', true);
   if(gstType === 'ENROL' && gst.length < 4) return set('Enrolment ID daalein.', true);
   if(!PAN_RE.test(pan)) return set('PAN sahi format me daalein (ABCDE1234F).', true);
-  if(!IFSC_RE.test(ifsc)) return set('IFSC sahi format me nahi hai.', true);
-  if(!/^[0-9]{9,18}$/.test(acc)) return set('Account number 9 se 18 digit ka hona chahiye.', true);
-  if(!/^[0-9]{6}$/.test(pin)) return set('Pincode 6 digit ka daalein.', true);
+  if(!IFSC_RE.test(ifsc)) return set('IFSC format is invalid.', true);
+  if(!/^[0-9]{9,18}$/.test(acc)) return set('Account number must be 9 to 18 digits.', true);
+  if(!/^[0-9]{6}$/.test(pin)) return set('Enter a 6-digit pincode.', true);
   let users = [], team = []; try { users = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(x) {} try { team = JSON.parse(localStorage.getItem('pag_team_db')) || []; } catch(x) {}
   const dealers = loadDealers();
-  if(users.some(u => cleanPhone(u.phone) === phone) || team.some(t => cleanPhone(t.phone) === phone) || dealers.some(d => cleanPhone(d.phone) === phone) || phone === ADMIN_PHONE) return set('Ye mobile number pehle se registered hai.', true);
+  if(users.some(u => cleanPhone(u.phone) === phone) || team.some(t => cleanPhone(t.phone) === phone) || dealers.some(d => cleanPhone(d.phone) === phone) || phone === ADMIN_PHONE) return set('This mobile number is already registered.', true);
   dealers.push({ name: v('dsName'), display: v('dsDisplay'), shop: v('dsShop'), phone, email: v('dsEmail').toLowerCase(), city: v('dsCity'), pass,
     status: 'pending', gstType, gst, pan, bank: { holder: v('dsAccHolder'), acc, ifsc }, pickup: v('dsPickup'), pincode: pin,
     cheque: _dsCheque || '', holiday: false, adRequests: [], claims: [], createdAt: Date.now() });
   saveDealers(dealers); _dsCheque = '';
   e.target.reset();
-  showToast('Dealer registration ho gaya. Master approval ke baad login karein.', 'success');
+  showToast('Dealer registration complete. Log in after Master approval.', 'success');
   setTimeout(() => { closeDealerOverlay('dealerSignupOverlay'); openAuthModal('login'); }, 1200);
 }
 
@@ -8919,11 +8923,11 @@ function ddAddProduct(e) {
   e.preventDefault();
   const v = id => document.getElementById(id).value.trim();
   const orig = Number(v('dpOrig')), price = Number(v('dpPrice')), stock = Math.max(0, Number(v('dpStock')) || 0);
-  if(!(price > 0) || price > orig) { showToast('Selling price 0 se zyada aur MRP se kam ya barabar hona chahiye.', 'error'); return; }
+  if(!(price > 0) || price > orig) { showToast('Selling price must be above 0 and not higher than MRP.', 'error'); return; }
   const img = _dpImage || v('dpImgUrl');
   catalog.unshift(ddBuildProduct(v('dpName'), v('dpCat'), orig, price, stock, v('dpSize'), v('dpDesc'), document.getElementById('dpSpecs').value, img));
   _dpImage = ''; persistCatalog();
-  showToast('Product submit ho gaya. Master approval ke baad live hoga.', 'success');
+  showToast('Product submitted. It goes live after Master approval.', 'success');
   renderDealerDash('catalog');
 }
 function ddBulk() {
@@ -8973,7 +8977,7 @@ function ddPayments() {
     <div style="font-size:13px;margin-top:6px;line-height:1.9">Delivered sales: <b>₹${m.gross}</b> (${m.n} orders)<br>
     Commission (${dealerCfg().commission}%): <b>− ₹${m.commission}</b><br>
     Net payable: <b>₹${m.net}</b><br>Pending (delivery baaki): <b>₹${m.pendingAmt}</b></div>
-    <div style="font-size:11px;color:#64748b;margin-top:8px">Payout Master ki taraf se manually hota hai. Shipping charge ka hisaab abhi automatic nahi hai.</div></div>`;
+    <div style="font-size:11px;color:#64748b;margin-top:8px">Payouts are made manually by Master. Shipping charges are not calculated automatically yet.</div></div>`;
 }
 
 // ---- returns / RTO + claims
@@ -8987,14 +8991,14 @@ function ddReturns() {
 function ddClaim(idx, type) {
   const o = orders[idx]; if(!o) return;
   const d = updateDealer(ddPhone(), x => { x.claims = x.claims || []; x.claims.push({ orderId: o.id, type, ts: Date.now() }); });
-  if(d) { showToast('Claim raise ho gaya: ' + type, 'success'); renderDealerDash('returns'); }
+  if(d) { showToast('Claim raised: ' + type, 'success'); renderDealerDash('returns'); }
 }
 
 // ---- ads (paid ads are not automatic yet: request goes to Master)
 function ddAds() {
   const d = dealerByPhone(ddPhone()) || {};
   return `<div class="prof-box"><b>📣 Paid ads</b>
-    <div style="font-size:12px;color:#475569;margin:6px 0">Paid ads abhi automatic nahi chalte. Yahan se request bhejein, Master ad setup karega. Requests bheji gayi: <b>${(d.adRequests || []).length}</b></div>
+    <div style="font-size:12px;color:#475569;margin:6px 0">Paid ads do not run automatically yet. Send a request here; Master will set up the ad. Requests bheji gayi: <b>${(d.adRequests || []).length}</b></div>
     <button type="button" class="master-btn green" onclick="ddAdRequest()">Ad ke liye request bhejein</button></div>`;
 }
 function ddAdRequest() {
@@ -9009,9 +9013,9 @@ function ddQuality() {
     const peers = catalog.filter(x => x.cat === p.cat && !(x.dealerPhone && cleanPhone(x.dealerPhone) === ddPhone()) && dealerVisible(x) && Number(x.price) > 0);
     const avg = peers.length ? Math.round(peers.reduce((a, x) => a + Number(x.price), 0) / peers.length) : 0;
     const tip = !avg ? 'Is category me comparison data nahi.'
-      : Number(p.price) > avg * 1.1 ? 'Price category average (₹' + avg + ') se zyada hai. Ghata sakte hain.'
-      : Number(p.price) < avg * 0.9 ? 'Price average (₹' + avg + ') se kaafi kam hai. Badha sakte hain.'
-      : 'Price category ke hisaab se sahi hai (avg ₹' + avg + ').';
+      : Number(p.price) > avg * 1.1 ? 'Price is above the category average (₹' + avg + '). You may lower it.'
+      : Number(p.price) < avg * 0.9 ? 'Price is well below the average (₹' + avg + '). You may raise it.'
+      : 'Price is in line with the category (avg ₹' + avg + ').';
     return `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(p.name)}</b><br>
       <small>Rating ${Number(p.rating) || 0} ★ · ${Number(p.reviews) || 0} reviews</small><br><small style="color:#1d4ed8">${esc(tip)}</small></div>
       <div>₹${Number(p.price)}</div></div>`;
@@ -9063,13 +9067,13 @@ function renderDealersAdmin() {
       <td>${esc(d.phone)}<br><small>${esc(d.gstType === 'ENROL' ? 'Enrol' : 'GST')} ${esc(d.gst || '-')}</small><br><small>PAN ${esc(d.pan || '-')}</small><br><small>IFSC ${esc((d.bank && d.bank.ifsc) || '-')} · A/c ${esc((d.bank && d.bank.acc) || '-')}</small></td>
       <td><span class="dl-pill dl-${esc(d.status)}">${esc(d.status)}</span>${d.holiday ? ' <small>holiday</small>' : ''}<br><small>ads ${(d.adRequests || []).length} · claims ${(d.claims || []).length}</small></td>
       <td style="display:flex;gap:4px;flex-wrap:wrap">${d.status !== 'approved' ? `<button class="master-btn green" onclick="masterSetDealerStatus(${i},'approved')">Approve</button>` : ''}${d.status !== 'blocked' ? `<button class="master-btn red" onclick="masterSetDealerStatus(${i},'blocked')">Block</button>` : `<button class="master-btn green" onclick="masterSetDealerStatus(${i},'approved')">Unblock</button>`}</td></tr>`).join('')
-    : '<tr><td colspan="5" style="text-align:center;padding:12px;color:#64748b">Abhi koi dealer nahi.</td></tr>');
+    : '<tr><td colspan="5" style="text-align:center;padding:12px;color:#64748b">No dealers yet.</td></tr>');
   const pend = catalog.filter(p => p.dealerStatus === 'pending');
   const box = document.getElementById('dealerProdsAdmin');
   if(box) box.innerHTML = pend.length ? pend.map(p => `<div class="dl-row" style="grid-template-columns:52px 1fr auto">
       <img src="${esc(p.img || '')}" alt=""><div><b>${esc(p.name)}</b><br><small>${esc(p.dealerName || '')} · ₹${Number(p.price)} · stock ${Number(p.stock)}</small></div>
       <div style="display:flex;gap:4px"><button class="master-btn green" onclick="masterDecideDealerProduct(${p.id},'approved')">Approve</button><button class="master-btn red" onclick="masterDecideDealerProduct(${p.id},'rejected')">Reject</button></div></div>`).join('')
-    : '<div style="color:#64748b;padding:6px 0">Koi product approval ke liye pending nahi.</div>';
+    : '<div style="color:#64748b;padding:6px 0">No products waiting for approval.</div>';
 }
 
 // ==========================================
@@ -9114,7 +9118,7 @@ function ddPayments() {
   const m = ddMoney();
   return `<div class="prof-box"><b>Hisab (estimate)</b><div style="font-size:13px;margin-top:6px;line-height:1.9">Delivered sales: <b>₹${m.gross}</b> (${m.n} orders)<br>
     Commission (${m.pct}%): <b>− ₹${m.commission}</b><br>Net payable: <b>₹${m.net}</b><br>Pending (delivery baaki): <b>₹${m.pendingAmt}</b></div>
-    <div style="font-size:11px;color:#64748b;margin-top:8px">Payout Master ki taraf se manually hota hai.</div></div>`;
+    <div style="font-size:11px;color:#64748b;margin-top:8px">Payouts are made manually by Master.</div></div>`;
 }
 // customers / dealers only see approved, non-holiday, non-blocked dealer products
 function dealerVisible(p) {
@@ -9166,7 +9170,7 @@ function noticePopupAction(pid) {
 // ---- Master: Dealers tab
 function renderMasterDealersTab() {
   const body = document.getElementById('adminDealersBody'); if(!body) return;
-  if(!isMaster()) { body.innerHTML = '<div class="mail-empty">Sirf Master.</div>'; return; }
+  if(!isMaster()) { body.innerHTML = '<div class="mail-empty">Master only.</div>'; return; }
   if(!document.getElementById('mdTable')) {
     body.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
       <input id="mdSearch" placeholder="Search naam / shop / phone" oninput="mdTableOnly()" style="flex:1;min-width:160px;padding:7px;border:1px solid var(--line);border-radius:4px">
@@ -9193,7 +9197,7 @@ function mdTableOnly() {
       <td><span class="dl-pill dl-${esc(d.status)}">${esc(d.status)}</span></td>
       <td><small>${ok}/${DOC_KEYS.length} ok${dealerDocsNeedAction(d) ? ' · action' : ''}</small></td>
       <td><button class="master-btn green" onclick="masterOpenDealer('${esc(d.phone)}')">Open</button></td></tr>`; }).join('')
-    : '<tr><td colspan="6" style="text-align:center;padding:12px;color:#64748b">Koi dealer nahi mila.</td></tr>'}</tbody></table></div>`;
+    : '<tr><td colspan="6" style="text-align:center;padding:12px;color:#64748b">No dealer found.</td></tr>'}</tbody></table></div>`;
 }
 function renderMasterPopupBox() {
   const box = document.getElementById('mdPopupBox'); if(!box) return;
@@ -9202,14 +9206,14 @@ function renderMasterPopupBox() {
     <select id="pbTarget"><option value="all">Sab (customer + dealer)</option><option value="customers">Sirf customers</option><option value="dealers">Sirf dealers</option></select>
     <input id="pbTitle" placeholder="Title"><textarea id="pbBody" rows="2" placeholder="Message"></textarea>
     <button type="button" class="master-btn green" onclick="masterSendPopup()">Popup bhejein</button></div>
-    <div style="margin-top:8px;font-size:12px">${items.length ? items.map(p => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(p.title)}</b> <small>→ ${esc(p.target || 'all')}</small><br><small>${esc(p.body)}</small></div><button class="master-btn red" onclick="masterDeletePopup('${esc(p.id)}')">Delete</button></div>`).join('') : '<small>Abhi koi popup nahi.</small>'}</div>`;
+    <div style="margin-top:8px;font-size:12px">${items.length ? items.map(p => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(p.title)}</b> <small>→ ${esc(p.target || 'all')}</small><br><small>${esc(p.body)}</small></div><button class="master-btn red" onclick="masterDeletePopup('${esc(p.id)}')">Delete</button></div>`).join('') : '<small>No popups yet.</small>'}</div>`;
 }
 function masterSendPopup() {
   if(!isMaster()) return;
   const title = document.getElementById('pbTitle').value.trim(), body = document.getElementById('pbBody').value.trim();
-  if(!title || !body) { showToast('Title aur message dono likhein.', 'error'); return; }
+  if(!title || !body) { showToast('Please write both a title and a message.', 'error'); return; }
   addPopup({ id: 'bc_' + Date.now(), target: document.getElementById('pbTarget').value, title, body, action: null });
-  showToast('Popup bhej diya gaya.', 'success'); renderMasterPopupBox();
+  showToast('Popup sent.', 'success'); renderMasterPopupBox();
 }
 function masterDeletePopup(id) { savePopups(loadPopups().filter(p => p.id !== id)); renderMasterPopupBox(); }
 
@@ -9255,7 +9259,7 @@ function renderMasterDealerDetail() {
       <button class="master-btn green" style="margin-top:6px" onclick="masterSaveControls()">Save controls</button>
       <div style="display:flex;gap:6px;margin-top:8px"><input id="md_newpass" placeholder="Naya password (min 4)" style="flex:1;border:1px solid var(--line);border-radius:4px;padding:6px"><button class="master-btn" onclick="masterResetPass()">Password reset</button></div>
 
-      <b style="display:block;margin-top:14px">2. Details (sab edit ho sakti hain)</b>
+      <b style="display:block;margin-top:14px">2. Details (all editable)</b>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
         ${inp('name', 'Owner naam', d.name)}${inp('display', 'Display name', d.display)}${inp('shop', 'Business name', d.shop)}${inp('phone', 'Mobile', d.phone, 'inputmode="numeric" maxlength="10"')}
         ${inp('email', 'Email', d.email)}${inp('city', 'City', d.city)}
@@ -9270,9 +9274,9 @@ function renderMasterDealerDetail() {
       <b style="display:block;margin-top:14px">3. Documents (verify / reject)</b>
       <div style="margin-top:6px">${docRows}</div>
 
-      <b style="display:block;margin-top:14px">4. Document request (dealer ko popup jayega, Skip option ke saath)</b>
+      <b style="display:block;margin-top:14px">4. Document request (dealer gets a popup, with Skip)</b>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0;font-size:12px">${DOC_KEYS.map(([k, l]) => `<label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="mdr_${k}" style="width:auto">${esc(l)}</label>`).join('')}</div>
-      <textarea id="mdmsg" rows="2" placeholder="Message (kya kharab / kya chahiye)" style="width:100%;border:1px solid var(--line);border-radius:4px;padding:6px;font:inherit;font-size:12px"></textarea>
+      <textarea id="mdmsg" rows="2" placeholder="Message (what is wrong / what is needed)" style="width:100%;border:1px solid var(--line);border-radius:4px;padding:6px;font:inherit;font-size:12px"></textarea>
       <button class="master-btn green" style="margin-top:6px" onclick="masterRequestDocs()">Document request bhejein</button>
       <div style="margin-top:8px">${reqRows}</div>
 
@@ -9283,7 +9287,7 @@ function renderMasterDealerDetail() {
 function masterSetStatus(st) {
   if(!isMaster()) return;
   const d = updateDealer(MD_PHONE, x => { x.status = st; });
-  if(d) addPopup({ id: 'st_' + MD_PHONE + '_' + Date.now(), target: 'dealer:' + MD_PHONE, title: st === 'approved' ? '✅ Dealer account approved' : st === 'blocked' ? '⛔ Dealer account blocked' : 'ℹ️ Dealer status update', body: 'Aapka dealer account status ab: ' + st + '.', action: null });
+  if(d) addPopup({ id: 'st_' + MD_PHONE + '_' + Date.now(), target: 'dealer:' + MD_PHONE, title: st === 'approved' ? '✅ Dealer account approved' : st === 'blocked' ? '⛔ Dealer account blocked' : 'ℹ️ Dealer status update', body: 'Your dealer account status ab: ' + st + '.', action: null });
   showToast('Status: ' + st, 'success'); refreshMD();
 }
 function masterSaveControls() {
@@ -9296,7 +9300,7 @@ function masterResetPass() {
   if(!isMaster()) return;
   const p = document.getElementById('md_newpass').value.trim();
   if(p.length < 4) { showToast('Password kam se kam 4 character.', 'error'); return; }
-  updateDealer(MD_PHONE, x => { x.pass = p; }); showToast('Password reset ho gaya.', 'success'); refreshMD();
+  updateDealer(MD_PHONE, x => { x.pass = p; }); showToast('Password reset.', 'success'); refreshMD();
 }
 function masterSaveDetails() {
   if(!isMaster()) return;
@@ -9304,12 +9308,12 @@ function masterSaveDetails() {
   const phone = cleanPhone(v('phone')), gstType = document.getElementById('md_gstType').value;
   const gst = v('gst').toUpperCase(), pan = v('pan').toUpperCase(), ifsc = v('ifsc').toUpperCase(), acc = v('acc').replace(/\s/g, ''), pin = v('pincode');
   if(!/^[6-9][0-9]{9}$/.test(phone)) return showToast('Mobile 10 digit sahi daalein.', 'error');
-  if(phone !== MD_PHONE && phoneTaken(phone)) return showToast('Ye mobile pehle se registered hai.', 'error');
+  if(phone !== MD_PHONE && phoneTaken(phone)) return showToast('This mobile number is already registered.', 'error');
   if(gstType === 'GSTIN' && !GST_RE.test(gst)) return showToast('GSTIN format galat hai.', 'error');
   if(!PAN_RE.test(pan)) return showToast('PAN format galat hai.', 'error');
   if(ifsc && !IFSC_RE.test(ifsc)) return showToast('IFSC format galat hai.', 'error');
   if(acc && !/^[0-9]{9,18}$/.test(acc)) return showToast('Account number galat hai.', 'error');
-  if(!/^[0-9]{6}$/.test(pin)) return showToast('Pincode 6 digit ka daalein.', 'error');
+  if(!/^[0-9]{6}$/.test(pin)) return showToast('Enter a 6-digit pincode.', 'error');
   const old = MD_PHONE;
   updateDealer(old, x => {
     Object.assign(x, { name: v('name'), display: v('display'), shop: v('shop'), phone, email: v('email').toLowerCase(), city: v('city'),
@@ -9320,19 +9324,19 @@ function masterSaveDetails() {
     catalog.forEach(p => { if(p.dealerPhone && cleanPhone(p.dealerPhone) === old) { p.dealerPhone = phone; } });
     persistCatalog(); MD_PHONE = phone;
   }
-  showToast('Details save ho gayi.', 'success'); refreshMD();
+  showToast('Details saved.', 'success'); refreshMD();
 }
 function masterDeleteDealer() {
   if(!isMaster()) return;
-  if(!confirm('Ye dealer delete karna hai? Iske products hide ho jayenge.')) return;
+  if(!confirm('Delete this dealer? Their products will be hidden.')) return;
   saveDealers(loadDealers().filter(d => cleanPhone(d.phone) !== MD_PHONE));
   catalog.forEach(p => { if(p.dealerPhone && cleanPhone(p.dealerPhone) === MD_PHONE) p.dealerStatus = 'rejected'; });
-  persistCatalog(); closeMasterDealer(); mdTableOnly(); showToast('Dealer delete ho gaya.', 'success');
+  persistCatalog(); closeMasterDealer(); mdTableOnly(); showToast('Dealer deleted.', 'success');
 }
 function masterVerifyDoc(key, status) {
   if(!isMaster()) return;
   const note = (document.getElementById('mdn_' + key) || {}).value || '';
-  if(status === 'rejected' && !note.trim()) { showToast('Reject karne ka reason likhein.', 'error'); return; }
+  if(status === 'rejected' && !note.trim()) { showToast('Please write a reason for rejecting.', 'error'); return; }
   updateDealer(MD_PHONE, d => { d.docs = dealerDocs(d); d.docs[key] = Object.assign({}, d.docs[key], { status, note: note.trim(), by: currentUser.role, ts: Date.now() }); });
   if(status === 'rejected') addPopup({ id: 'docrej_' + MD_PHONE + '_' + key + '_' + Date.now(), target: 'dealer:' + MD_PHONE, title: '❌ Document reject', body: (DOC_KEYS.find(x => x[0] === key) || [key, key])[1] + ' reject hua. Reason: ' + note.trim() + '. Dobara upload karein.', action: 'profile' });
   showToast('Document ' + status, 'success'); refreshMD();
@@ -9340,7 +9344,7 @@ function masterVerifyDoc(key, status) {
 function masterRequestDocs() {
   if(!isMaster()) return;
   const keys = DOC_KEYS.map(x => x[0]).filter(k => { const el = document.getElementById('mdr_' + k); return el && el.checked; });
-  if(!keys.length) { showToast('Kam se kam ek document chunein.', 'error'); return; }
+  if(!keys.length) { showToast('Select at least one document.', 'error'); return; }
   const msg = (document.getElementById('mdmsg').value || '').trim();
   const id = Date.now();
   updateDealer(MD_PHONE, d => {
@@ -9350,7 +9354,7 @@ function masterRequestDocs() {
   });
   const labels = keys.map(k => DOC_KEYS.find(x => x[0] === k)[1]).join(', ');
   addPopup({ id: 'docreq_' + id, target: 'dealer:' + MD_PHONE, title: '📄 Documents maange gaye hain', body: 'Kripya ye documents upload karein: ' + labels + (msg ? '\nNote: ' + msg : ''), action: 'profile' });
-  showToast('Document request bhej di gayi (dealer ko popup jayega).', 'success'); refreshMD();
+  showToast('Document request sent (dealer will get a popup).', 'success'); refreshMD();
 }
 
 // ---- dealer side: upload a document, request auto-closes when all requested docs are in
@@ -9366,7 +9370,7 @@ function ddUploadDoc(key, e) {
       d.docs = dealerDocs(d); d.docs[key] = { status: 'uploaded', file: data, note: '', ts: Date.now() };
       (d.docRequests || []).forEach(r => { if(r.status === 'open' && r.docs.indexOf(key) > -1) { const left = r.docs.filter(k => !['uploaded', 'verified'].includes(d.docs[k].status)); if(!left.length) r.status = 'done'; } });
     });
-    showToast('Document upload ho gaya. Master verify karega.', 'success');
+    showToast('Document uploaded. Master will verify it.', 'success');
     renderDealerDash('profile');
   });
 }
@@ -9433,7 +9437,8 @@ function openAdminPortal(role = "Super Admin") {
   }
 }
 function switchAdminTab(tab) {
-  if(!tabAllowed(tab)) { showToast('Is tab ki permission nahi hai.', 'error'); return; }
+  window._lastAdminTab = tab;
+  if(!tabAllowed(tab)) { showToast('You do not have permission for this tab.', 'error'); return; }
   _switchAdminTabOld(tab);
   const map = { dealers: 'adminDealersSection', access: 'adminAccessSection', plus: 'adminPlusSection' };
   Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if(el) el.style.display = tab === k ? 'block' : 'none'; });
@@ -9453,8 +9458,8 @@ function renderAccessTab() {
       <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button class="master-btn green" onclick="accEdit('${esc(t.phone)}')">Access</button>
         <button class="master-btn" onclick="accToggle('${esc(t.phone)}')">${t.disabled ? 'Enable' : 'Disable'}</button>
         <button class="master-btn red" onclick="accRemove('${esc(t.phone)}')">Remove</button></div></div>`;
-  }).join('') : '<div class="mail-empty">Abhi koi staff/admin nahi.</div>';
-  body.innerHTML = `<div class="prof-box"><b>➕ Naya staff / admin</b>
+  }).join('') : '<div class="mail-empty">No staff or admin yet.</div>';
+  body.innerHTML = `<div class="prof-box"><b>➕ New staff / admin</b>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
       <input id="aName" placeholder="Naam"><input id="aPhone" placeholder="Mobile (10 digit)" inputmode="numeric" maxlength="10">
       <input id="aPass" placeholder="Password (min 4)"><select id="aRole" onchange="accRoleChange('aRole','aPerm')">${Object.keys(ROLE_PRESETS).map(r => `<option>${esc(r)}</option>`).join('')}</select>
@@ -9473,13 +9478,13 @@ function accAdd() {
   if(!isMaster()) return;
   const name = document.getElementById('aName').value.trim(), phone = cleanPhone(document.getElementById('aPhone').value.trim()), pass = document.getElementById('aPass').value.trim();
   if(!name) return showToast('Naam daalein.', 'error');
-  if(!/^[6-9][0-9]{9}$/.test(phone)) return showToast('Sahi 10 digit mobile daalein.', 'error');
+  if(!/^[6-9][0-9]{9}$/.test(phone)) return showToast('Enter a valid 10-digit mobile number.', 'error');
   if(pass.length < 4) return showToast('Password kam se kam 4 character.', 'error');
-  if(phoneTaken(phone)) return showToast('Ye mobile pehle se registered hai.', 'error');
+  if(phoneTaken(phone)) return showToast('This mobile number is already registered.', 'error');
   const access = {}; ACCESS_KEYS.forEach(([k]) => { access[k] = !!document.getElementById('ac_' + k).checked; });
   loadTeamNow();
   teamMembers.push({ name, phone, pass, role: document.getElementById('aRole').value, access, disabled: false, createdAt: Date.now() });
-  persistTeam(); showToast('Staff/admin add ho gaya.', 'success'); renderAccessTab();
+  persistTeam(); showToast('Staff/admin added.', 'success'); renderAccessTab();
 }
 function accEdit(ph) { AE_PHONE = cleanPhone(ph); accRenderEdit(); }
 function accRenderEdit() {
@@ -9489,28 +9494,28 @@ function accRenderEdit() {
     <div style="display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap"><select id="ae_role">${Object.keys(ROLE_PRESETS).map(r => `<option ${t.role === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
       <button class="master-btn" onclick="accRoleChange('ae_role','aeEdit')">Role ka preset lagayein</button></div>
     <div id="aeEdit" style="display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px">${ACCESS_KEYS.map(([k, l]) => `<label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="ae_${k}" ${(t.access || {})[k] !== false && t.access ? 'checked' : (!t.access ? 'checked' : '')} style="width:auto">${esc(l)}</label>`).join('')}</div>
-    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="master-btn green" onclick="accSave()">Access save karein</button>
-      <input id="ae_pass" placeholder="Naya password (optional)" style="flex:1;min-width:150px;border:1px solid var(--line);border-radius:6px;padding:6px"><button class="master-btn" onclick="accResetPass()">Password reset</button></div></div>`;
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="master-btn green" onclick="accSave()">Save access</button>
+      <input id="ae_pass" placeholder="New password (optional)" style="flex:1;min-width:150px;border:1px solid var(--line);border-radius:6px;padding:6px"><button class="master-btn" onclick="accResetPass()">Password reset</button></div></div>`;
 }
 function accSave() {
   if(!isMaster()) return;
   loadTeamNow(); const t = teamMembers.find(x => cleanPhone(x.phone) === AE_PHONE); if(!t) return;
   t.role = document.getElementById('ae_role').value;
   t.access = {}; ACCESS_KEYS.forEach(([k]) => { t.access[k] = !!document.getElementById('ae_' + k).checked; });
-  persistTeam(); showToast('Access save ho gaya.', 'success'); renderAccessTab();
+  persistTeam(); showToast('Access saved.', 'success'); renderAccessTab();
 }
 function accResetPass() {
   loadTeamNow(); const t = teamMembers.find(x => cleanPhone(x.phone) === AE_PHONE); const p = (document.getElementById('ae_pass') || {}).value || '';
   if(!t || p.trim().length < 4) return showToast('Password kam se kam 4 character.', 'error');
-  t.pass = p.trim(); persistTeam(); showToast('Password reset ho gaya.', 'success');
+  t.pass = p.trim(); persistTeam(); showToast('Password reset.', 'success');
 }
 function accToggle(ph) { loadTeamNow(); const t = teamMembers.find(x => cleanPhone(x.phone) === cleanPhone(ph)); if(!t) return; t.disabled = !t.disabled; persistTeam(); renderAccessTab(); showToast(t.disabled ? 'Account disable hua (login band).' : 'Account enable hua.', 'success'); }
-function accRemove(ph) { if(!confirm('Ye staff/admin hatana hai?')) return; loadTeamNow(); teamMembers = teamMembers.filter(x => cleanPhone(x.phone) !== cleanPhone(ph)); persistTeam(); AE_PHONE = ''; renderAccessTab(); }
+function accRemove(ph) { if(!confirm('Remove this staff/admin?')) return; loadTeamNow(); teamMembers = teamMembers.filter(x => cleanPhone(x.phone) !== cleanPhone(ph)); persistTeam(); AE_PHONE = ''; renderAccessTab(); }
 
 // ---- Plus membership: config, storage, perks
 function plusCfg() {
   const def = { price: 99, pointsCost: 99, durationDays: 365, memberDiscountPct: 5, bonusRatePct: 2, upi: '',
-    perks: ['Har order par 5% member discount', 'Reward points 2% (normal 1%)', 'Sab orders par free delivery', 'Sale ke liye early access', 'Priority support (Chat Bot par member tag)'] };
+    perks: ['5% member discount on every order', 'Reward points 2% (normal 1%)', 'Free delivery on all orders', 'Early access to sales', 'Priority support (member tag in Chat Bot)'] };
   try { return Object.assign(def, JSON.parse(localStorage.getItem(PLUS_CFG_KEY)) || {}); } catch(e) { return def; }
 }
 function loadMembers() { try { return JSON.parse(localStorage.getItem(MEMBERS_KEY)) || []; } catch(e) { return []; } }
@@ -9521,11 +9526,11 @@ function memberDiscountFor(user, amount) { if(!user || user.isAdmin || user.isDe
 function fmtDate(ts) { return new Date(ts).toLocaleDateString('en-IN'); }
 
 function plusRequestPay(ref) {
-  if(!currentUser || currentUser.isAdmin || currentUser.isDealer) return showToast('Plus ke liye customer login karein.', 'error');
+  if(!currentUser || currentUser.isAdmin || currentUser.isDealer) return showToast('Log in as a customer to join Plus.', 'error');
   const r = (ref || '').trim();
   if(r.length < 6) return showToast('Payment reference (UTR) sahi daalein.', 'error');
   const all = loadMembers(); all.push({ phone: cleanPhone(currentUser.phone), name: currentUser.name, method: 'pay', ref: r, status: 'pending', requestedAt: Date.now(), activeUntil: 0 });
-  saveMembers(all); showToast('Payment bhej di gayi. Verify hone par Plus active hoga.', 'success'); renderPlusBox();
+  saveMembers(all); showToast('Payment sent. Plus activates after verification.', 'success'); renderPlusBox();
 }
 function plusRedeemPoints() {
   if(!currentUser || currentUser.isAdmin || currentUser.isDealer) return;
@@ -9556,7 +9561,7 @@ function renderPlusBox() {
 function plusShowPay() {
   const cfg = plusCfg(); const box = document.getElementById('plusPayBox'); if(!box) return;
   box.innerHTML = `<div style="width:100%;font-size:12px;margin-top:6px">${cfg.upi ? 'UPI: <b>' + esc(cfg.upi) + '</b> par ₹' + cfg.price + ' bhejein, phir UTR/reference number daalein.' : 'Payment ke liye hamare Chat Bot se UPI details lein, phir reference number daalein.'}
-    <div style="display:flex;gap:6px;margin-top:6px"><input id="plusRef" placeholder="UTR / reference no." style="flex:1;border:1px solid var(--line);border-radius:6px;padding:6px"><button class="master-btn green" onclick="plusRequestPay(document.getElementById('plusRef').value)">Payment bheja</button></div></div>`;
+    <div style="display:flex;gap:6px;margin-top:6px"><input id="plusRef" placeholder="UTR / reference no." style="flex:1;border:1px solid var(--line);border-radius:6px;padding:6px"><button class="master-btn green" onclick="plusRequestPay(document.getElementById('plusRef').value)">Payment sent</button></div></div>`;
 }
 
 // ---- Master: Plus tab
@@ -9578,9 +9583,9 @@ function renderPlusTab() {
     <button class="master-btn green" style="margin-top:6px" onclick="masterSavePlus()">Settings save karein</button></div>
     <div style="margin-top:12px"><b>Payment verify (${pending.length})</b></div>
     <div style="margin-top:6px">${pending.length ? pending.map(m => { const i = all.indexOf(m); return `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(m.name || m.phone)}</b> <small>${esc(m.phone)}</small><br><small>Ref: ${esc(m.ref)} · ${fmtDate(m.requestedAt)}</small></div>
-      <div style="display:flex;gap:4px"><button class="master-btn green" onclick="masterPlusDecide(${i},'approve')">Approve</button><button class="master-btn red" onclick="masterPlusDecide(${i},'reject')">Reject</button></div></div>`; }).join('') : '<small>Koi pending payment nahi.</small>'}</div>
+      <div style="display:flex;gap:4px"><button class="master-btn green" onclick="masterPlusDecide(${i},'approve')">Approve</button><button class="master-btn red" onclick="masterPlusDecide(${i},'reject')">Reject</button></div></div>`; }).join('') : '<small>No pending payments.</small>'}</div>
     <div style="margin-top:12px"><b>Active members (${active.length})</b></div>
-    <div style="margin-top:6px">${active.length ? active.map(m => { const i = all.indexOf(m); return `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(m.name || m.phone)}</b> <small>${esc(m.phone)} · ${esc(m.method)} · till ${fmtDate(m.activeUntil)}</small></div><button class="master-btn red" onclick="masterPlusDecide(${i},'revoke')">Revoke</button></div>`; }).join('') : '<small>Abhi koi active member nahi.</small>'}</div>`;
+    <div style="margin-top:6px">${active.length ? active.map(m => { const i = all.indexOf(m); return `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(m.name || m.phone)}</b> <small>${esc(m.phone)} · ${esc(m.method)} · till ${fmtDate(m.activeUntil)}</small></div><button class="master-btn red" onclick="masterPlusDecide(${i},'revoke')">Revoke</button></div>`; }).join('') : '<small>No active members yet.</small>'}</div>`;
 }
 function masterSavePlus() {
   if(!isMaster()) return;
@@ -9589,7 +9594,7 @@ function masterSavePlus() {
     bonusRatePct: Number(document.getElementById('pl_bonus').value) || 0, upi: document.getElementById('pl_upi').value.trim(),
     perks: document.getElementById('pl_perks').value.split('\n').map(x => x.trim()).filter(Boolean) };
   try { localStorage.setItem(PLUS_CFG_KEY, JSON.stringify(cfg)); } catch(e) {}
-  showToast('Plus settings save ho gayi.', 'success'); renderPlusTab(); renderPlusBox();
+  showToast('Plus settings saved.', 'success'); renderPlusTab(); renderPlusBox();
 }
 function masterPlusDecide(i, act) {
   if(!isMaster()) return;
@@ -9599,9 +9604,102 @@ function masterPlusDecide(i, act) {
   if(act === 'revoke') { m.status = 'revoked'; m.activeUntil = 0; }
   saveMembers(all);
   const title = act === 'approve' ? '⭐ Plus membership active' : act === 'reject' ? 'Plus payment reject' : 'Plus membership band';
-  addPopup({ id: 'plus_' + m.phone + '_' + Date.now(), target: 'customer:' + m.phone, title, body: act === 'approve' ? 'Aap ab PAG Plus member hain. Perks ka fayda uthayein.' : act === 'reject' ? 'Payment verify nahi hui. Dobara try karein.' : 'Aapka Plus membership band kar diya gaya.', action: null });
+  addPopup({ id: 'plus_' + m.phone + '_' + Date.now(), target: 'customer:' + m.phone, title, body: act === 'approve' ? 'You are now a PAG Plus member. Enjoy your perks.' : act === 'reject' ? 'Payment verify nahi hui. Dobara try karein.' : 'Aapka Plus membership band kar diya gaya.', action: null });
   showToast('Done: ' + act, 'success'); renderPlusTab(); renderPlusBox();
 }
+
+// ==========================================
+// 🔁 SCREEN MEMORY: refresh par wahi screen khulti hai (portal, tab, dealer, dashboard)
+// ==========================================
+const UI_KEY = 'pag_ui_state';
+function isOpenEl(id) { const e = document.getElementById(id); return !!(e && e.style.display === 'flex'); }
+function saveUiState() {
+  if(!currentUser) { try { localStorage.removeItem(UI_KEY); } catch(e) {} return; }
+  const st = { portal: isOpenEl('adminPanelModal'), tab: window._lastAdminTab || 'orders', md: MD_PHONE || '',
+    mdOpen: isOpenEl('dealerDetailOverlay'), dd: isOpenEl('dealerDashOverlay'), ddTab: DD_TAB || 'orders' };
+  try { localStorage.setItem(UI_KEY, JSON.stringify(st)); } catch(e) {}
+}
+function restoreUiState() {
+  let st = {}; try { st = JSON.parse(localStorage.getItem(UI_KEY)) || {}; } catch(e) {}
+  if(!currentUser) return;
+  if(currentUser.isAdmin) {
+    if(st.portal) {
+      openAdminPortal(currentUser.role || 'Super Admin');
+      if(st.tab && tabAllowed(st.tab)) switchAdminTab(st.tab);
+      if(st.mdOpen && st.md && isMaster()) masterOpenDealer(st.md);
+    } else if(currentUser.role === 'Master Admin') enterMasterEditor();
+    else openAdminPortal(currentUser.role || 'Super Admin');
+  }
+  if(currentUser.isDealer && st.dd) { openDealerDash(); if(st.ddTab) renderDealerDash(st.ddTab); }
+}
+setInterval(saveUiState, 1000);
+window.addEventListener('beforeunload', saveUiState);
+
+// ==========================================
+// ☑ BULK SELECT for Master lists: select all / select some, then act on the selection
+// ==========================================
+const BULK_CFG = {
+  adminProductsTableBody: { buttons: [{ act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] },
+  adminUsersTableBody: { buttons: [{ act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] },
+  dealersAdminBody: { buttons: [{ act: 'approve', label: '✅ Approve selected', cls: 'green' }, { act: 'block', label: '⛔ Block selected', cls: 'red' }, { act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] }
+};
+function bulkFirstArg(tr) { const m = tr.innerHTML.match(/onclick="[^"(]*\(([^)]*)\)/); return m ? m[1].replace(/['"\\]/g, '').trim() : ''; }
+function bulkCount(table) { const n = table.querySelectorAll('tbody .bulk-one:checked').length; const el = table.parentNode.querySelector('.bulk-n'); if(el) el.textContent = n ? n + ' selected' : ''; }
+function bulkInject(tbodyId) {
+  const tb = document.getElementById(tbodyId); if(!tb) return;
+  const table = tb.closest('table'); if(!table) return;
+  if(!table.dataset.bulk) {
+    table.dataset.bulk = '1';
+    const th = table.querySelector('thead tr');
+    if(th) { const c = document.createElement('th'); c.innerHTML = '<input type="checkbox" class="bulk-all" title="Select all">'; th.insertBefore(c, th.firstChild);
+      c.querySelector('input').onchange = e => { table.querySelectorAll('tbody .bulk-one').forEach(x => { x.checked = e.target.checked; }); bulkCount(table); }; }
+    const bar = document.createElement('div'); bar.className = 'bulk-bar';
+    bar.innerHTML = '<button type="button" data-sel="all" class="master-btn">Select all</button><button type="button" data-sel="none" class="master-btn">Clear</button>' +
+      BULK_CFG[tbodyId].buttons.map(b => `<button type="button" class="master-btn ${b.cls}" data-act="${b.act}">${b.label}</button>`).join('') + '<span class="bulk-n" style="font-size:12px;color:#64748b"></span>';
+    table.parentNode.insertBefore(bar, table);
+    bar.addEventListener('click', e => {
+      const t = e.target; if(t.dataset.sel) { table.querySelectorAll('tbody .bulk-one').forEach(x => { x.checked = t.dataset.sel === 'all'; }); const a = table.querySelector('.bulk-all'); if(a) a.checked = t.dataset.sel === 'all'; bulkCount(table); }
+      else if(t.dataset.act) bulkRun(tbodyId, t.dataset.act);
+    });
+  }
+  tb.querySelectorAll('tr').forEach(tr => {
+    if(tr.dataset.bulkrow || tr.querySelector('td[colspan]')) return;
+    tr.dataset.bulkrow = '1';
+    const td = document.createElement('td'); const k = bulkFirstArg(tr);
+    td.innerHTML = `<input type="checkbox" class="bulk-one" data-k="${esc(k)}">`;
+    tr.insertBefore(td, tr.firstChild);
+    td.querySelector('input').onchange = () => bulkCount(table);
+  });
+  bulkCount(table);
+}
+function bulkKeys(tbodyId) { return [...document.querySelectorAll('#' + tbodyId + ' .bulk-one:checked')].map(x => x.dataset.k); }
+function bulkRun(tbodyId, act) {
+  if(!isMaster()) { showToast('Only Master can do this.', 'error'); return; }
+  const keys = bulkKeys(tbodyId);
+  if(!keys.length) { showToast('Select something first.', 'error'); return; }
+  if(act === 'delete' && !confirm('Delete the selected ' + keys.length + ' item(s)? This cannot be undone.')) return;
+  if(tbodyId === 'adminProductsTableBody') {
+    catalog = catalog.filter(p => !keys.includes(String(p.id))); persistCatalog();
+    if(typeof renderAdminProductsTable === 'function') renderAdminProductsTable();
+  } else if(tbodyId === 'adminUsersTableBody') {
+    let us = []; try { us = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {}
+    users = us.filter((u, i) => !keys.includes(String(i)));
+    persistUsers();
+    if(typeof renderAdminUsersTable === 'function') renderAdminUsersTable();
+  } else if(tbodyId === 'dealersAdminBody') {
+    let all = loadDealers();
+    if(act === 'delete') all = all.filter((d, i) => !keys.includes(String(i)));
+    else all.forEach((d, i) => { if(keys.includes(String(i))) d.status = act === 'approve' ? 'approved' : 'blocked'; });
+    saveDealers(all); if(typeof renderDealersAdmin === 'function') renderDealersAdmin();
+  }
+  showToast(keys.length + ' item(s) ' + (act === 'delete' ? 'delete ho gaye.' : act === 'approve' ? 'approve ho gaye.' : 'block ho gaye.'), 'success');
+}
+let _bulkTimer = null;
+const bulkObserver = new MutationObserver(() => {
+  clearTimeout(_bulkTimer);
+  _bulkTimer = setTimeout(() => { Object.keys(BULK_CFG).forEach(bulkInject); }, 120);
+});
+bulkObserver.observe(document.body, { childList: true, subtree: true });
 
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
@@ -9633,10 +9731,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  if(currentUser && currentUser.isAdmin) {
-    if(currentUser.role === 'Master Admin') enterMasterEditor();
-    else openAdminPortal(currentUser.role || "Super Admin");
-  }
+  restoreUiState();
 });
 </script>
 </body>
