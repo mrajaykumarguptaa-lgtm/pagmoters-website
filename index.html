@@ -9325,7 +9325,7 @@ function renderMasterDealersTab() {
   if(!document.getElementById('mdTable')) {
     body.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
       <input id="mdSearch" placeholder="Search naam / shop / phone" oninput="mdTableOnly()" style="flex:1;min-width:160px;padding:7px;border:1px solid var(--line);border-radius:4px">
-      <select id="mdStatus" onchange="mdTableOnly()" style="padding:7px;border:1px solid var(--line);border-radius:4px"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="blocked">Blocked</option></select></div>
+      <select id="mdStatus" onchange="mdTableOnly()" style="padding:7px;border:1px solid var(--line);border-radius:4px"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="blocked">Blocked</option></select><button type="button" class="master-btn green" onclick="masterAddDealerOpen()">➕ Add dealer</button></div>
       <div id="mdSummary" style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;margin-bottom:8px"></div>
       <div id="mdTable"></div>
       <div style="font-size:13px;font-weight:700;margin:14px 0 6px">📢 Popup bhejein (customer / dealer, Skip ke saath)</div>
@@ -9913,6 +9913,70 @@ function dswReviewFill() {
     <b>GST / PAN</b><br>${esc(v('dsGstType'))}: ${esc(mask(v('dsGst')))} · PAN ${esc(v('dsPan'))}<br>
     <b>Bank</b><br>${esc(v('dsAccHolder'))} · A/c ${esc(mask(v('dsAccNo')))} · IFSC ${esc(v('dsIfsc'))}<br>
     <b>Pickup</b><br>${esc(v('dsPickup'))} (${esc(v('dsPincode'))})`;
+}
+
+// ==========================================
+// ➕ MASTER ADD DEALER (directly, with documents). All submitted dealers are listed in the Dealers tab.
+// ==========================================
+let _mdDocs = {};
+function masterAddDealerOpen() {
+  if(!isMaster()) return;
+  _mdDocs = {};
+  const old = document.getElementById('masterAddDealerOverlay'); if(old) old.remove();
+  const o = document.createElement('div'); o.id = 'masterAddDealerOverlay';
+  o.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:100002;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px';
+  const inp = (id, label, ph, extra) => `<label style="font-size:12px;font-weight:700;color:#475569">${label}<input id="ma_${id}" placeholder="${ph}" ${extra || ''} style="width:100%;margin-top:4px;padding:8px;border:1px solid #e0d9c9;border-radius:8px;font:inherit;font-weight:400;box-sizing:border-box"></label>`;
+  const doc = (k, l) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;padding:6px 0;flex-wrap:wrap"><span>${l}</span><span id="madoc_${k}" style="color:#7a7468">not uploaded</span><label class="master-btn" style="cursor:pointer;margin:0">📎 Upload<input type="file" accept="image/*" style="display:none" onchange="masterDocPick('${k}',event)"></label></div>`;
+  o.innerHTML = `<div style="background:#fff;border-radius:16px;max-width:680px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-family:Georgia,serif;margin:0;color:#14213d">➕ Add dealer (Master)</h3><button class="btn-close" onclick="document.getElementById('masterAddDealerOverlay').remove()">✕</button></div>
+    <p style="font-size:12px;color:#7a7468">Master ka add kiya dealer apne status par turant save hoga. Documents optional hain.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      ${inp('name','Owner naam *','Name')}${inp('display','Display name *','Display name')}${inp('shop','Business name *','Business')}${inp('phone','Mobile *','10 digit','inputmode="numeric" maxlength="10"')}
+      ${inp('email','Email','email')}${inp('city','City','City')}${inp('pass','Password * (min 4)','Password')}
+      <label style="font-size:12px;font-weight:700;color:#475569">Status<select id="ma_status" style="width:100%;margin-top:4px;padding:8px;border:1px solid #e0d9c9;border-radius:8px"><option value="approved">Approved (turant live)</option><option value="pending">Pending</option></select></label>
+      <label style="font-size:12px;font-weight:700;color:#475569">GST type<select id="ma_gstType" style="width:100%;margin-top:4px;padding:8px;border:1px solid #e0d9c9;border-radius:8px"><option value="GSTIN">GSTIN</option><option value="ENROL">Enrolment ID</option></select></label>
+      ${inp('gst','GST / Enrolment (optional)','optional')}${inp('pan','PAN *','ABCDE1234F','maxlength="10"')}
+      ${inp('accHolder','Account holder *','Name as per bank')}${inp('acc','Account number *','Account number')}
+      ${inp('ifsc','IFSC *','SBIN0001234','maxlength="11"')}${inp('pincode','Pincode *','6 digit','maxlength="6"')}
+      <label style="grid-column:1/-1;font-size:12px;font-weight:700;color:#475569">Pickup address *<textarea id="ma_pickup" rows="2" style="width:100%;margin-top:4px;padding:8px;border:1px solid #e0d9c9;border-radius:8px;font:inherit;font-weight:400;box-sizing:border-box"></textarea></label>
+    </div>
+    <div style="margin-top:12px;border-top:1px dashed #e0d9c9;padding-top:8px"><b style="font-size:13px">Documents (optional)</b>${doc('gst','GST certificate')}${doc('pan','PAN card')}${doc('bank','Bank proof (cheque / passbook)')}${doc('address','Address proof')}</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="master-btn" onclick="document.getElementById('masterAddDealerOverlay').remove()">Cancel</button><button class="master-btn green" onclick="masterAddDealerSave()">Dealer save karein</button></div>
+    <div id="ma_msg" style="font-size:12px;color:#b91c1c;margin-top:8px"></div></div>`;
+  document.body.appendChild(o);
+}
+function masterDocPick(k, e) {
+  const f = e.target.files[0]; if(!f) return;
+  compressImageFile(f, 1000, data => { _mdDocs[k] = data; const el = document.getElementById('madoc_' + k); if(el) { el.textContent = '✓ uploaded'; el.style.color = '#2f6f4f'; } });
+}
+function masterAddDealerSave() {
+  if(!isMaster()) return;
+  const v = id => document.getElementById('ma_' + id).value.trim();
+  const msg = t => { document.getElementById('ma_msg').textContent = t; };
+  const name = v('name'), display = v('display'), shop = v('shop'), phone = cleanPhone(v('phone')), pass = v('pass');
+  const gst = v('gst').toUpperCase(), pan = v('pan').toUpperCase(), ifsc = v('ifsc').toUpperCase(), acc = v('acc').replace(/\s/g, ''), pin = v('pincode');
+  const gstType = document.getElementById('ma_gstType').value, pickup = document.getElementById('ma_pickup').value.trim();
+  if(!name || !display || !shop) return msg('Naam, display name aur business name daalein.');
+  if(!/^[6-9][0-9]{9}$/.test(phone)) return msg('Sahi 10 digit mobile daalein.');
+  if(pass.length < 4) return msg('Password kam se kam 4 character.');
+  if(phoneTaken(phone)) return msg('Ye mobile pehle se registered hai.');
+  if(gst && gstType === 'GSTIN' && !GST_RE.test(gst)) return msg('GSTIN format galat hai (khali chhod sakte hain).');
+  if(!PAN_RE.test(pan)) return msg('PAN format galat hai.');
+  if(!/^[0-9]{9,18}$/.test(acc)) return msg('Account number galat hai.');
+  if(ifsc && !IFSC_RE.test(ifsc)) return msg('IFSC format galat hai.');
+  if(!/^[0-9]{6}$/.test(pin)) return msg('Pincode 6 digit ka daalein.');
+  if(!pickup) return msg('Pickup address daalein.');
+  const docs = {};
+  ['gst', 'pan', 'bank', 'address'].forEach(k => { docs[k] = _mdDocs[k] ? { status: 'uploaded', file: _mdDocs[k], note: '', ts: Date.now() } : { status: k === 'gst' ? 'optional' : 'missing', file: '', note: '' }; });
+  docs.cheque = docs.bank;
+  const all = loadDealers();
+  all.push({ name, display, shop, phone, email: v('email').toLowerCase(), city: v('city'), pass, status: document.getElementById('ma_status').value,
+    gstType, gst, pan, bank: { holder: v('accHolder'), acc, ifsc }, pickup, pincode: pin, cheque: _mdDocs.bank || '', docs,
+    holiday: false, adRequests: [], claims: [], docRequests: [], addedBy: 'master', createdAt: Date.now() });
+  saveDealers(all); _mdDocs = {};
+  document.getElementById('masterAddDealerOverlay').remove();
+  showToast('Dealer add ho gaya.', 'success');
+  mdTableOnly();
 }
 
 // SESSION RESTORE ON REFRESH
