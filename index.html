@@ -833,6 +833,75 @@ footer,.site-footer{background:#0b1220 !important;color:#cbd5e1}
 .bulk-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 8px}
 .bulk-bar button{width:auto !important;padding:6px 12px !important;font-size:12px !important}
 table td input.bulk-one,table th input.bulk-all{width:auto;margin:0 auto;display:block;cursor:pointer}
+/* 📄 PAGER + 🧭 DEALER WIZARD (premium) */
+.prod-pager{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:18px 0 6px}
+.pg-btn{width:auto !important;min-width:38px;padding:8px 12px !important;border-radius:999px !important;border:1px solid #e0d9c9 !important;background:#fff !important;color:#14213d !important;font-weight:700;font-size:13px;margin:0 !important}
+.pg-btn.on{background:#14213d !important;color:#e9d8a6 !important;border-color:#14213d !important}
+.pg-btn:disabled{opacity:.4;cursor:not-allowed}
+.dsw-wrap{position:fixed;inset:0;background:linear-gradient(160deg,#f7f5f0 0%,#ece6d6 100%);z-index:100001;overflow:auto;display:none;align-items:flex-start;justify-content:center;padding:28px 14px}
+.dsw-wrap.show{display:flex}
+.dsw-card{width:min(640px,100%);background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(20,33,61,.18);padding:28px 26px;position:relative}
+.dsw-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.dsw-brand{font-family:Georgia,serif;font-weight:700;color:#14213d;letter-spacing:.5px}
+.dsw-x{background:none;border:0;font-size:22px;color:#7a7468;cursor:pointer;width:auto !important;padding:0 4px !important;margin:0 !important}
+.dsw-h{font-family:Georgia,serif;font-size:24px;color:#14213d;margin:6px 0 2px}
+.dsw-sub{color:#7a7468;font-size:13px;margin:0 0 16px}
+.dsw-bar{height:6px;background:#efeae0;border-radius:999px;overflow:hidden}
+.dsw-bar i{display:block;height:100%;background:linear-gradient(90deg,#b8912f,#d4af55);border-radius:999px;transition:width .35s ease}
+.dsw-steps{display:flex;justify-content:space-between;margin:12px 0 22px;font-size:11px;color:#a39d90}
+.dsw-steps span{flex:1;text-align:center}
+.dsw-steps span b{display:block;width:26px;height:26px;margin:0 auto 4px;border-radius:50%;line-height:26px;background:#efeae0;color:#7a7468}
+.dsw-steps span.on{color:#14213d;font-weight:700}
+.dsw-steps span.on b{background:#14213d;color:#e9d8a6}
+.dsw-steps span.done b{background:#b8912f;color:#fff}
+.dsw-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dsw-grid .full{grid-column:1/-1}
+.dsw-field label{display:block;font-size:12px;font-weight:700;color:#4a4439;margin-bottom:4px}
+.dsw-field input,.dsw-field select,.dsw-field textarea{width:100%;padding:11px 12px;border:1px solid #e0d9c9;border-radius:12px;font:inherit;font-size:14px;background:#fff}
+.dsw-field input:focus,.dsw-field select:focus,.dsw-field textarea:focus{outline:2px solid #d4af55;outline-offset:0;border-color:#d4af55}
+.dsw-hint{font-size:11px;color:#a39d90;margin-top:4px}
+.dsw-foot{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.dsw-btn{border:0;border-radius:999px;padding:13px 22px;font-weight:700;font-size:14px;cursor:pointer;width:auto !important;margin:0 !important}
+.dsw-back{background:#efeae0;color:#14213d}
+.dsw-next{background:linear-gradient(120deg,#14213d,#2a3b63);color:#fff;margin-left:auto !important}
+.dsw-go{background:linear-gradient(120deg,#b8912f,#d4af55);color:#14213d;margin-left:auto !important}
+.dsw-review{background:#faf8f4;border:1px solid #efeae0;border-radius:14px;padding:14px;font-size:13px;line-height:1.8}
+.dsw-msg{margin-top:12px;font-size:13px}
+.dsw-msg.err{color:#b91c1c}.dsw-msg.ok{color:#2f6f4f}
+.dsw-login{text-align:center;font-size:12px;color:#7a7468;margin-top:14px}
+.dsw-login a{color:#14213d;font-weight:700;cursor:pointer}
+@media (max-width:560px){.dsw-grid{grid-template-columns:1fr}.dsw-card{padding:22px 18px}}
+/* 📄 PAGER (fixed: one row of pages) */
+.prod-pager{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:20px 0 8px}
+.prod-pager .pg-btn{width:auto !important;min-width:40px;padding:9px 14px !important;margin:0 !important;border-radius:999px !important;background:#fff !important;color:#14213d !important;border:1px solid #e0d9c9 !important;font-weight:700 !important;font-size:13px !important}
+.prod-pager .pg-btn.on{background:#14213d !important;color:#e9d8a6 !important;border-color:#14213d !important}
+.prod-pager .pg-btn:disabled{opacity:.4;cursor:not-allowed}
+/* 🏪 DEALER SIGNUP WIZARD (premium, step by step) */
+.dsw{min-height:100vh;background:#f7f5f0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1c1a17}
+.dsw-top{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;background:linear-gradient(120deg,#14213d,#1f2f52);color:#fff}
+.dsw-logo{font-family:Georgia,serif;font-size:20px;font-weight:700;color:#e9d8a6;letter-spacing:.5px}
+.dsw-logo span{color:#fff;font-weight:400}
+.dsw-x{width:auto !important;background:rgba(255,255,255,.12) !important;color:#fff !important;border-radius:999px !important;padding:8px 14px !important;font-size:12px !important}
+.dsw-card{max-width:640px;margin:22px auto;background:#fff;border-radius:18px;padding:26px;box-shadow:0 8px 28px rgba(20,33,61,.10);border:1px solid #efeae0}
+.dsw-h{font-family:Georgia,serif;font-size:24px;color:#14213d;margin:0}
+.dsw-sub{font-size:13px;color:#7a7468;margin:6px 0 16px}
+.dsw-steps{display:flex;gap:6px;margin-bottom:18px}
+.dsw-pill{flex:1;text-align:center;padding:8px 4px;border-radius:999px;background:#efeae0;font-size:11px;color:#7a7468;font-weight:600}
+.dsw-pill.on{background:#14213d;color:#e9d8a6}
+.dsw-pill.done{background:#e9d8a6;color:#14213d}
+.dsw-step h3{font-family:Georgia,serif;font-size:17px;color:#14213d;margin:0 0 12px}
+.dsw-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dsw-full{grid-column:1/-1}
+.dsw label{font-size:12px;font-weight:700;color:#5b5548;display:block}
+.dsw input,.dsw select,.dsw textarea{width:100%;margin-top:5px;padding:11px 12px;border:1px solid #e0d9c9;border-radius:10px;font:inherit;font-size:14px;font-weight:400;background:#fff;box-sizing:border-box}
+.dsw input:focus,.dsw select:focus,.dsw textarea:focus{outline:2px solid #d4af55;outline-offset:0}
+.dsw-nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.dsw-btn{width:auto !important;background:linear-gradient(120deg,#b8912f,#d4af55) !important;color:#14213d !important;border:0 !important;border-radius:999px !important;padding:12px 24px !important;font-weight:700 !important;font-size:14px !important;cursor:pointer}
+.dsw-btn.ghost{background:#efeae0 !important}
+.dsw-review{background:#faf8f3;border:1px solid #efeae0;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.9}
+.dsw-review b{color:#14213d}
+.dsw-foot{font-size:11px;color:#7a7468;margin-top:12px}
+@media (max-width:600px){.dsw-grid{grid-template-columns:1fr}.dsw-card{margin:12px;padding:18px}.dsw-h{font-size:20px}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "PAG Moters", "description": "EV spare parts, lithium batteries, fast chargers, helmets, mobile charging cables, earphones and bike accessories.", "url": "https://pagmoters.online/", "telephone": "", "priceRange": "₹₹", "openingHours": "Mo-Su 09:00-21:00", "areaServed": [{"@type": "City", "name": "Ulhasnagar"}, {"@type": "City", "name": "Kalyan"}, {"@type": "City", "name": "Thane"}, {"@type": "City", "name": "Dombivli"}, {"@type": "City", "name": "Bhiwandi"}], "knowsAbout": ["EV battery", "scooter charger", "scooty battery", "mobile accessories", "earphones", "mobile charging cable", "helmets", "bike covers"]}</script>
 </head>
@@ -4132,12 +4201,20 @@ function sortProducts(list) {
     default: return arr;
   }
 }
-function displayProducts(items) {
+function _displayProductsCore(items) {
   const grid = document.getElementById('productGrid');
   const countLabel = document.getElementById('totalProductsCount');
   if(!grid) return;
   items = sortProducts((items || []).filter(inStock).filter(dealerVisible));
-  countLabel.innerText = `${items.length} items`;
+  window._prodLastItems = items;
+  // pagination: 20 per page; going back to page 1 when the list changes
+  const PER = 20; const sig = items.map(p => p.id).join(',');
+  if(sig !== window._prodSig) { window._prodSig = sig; window._prodPage = 1; }
+  window._prodTotal = items.length;
+  const pages = Math.max(1, Math.ceil(items.length / PER));
+  if(!window._prodPage || window._prodPage > pages) window._prodPage = 1;
+  items = items.slice((window._prodPage - 1) * PER, window._prodPage * PER);
+  countLabel.innerText = `${window._prodTotal} items`;
 
   if(!items.length) {
     grid.innerHTML = '<div style="padding:40px;text-align:center;grid-column:1/-1;color:#878787;">No matching products found.</div>';
@@ -8552,7 +8629,7 @@ function saveDealers(list) { try { localStorage.setItem(DEALERS_KEY, JSON.string
 function dealerVisible(p) { return !p.dealerStatus || p.dealerStatus === 'approved'; }
 
 function ensureDealerOverlays() {
-  if(!document.getElementById('dealerSignupOverlay')) {
+  if(false) {
     const d = document.createElement('div');
     d.id = 'dealerSignupOverlay'; d.className = 'overlay';
     d.innerHTML = `<div class="modal-track" style="max-width:420px">
@@ -8598,12 +8675,7 @@ function ensureDealerOverlays() {
     document.body.appendChild(p);
   }
 }
-function closeDealerOverlay(id) { const el = document.getElementById(id); if(el) el.style.display = 'none'; }
-function openDealerSignup() {
-  ensureDealerOverlays();
-  document.getElementById('dealerSignupOverlay').style.display = 'flex';
-  closeAuthModal();
-}
+function closeDealerOverlay(id) { const el = document.getElementById(id); if(el) { el.classList.remove('show'); el.style.display = 'none'; } }
 function dealerSignupSubmit(e) {
   e.preventDefault();
   const msg = document.getElementById('dsMsg');
@@ -8759,39 +8831,113 @@ function ddPhone() { return currentUser ? cleanPhone(currentUser.phone) : ''; }
 function ddOwn() { const ph = ddPhone(); return catalog.filter(p => p.dealerPhone && cleanPhone(p.dealerPhone) === ph); }
 
 // ---- registration
+let _dsDocs = {};
+const DS_DOC_LABELS = { gst: 'GST certificate', pan: 'PAN card', bank: 'Cancelled cheque / passbook', address: 'Address proof (pickup)' };
+const DS_REQUIRED_DOCS = { pan: 2, bank: 3, address: 4 };
+function dsReq(label) { return label + ' <span style="color:#dc2626;font-weight:700">*</span>'; }
+function dsOpt(label) { return label + ' <small style="color:#7a7468;font-weight:400">(optional)</small>'; }
+function dsDocBox(key, label, required) {
+  return `<div class="dsw-full dsw-doc" id="dsdoc_${key}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <div><b style="font-size:13px;color:#14213d">${required ? dsReq(label) : dsOpt(label)}</b><div class="dsw-foot" style="margin:2px 0 0" id="dsdocs_${key}">Abhi upload nahi hua</div></div>
+    <label class="dsw-btn ghost" style="cursor:pointer;margin:0;padding:9px 16px !important">📎 Upload<input type="file" accept="image/*" style="display:none" onchange="dsDocPick('${key}',event)"></label></div></div>`;
+}
+function dsDocPick(key, e) {
+  const f = e.target.files[0]; if(!f) return;
+  compressImageFile(f, 1000, data => {
+    _dsDocs[key] = data;
+    const el = document.getElementById('dsdocs_' + key);
+    if(el) { el.textContent = '✓ Uploaded: ' + (DS_DOC_LABELS[key] || key); el.style.color = '#2f6f4f'; }
+  });
+}
+function dsDocsObj() {
+  const out = {};
+  ['gst','pan','bank','address','cheque'].forEach(k => {
+    const file = k === 'cheque' ? (_dsDocs.bank || '') : (_dsDocs[k] || '');
+    out[k] = file ? { status: 'uploaded', file, note: '', ts: Date.now() } : { status: k === 'gst' ? 'optional' : 'missing', file: '', note: '' };
+  });
+  return out;
+}
 function ensureDealerSignup2() {
   const old = document.getElementById('dealerSignupOverlay'); if(old) old.remove();
   const d = document.createElement('div');
   d.id = 'dealerSignupOverlay'; d.className = 'overlay';
-  d.innerHTML = `<div class="modal-track" style="max-width:560px;width:96%;max-height:92vh;overflow:auto">
-   <div class="modal-head"><h3>🏪 Dealer registration</h3><button class="btn-close" onclick="closeDealerOverlay('dealerSignupOverlay')">✕</button></div>
-   <div class="modal-body">
-    <p style="font-size:12px;color:#64748b;margin:0 0 8px">Ye details Master verify karega. Approval ke baad login karke dashboard khulega.</p>
-    <form onsubmit="dealerSignupSubmit(event)" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <div style="grid-column:1/-1;font-size:12px;font-weight:700">Basic details</div>
-      <input id="dsName" placeholder="Owner / contact naam" required>
-      <input id="dsDisplay" placeholder="Display name (site par)" required>
-      <input id="dsShop" placeholder="Business name" required>
-      <input id="dsPhone" placeholder="Mobile (10 digit)" inputmode="numeric" maxlength="10" required>
-      <input id="dsEmail" type="email" placeholder="Email" required>
-      <input id="dsCity" placeholder="City" required>
-      <input id="dsPass" type="password" placeholder="Password (min 4)" required>
-      <div style="grid-column:1/-1;font-size:12px;font-weight:700;margin-top:4px">GST / PAN</div>
-      <select id="dsGstType" onchange="dealerGstHint()"><option value="GSTIN">GSTIN</option><option value="ENROL">Enrolment ID (GST-exempt)</option></select>
-      <input id="dsGst" placeholder="GSTIN (15 character)" required>
-      <input id="dsPan" placeholder="PAN (ABCDE1234F)" maxlength="10" style="text-transform:uppercase" required>
-      <div style="grid-column:1/-1;font-size:12px;font-weight:700;margin-top:4px">Bank details</div>
-      <input id="dsAccHolder" placeholder="Account holder name" required>
-      <input id="dsAccNo" placeholder="Account number" inputmode="numeric" required>
-      <input id="dsIfsc" placeholder="IFSC (e.g. SBIN0001234)" maxlength="11" style="text-transform:uppercase" required>
-      <div style="grid-column:1/-1;font-size:12px;font-weight:700;margin-top:4px">Pickup address</div>
-      <textarea id="dsPickup" rows="2" placeholder="Courier pickup address" required style="grid-column:1/-1"></textarea>
-      <input id="dsPincode" placeholder="Pincode (6 digit)" inputmode="numeric" maxlength="6" required>
-      <div><small style="font-size:11px">Cancelled cheque / passbook (optional)</small><input type="file" accept="image/*" onchange="dealerChequePick(event)"></div>
-      <button type="submit" class="auth-btn-primary" style="grid-column:1/-1">Register as dealer</button>
-      <div id="dsMsg" class="auth-msg" style="grid-column:1/-1"></div>
-    </form></div></div>`;
+  d.style.cssText = 'position:fixed;inset:0;background:#f7f5f0;z-index:100001;overflow:auto;display:none;align-items:flex-start;justify-content:center;padding:0';
+  const f = (id, label, ph, extra, full) => `<div class="${full ? 'dsw-full' : ''}"><label>${label}<input id="${id}" placeholder="${ph}" ${extra || ''}></label></div>`;
+  d.innerHTML = `<div class="dsw" style="width:100%">
+    <div class="dsw-top"><div class="dsw-logo">PAG <span>Moters</span> · Dealer</div><button type="button" class="dsw-x" onclick="closeDealerOverlay('dealerSignupOverlay')">✕ Close</button></div>
+    <div class="dsw-card">
+      <h2 class="dsw-h">Become a PAG dealer</h2>
+      <p class="dsw-sub"><span style="color:#dc2626">*</span> wali cheezein zaroori hain. GST optional hai. Har step ke baad <b>Next</b> dabayein.</p>
+      <div class="dsw-steps" id="dswSteps">${['Basic','GST & PAN','Bank','Pickup','Review'].map((t, i) => `<div class="dsw-pill" data-i="${i + 1}">${i + 1}. ${t}</div>`).join('')}</div>
+      <form id="dswForm" onsubmit="dealerSignupSubmit(event)">
+        <section class="dsw-step" data-step="1"><h3>Step 1 · Basic details</h3><div class="dsw-grid">
+          ${f('dsName', dsReq('Owner / contact naam'), 'e.g. Ravi Kumar', 'required')}
+          ${f('dsDisplay', dsReq('Display name (site par)'), 'e.g. Ravi Power', 'required')}
+          ${f('dsShop', dsReq('Business name'), 'e.g. Ravi Power Store', 'required', true)}
+          ${f('dsPhone', dsReq('Mobile (10 digit)'), '9XXXXXXXXX', 'required inputmode="numeric" maxlength="10"')}
+          ${f('dsEmail', dsReq('Email'), 'you@example.com', 'required type="email"')}
+          ${f('dsCity', dsReq('City'), 'e.g. Thane', 'required')}
+          ${f('dsPass', dsReq('Password (min 4)'), 'Password', 'required type="password"', true)}
+        </div></section>
+        <section class="dsw-step" data-step="2" style="display:none"><h3>Step 2 · GST (optional) &amp; PAN</h3><div class="dsw-grid">
+          <div class="dsw-full"><label>GST type<select id="dsGstType" onchange="dealerGstHint()"><option value="GSTIN">GSTIN</option><option value="ENROL">Enrolment ID (GST-exempt)</option></select></label></div>
+          ${f('dsGst', dsOpt('GSTIN / Enrolment ID'), 'e.g. 27ABCDE1234F1Z5 (agar hai to)', '', true)}
+          ${dsDocBox('gst', 'GST certificate', false)}
+          ${f('dsPan', dsReq('PAN'), 'ABCDE1234F', 'required maxlength="10" style="text-transform:uppercase"', true)}
+          ${dsDocBox('pan', 'PAN card', true)}
+        </div></section>
+        <section class="dsw-step" data-step="3" style="display:none"><h3>Step 3 · Bank details</h3><div class="dsw-grid">
+          ${f('dsAccHolder', dsReq('Account holder name'), 'Name as per bank', 'required', true)}
+          ${f('dsAccNo', dsReq('Account number'), 'Account number', 'required inputmode="numeric"')}
+          ${f('dsIfsc', dsReq('IFSC'), 'e.g. SBIN0001234', 'required maxlength="11" style="text-transform:uppercase"')}
+          ${dsDocBox('bank', 'Cancelled cheque / passbook', true)}
+        </div></section>
+        <section class="dsw-step" data-step="4" style="display:none"><h3>Step 4 · Pickup address &amp; proof</h3><div class="dsw-grid">
+          <div class="dsw-full"><label>${dsReq('Pickup address')}<textarea id="dsPickup" rows="3" placeholder="Courier pickup address" required></textarea></label></div>
+          ${f('dsPincode', dsReq('Pincode (6 digit)'), '421001', 'required inputmode="numeric" maxlength="6"')}
+          ${dsDocBox('address', 'Address proof (pickup)', true)}
+        </div></section>
+        <section class="dsw-step" data-step="5" style="display:none"><h3>Step 5 · Review &amp; submit</h3><div class="dsw-review" id="dswReview"></div>
+          <div class="dsw-foot">Submit karne ke baad Master details aur documents verify karega. Approval ke baad aap login kar sakte hain.</div></section>
+        <div class="dsw-nav"><button type="button" class="dsw-btn ghost" id="dswBack" onclick="dswGo(-1)">‹ Back</button>
+          <button type="button" class="dsw-btn" id="dswNext" onclick="dswGo(1)">Next ›</button>
+          <button type="submit" class="dsw-btn" id="dswSubmit" style="display:none">Register as dealer ✓</button></div>
+        <div id="dsMsg" class="auth-msg" style="margin-top:10px"></div>
+      </form>
+    </div></div>`;
   document.body.appendChild(d);
+}
+function openDealerSignup() {
+  ensureDealerSignup2();
+  window._dswStep = 1;
+  const o = document.getElementById('dealerSignupOverlay');
+  o.style.display = 'flex'; dswShow();
+  closeAuthModal();
+}
+function dswShow() {
+  const cur = window._dswStep || 1;
+  document.querySelectorAll('#dswForm .dsw-step').forEach(sec => { sec.style.display = Number(sec.dataset.step) === cur ? 'block' : 'none'; });
+  document.querySelectorAll('#dswSteps .dsw-pill').forEach(p => { const i = Number(p.dataset.i); p.className = 'dsw-pill' + (i === cur ? ' on' : i < cur ? ' done' : ''); });
+  document.getElementById('dswBack').style.visibility = cur > 1 ? 'visible' : 'hidden';
+  document.getElementById('dswNext').style.display = cur < 5 ? '' : 'none';
+  document.getElementById('dswSubmit').style.display = cur === 5 ? '' : 'none';
+  if(cur === 5) {
+    const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    document.getElementById('dswReview').innerHTML = `<b>Name:</b> ${esc(v('dsName'))} · <b>Display:</b> ${esc(v('dsDisplay'))}<br><b>Business:</b> ${esc(v('dsShop'))} · <b>City:</b> ${esc(v('dsCity'))}<br><b>Mobile:</b> ${esc(v('dsPhone'))} · <b>Email:</b> ${esc(v('dsEmail'))}<br><b>${esc(v('dsGstType') === 'ENROL' ? 'Enrolment ID' : 'GSTIN')}:</b> ${esc(v('dsGst'))} · <b>PAN:</b> ${esc(v('dsPan'))}<br><b>Bank:</b> ${esc(v('dsAccHolder'))} · A/c ${esc(v('dsAccNo'))} · IFSC ${esc(v('dsIfsc'))}<br><b>Pickup:</b> ${esc(v('dsPickup'))} (${esc(v('dsPincode'))})<br><b>Documents:</b> ${Object.keys(DS_DOC_LABELS).map(k => (_dsDocs[k] ? '✓ ' : '✗ ') + DS_DOC_LABELS[k]).join(' · ')}`;
+  }
+  document.getElementById('dsMsg').textContent = '';
+}
+function dswGo(dir) {
+  const cur = window._dswStep || 1;
+  if(dir > 0) {
+    const sec = document.querySelector('#dswForm .dsw-step[data-step="' + cur + '"]');
+    const bad = [...sec.querySelectorAll('input,select,textarea')].find(el => !el.checkValidity());
+    if(bad) { bad.reportValidity(); return; }
+    const missing = Object.keys(DS_REQUIRED_DOCS).filter(k => DS_REQUIRED_DOCS[k] === cur && !_dsDocs[k]);
+    if(missing.length) { const m = document.getElementById('dsMsg'); m.className = 'auth-msg err'; m.textContent = 'Upload karein: ' + missing.map(k => DS_DOC_LABELS[k]).join(', '); return; }
+  }
+  window._dswStep = Math.min(5, Math.max(1, cur + dir));
+  dswShow();
 }
 function dealerGstHint() { const t = document.getElementById('dsGstType').value; document.getElementById('dsGst').placeholder = t === 'GSTIN' ? 'GSTIN (15 character)' : 'Enrolment ID'; }
 function dealerChequePick(e) {
@@ -8800,7 +8946,6 @@ function dealerChequePick(e) {
   r.onload = ev => { const img = new Image(); img.onload = () => { const sc = Math.min(1, 800 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); _dsCheque = c.toDataURL('image/jpeg', 0.8); }; img.src = ev.target.result; };
   r.readAsDataURL(f);
 }
-function openDealerSignup() { ensureDealerSignup2(); document.getElementById('dealerSignupOverlay').style.display = 'flex'; closeAuthModal(); }
 function dealerSignupSubmit(e) {
   e.preventDefault();
   const v = id => document.getElementById(id).value.trim();
@@ -8811,8 +8956,11 @@ function dealerSignupSubmit(e) {
   const ifsc = v('dsIfsc').toUpperCase(), acc = v('dsAccNo').replace(/\s/g, ''), pin = v('dsPincode'), pass = v('dsPass');
   if(!/^[6-9][0-9]{9}$/.test(phone)) return set('Enter a valid 10-digit mobile number.', true);
   if(pass.length < 4) return set('Password must be at least 4 characters.', true);
-  if(gstType === 'GSTIN' && !GST_RE.test(gst)) return set('GSTIN format is invalid (15 characters).', true);
-  if(gstType === 'ENROL' && gst.length < 4) return set('Enrolment ID daalein.', true);
+  if(gst && gstType === 'GSTIN' && !GST_RE.test(gst)) return set('GSTIN format is invalid (15 characters). Leave it empty if you do not have one.', true);
+  if(gst && gstType === 'ENROL' && gst.length < 4) return set('Enrolment ID daalein. Leave it empty if you do not have one.', true);
+  if(!_dsDocs.pan) return set('Please upload your PAN card.', true);
+  if(!_dsDocs.bank) return set('Please upload a cancelled cheque or passbook.', true);
+  if(!_dsDocs.address) return set('Please upload an address proof.', true);
   if(!PAN_RE.test(pan)) return set('PAN sahi format me daalein (ABCDE1234F).', true);
   if(!IFSC_RE.test(ifsc)) return set('IFSC format is invalid.', true);
   if(!/^[0-9]{9,18}$/.test(acc)) return set('Account number must be 9 to 18 digits.', true);
@@ -8822,8 +8970,8 @@ function dealerSignupSubmit(e) {
   if(users.some(u => cleanPhone(u.phone) === phone) || team.some(t => cleanPhone(t.phone) === phone) || dealers.some(d => cleanPhone(d.phone) === phone) || phone === ADMIN_PHONE) return set('This mobile number is already registered.', true);
   dealers.push({ name: v('dsName'), display: v('dsDisplay'), shop: v('dsShop'), phone, email: v('dsEmail').toLowerCase(), city: v('dsCity'), pass,
     status: 'pending', gstType, gst, pan, bank: { holder: v('dsAccHolder'), acc, ifsc }, pickup: v('dsPickup'), pincode: pin,
-    cheque: _dsCheque || '', holiday: false, adRequests: [], claims: [], createdAt: Date.now() });
-  saveDealers(dealers); _dsCheque = '';
+    cheque: _dsDocs.bank || '', docs: dsDocsObj(), holiday: false, adRequests: [], claims: [], createdAt: Date.now() });
+  saveDealers(dealers); _dsCheque = ''; _dsDocs = {};
   e.target.reset();
   showToast('Dealer registration complete. Log in after Master approval.', 'success');
   setTimeout(() => { closeDealerOverlay('dealerSignupOverlay'); openAuthModal('login'); }, 1200);
@@ -9642,9 +9790,16 @@ window.addEventListener('beforeunload', saveUiState);
 // ☑ BULK SELECT for Master lists: select all / select some, then act on the selection
 // ==========================================
 const BULK_CFG = {
+  masterProductsBody: { buttons: [{ act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] },
+  masterUsersBody: { buttons: [{ act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] },
+  masterOrdersBody: { buttons: [{ act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] },
+  masterTeamBody: { buttons: [{ act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] },
+  adminTeamTableBody: { buttons: [{ act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] },
   adminProductsTableBody: { buttons: [{ act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] },
   adminUsersTableBody: { buttons: [{ act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] },
-  dealersAdminBody: { buttons: [{ act: 'approve', label: '✅ Approve selected', cls: 'green' }, { act: 'block', label: '⛔ Block selected', cls: 'red' }, { act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] }
+  dealersAdminBody: { buttons: [{ act: 'approve', label: '✅ Approve selected', cls: 'green' }, { act: 'block', label: '⛔ Block selected', cls: 'red' }, { act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] },
+  masterOrdersBody: { buttons: [{ act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] },
+  adminTeamTableBody: { buttons: [{ act: 'delete', label: '🗑️ Delete selected', cls: 'red' }] }
 };
 function bulkFirstArg(tr) { const m = tr.innerHTML.match(/onclick="[^"(]*\(([^)]*)\)/); return m ? m[1].replace(/['"\\]/g, '').trim() : ''; }
 function bulkCount(table) { const n = table.querySelectorAll('tbody .bulk-one:checked').length; const el = table.parentNode.querySelector('.bulk-n'); if(el) el.textContent = n ? n + ' selected' : ''; }
@@ -9689,6 +9844,29 @@ function bulkRun(tbodyId, act) {
     users = us.filter((u, i) => !keys.includes(String(i)));
     persistUsers();
     if(typeof renderAdminUsersTable === 'function') renderAdminUsersTable();
+  } else if(tbodyId === 'masterProductsBody') {
+    catalog = catalog.filter(p => !keys.includes(String(p.id))); persistCatalog();
+    if(typeof renderMasterPanel === 'function') renderMasterPanel();
+  } else if(tbodyId === 'masterUsersBody' || tbodyId === 'masterOrdersBody' || tbodyId === 'masterTeamBody' || tbodyId === 'adminTeamTableBody') {
+    if(tbodyId === 'masterOrdersBody') {
+      orders = orders.filter((o, i) => !(keys.includes(String(i)) || keys.includes(String(o.id))));
+      persistOrders();
+    } else if(tbodyId === 'masterUsersBody') {
+      let us = []; try { us = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {}
+      users = us.filter((u, i) => !(keys.includes(String(i)) || keys.includes(String(u.phone))));
+      persistUsers();
+    } else {
+      loadTeamNow();
+      teamMembers = teamMembers.filter((t, i) => !(keys.includes(String(i)) || keys.includes(String(t.phone))));
+      persistTeam();
+    }
+    if(typeof renderMasterPanel === 'function') renderMasterPanel();
+  } else if(tbodyId === 'masterOrdersBody') {
+    orders = orders.filter((o, i) => !keys.includes(String(i)));
+    persistOrders(); if(typeof renderMasterPanel === 'function') renderMasterPanel();
+  } else if(tbodyId === 'adminTeamTableBody') {
+    loadTeamNow(); teamMembers = teamMembers.filter(t => !keys.includes(String(t.phone)));
+    persistTeam(); if(typeof renderAdminTeamTable === 'function') renderAdminTeamTable();
   } else if(tbodyId === 'dealersAdminBody') {
     let all = loadDealers();
     if(act === 'delete') all = all.filter((d, i) => !keys.includes(String(i)));
@@ -9703,6 +9881,39 @@ const bulkObserver = new MutationObserver(() => {
   _bulkTimer = setTimeout(() => { Object.keys(BULK_CFG).forEach(bulkInject); }, 120);
 });
 bulkObserver.observe(document.body, { childList: true, subtree: true });
+
+// ==========================================
+// 📄 PRODUCT PAGES (20 per page, Prev / 1 2 3 / Next)
+// ==========================================
+function displayProducts(items) { _displayProductsCore(items); renderProdPager(); }
+function goProdPage(n) { window._prodPage = n; displayProducts(window._prodLastItems || []); const g = document.getElementById('productGrid'); if(g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function renderProdPager() {
+  const grid = document.getElementById('productGrid'); if(!grid) return;
+  let el = document.getElementById('prodPager');
+  if(!el) { el = document.createElement('div'); el.id = 'prodPager'; el.className = 'prod-pager'; grid.insertAdjacentElement('afterend', el); }
+  const total = window._prodTotal || 0, per = 20, pages = Math.max(1, Math.ceil(total / per)), cur = window._prodPage || 1;
+  if(total <= per) { el.innerHTML = ''; return; }
+  let btns = ''; for(let i = 1; i <= pages; i++) btns += `<button type="button" class="pg-btn ${i === cur ? 'on' : ''}" onclick="goProdPage(${i})">${i}</button>`;
+  el.innerHTML = `<button type="button" class="pg-btn" ${cur <= 1 ? 'disabled' : ''} onclick="goProdPage(${cur - 1})">‹ Prev</button>${btns}<button type="button" class="pg-btn" ${cur >= pages ? 'disabled' : ''} onclick="goProdPage(${cur + 1})">Next ›</button>`;
+}
+
+// ==========================================
+// 🏪 DEALER SIGNUP: full page, one step at a time (same fields, same submit)
+// ==========================================
+function dswStepInputs(i) { return [...document.querySelectorAll('#dealerSignupOverlay .dsw-step[data-s="' + i + '"] input, #dealerSignupOverlay .dsw-step[data-s="' + i + '"] select, #dealerSignupOverlay .dsw-step[data-s="' + i + '"] textarea')]; }
+function dswNext() {
+  for(const el of dswStepInputs(DSW_I)) { if(el.required && !el.value.trim()) { el.reportValidity ? el.reportValidity() : null; el.focus(); document.getElementById('dsMsg').className = 'dsw-msg err'; document.getElementById('dsMsg').textContent = 'Ye field bharna zaroori hai.'; return; } }
+  dswShow(Math.min(DSW_STEPS.length - 1, DSW_I + 1));
+}
+function dswBack() { dswShow(Math.max(0, DSW_I - 1)); }
+function dswReviewFill() {
+  const v = id => (document.getElementById(id) || {}).value || '-';
+  const mask = s => (s && s !== '-') ? '•••• ' + String(s).slice(-4) : '-';
+  document.getElementById('dswReview').innerHTML = `<b>Basic</b><br>${esc(v('dsName'))} · ${esc(v('dsDisplay'))} · ${esc(v('dsShop'))}<br>${esc(v('dsPhone'))} · ${esc(v('dsEmail'))} · ${esc(v('dsCity'))}<br>
+    <b>GST / PAN</b><br>${esc(v('dsGstType'))}: ${esc(mask(v('dsGst')))} · PAN ${esc(v('dsPan'))}<br>
+    <b>Bank</b><br>${esc(v('dsAccHolder'))} · A/c ${esc(mask(v('dsAccNo')))} · IFSC ${esc(v('dsIfsc'))}<br>
+    <b>Pickup</b><br>${esc(v('dsPickup'))} (${esc(v('dsPincode'))})`;
+}
 
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
