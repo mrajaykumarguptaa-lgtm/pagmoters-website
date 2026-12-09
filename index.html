@@ -8633,7 +8633,7 @@ function masterEditProfile(i) {
 // ==========================================
 const DEALERS_KEY = 'pag_dealers_db';
 function loadDealers() { try { return JSON.parse(localStorage.getItem(DEALERS_KEY)) || []; } catch(e) { return []; } }
-function saveDealers(list) { try { localStorage.setItem(DEALERS_KEY, JSON.stringify(list)); } catch(e) {} }
+function saveDealers(list) { try { localStorage.setItem(DEALERS_KEY, JSON.stringify(list)); if(typeof pagSyncLocalChange==='function') pagSyncLocalChange('pag_dealers_db'); } catch(e) {} }
 function dealerVisible(p) { return !p.dealerStatus || p.dealerStatus === 'approved'; }
 
 function ensureDealerOverlays() {
@@ -9288,7 +9288,7 @@ function dealerVisible(p) {
 
 // ---- popups (customers + dealers), every popup has Skip
 function loadPopups() { try { return JSON.parse(localStorage.getItem(POPUPS_KEY)) || []; } catch(e) { return []; } }
-function savePopups(a) { try { localStorage.setItem(POPUPS_KEY, JSON.stringify(a)); } catch(e) {} }
+function savePopups(a) { try { localStorage.setItem(POPUPS_KEY, JSON.stringify(a)); if(typeof pagSyncLocalChange==='function') pagSyncLocalChange('pag_popups_db'); } catch(e) {} }
 function addPopup(item) { const a = loadPopups(); if(a.some(x => x.id === item.id)) return; a.push(Object.assign({ seen: {}, ts: Date.now() }, item)); savePopups(a); }
 function popupIdentity() { if(!currentUser) return 'guest'; return currentUser.isDealer ? 'dealer:' + cleanPhone(currentUser.phone) : 'customer:' + cleanPhone(currentUser.phone); }
 function popupMatches(p, id) {
@@ -9732,7 +9732,7 @@ function plusCfg() {
   try { return Object.assign(def, JSON.parse(localStorage.getItem(PLUS_CFG_KEY)) || {}); } catch(e) { return def; }
 }
 function loadMembers() { try { return JSON.parse(localStorage.getItem(MEMBERS_KEY)) || []; } catch(e) { return []; } }
-function saveMembers(a) { try { localStorage.setItem(MEMBERS_KEY, JSON.stringify(a)); } catch(e) {} }
+function saveMembers(a) { try { localStorage.setItem(MEMBERS_KEY, JSON.stringify(a)); if(typeof pagSyncLocalChange==='function') pagSyncLocalChange('pag_members_db'); } catch(e) {} }
 function latestMember(ph) { const k = cleanPhone(ph); return loadMembers().filter(m => m.phone === k).sort((a, b) => b.requestedAt - a.requestedAt)[0] || null; }
 function isMemberPhone(ph) { const m = latestMember(ph); return !!(m && m.status === 'active' && m.activeUntil > Date.now()); }
 function memberDiscountFor(user, amount) { if(!user || user.isAdmin || user.isDealer) return 0; return isMemberPhone(user.phone) ? Math.floor(amount * plusCfg().memberDiscountPct / 100) : 0; }
@@ -10049,9 +10049,9 @@ function masterAddDealerSave() {
 // ==========================================
 const PC_KEY = 'pag_plus_chat_db', PCB_KEY = 'pag_plus_chat_blocks';
 function pcMessages() { try { return JSON.parse(localStorage.getItem(PC_KEY)) || []; } catch(e) { return []; } }
-function pcSave(a) { try { localStorage.setItem(PC_KEY, JSON.stringify(a.slice(-300))); } catch(e) {} }
+function pcSave(a) { try { localStorage.setItem(PC_KEY, JSON.stringify(a.slice(-300))); if(typeof pagSyncLocalChange==='function') pagSyncLocalChange('pag_plus_chat_db'); } catch(e) {} }
 function pcBlocks() { try { return JSON.parse(localStorage.getItem(PCB_KEY)) || {}; } catch(e) { return {}; } }
-function pcSaveBlocks(b) { try { localStorage.setItem(PCB_KEY, JSON.stringify(b)); } catch(e) {} }
+function pcSaveBlocks(b) { try { localStorage.setItem(PCB_KEY, JSON.stringify(b)); if(typeof pagSyncLocalChange==='function') pagSyncLocalChange('pag_plus_chat_blocks'); } catch(e) {} }
 // returns null if allowed, or a message explaining the block
 function pcBlockInfo(ph) {
   const b = pcBlocks()[cleanPhone(ph)]; if(!b) return null;
@@ -10154,6 +10154,11 @@ window.addEventListener('resize', () => {
   _pageFitTimer = setTimeout(() => { if(window._prodLastItems) displayProducts(window._prodLastItems); }, 250);
 });
 
+// Master lists refresh themselves (new dealer signups from other devices appear within seconds)
+setInterval(() => {
+  const dl = document.getElementById('adminDealersSection'); if(dl && dl.style.display === 'block' && typeof mdTableOnly === 'function') mdTableOnly();
+  const pl = document.getElementById('adminPlusSection'); if(pl && pl.style.display === 'block' && typeof renderPlusChatAdmin === 'function') renderPlusChatAdmin();
+}, 5000);
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
   displayProducts(catalog);
