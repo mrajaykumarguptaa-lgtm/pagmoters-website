@@ -1023,6 +1023,7 @@ table td input.bulk-one,table th input.bulk-all{width:auto;margin:0 auto;display
   <!-- 2. CENTER PANEL (PRODUCT GRID) -->
   <main class="product-panel">
     <div id="plusBox" style="display:none;"></div>
+    <div id="plusChatBox" style="display:none;"></div>
     <div id="walletBar" class="wallet-box" style="display:none;"></div>
     <div class="panel-head">
       <h2 id="productSectionTitle">Deals of the Day</h2>
@@ -2017,7 +2018,7 @@ table td input.bulk-one,table th input.bulk-all{width:auto;margin:0 auto;display
 // ==========================================================
 // ☁️ CLOUD SYNC  (same data on desktop, mobile, every device)
 // Paste your Firebase Realtime Database URL below, e.g.
-//   const PAG_SYNC_URL = 'https://your-project-default-rtdb.firebaseio.com';
+//   const PAG_SYNC_URL = 'https://pag-moters-default-rtdb.firebaseio.com';
 // Leave '' to keep everything local to each browser.
 // ==========================================================
 const PAG_SYNC_URL = 'https://pag-moters-default-rtdb.firebaseio.com';
@@ -2046,10 +2047,17 @@ const SYNC_LISTS = {
   pag_team_db: { node: 'team', key: t => cleanPhone(t.phone) },
   pag_staff_chats_db: { node: 'chats', key: _chatKey },
   pag_mail_db: { node: 'mails', key: m => String(m.id) },
-  pag_reviews_db: { node: 'reviews', key: r => String(r.id) }
+  pag_reviews_db: { node: 'reviews', key: r => String(r.id) },
+  pag_dealers_db: { node: 'dealers', key: d => cleanPhone(d.phone) },
+  pag_members_db: { node: 'members', key: m => cleanPhone(m.phone) + '_' + m.requestedAt },
+  pag_popups_db: { node: 'popups', key: p => String(p.id) },
+  pag_plus_chat_db: { node: 'plusChat', key: m => String(m.id) }
 };
 const SYNC_MAPS = { pag_login_guard: 'guard' };
 const SYNC_VALUES = {
+  pag_plus_chat_blocks: { node: 'plusChatBlocks' },
+  pag_plus_cfg: { node: 'plusCfg' },
+  pag_dealer_cfg: { node: 'dealerCfg' },
   pag_company_notice_db: { node: 'notice' },
   pag_site_layout: { node: 'layout' },
   pag_sale_fixed_end_time: { node: 'saleEnd', raw: true },
@@ -3880,7 +3888,7 @@ function handleLoginSubmitCore(e) {
     if(user.pass === pass) {
       currentUser = user;
       persistCurrentUser();
-      setTimeout(() => { maybeShowReviewPopup(); checkNoticePopups(); renderPlusBox(); }, 1500);
+      setTimeout(() => { maybeShowReviewPopup(); checkNoticePopups(); renderPlusBox(); renderPlusChat(); }, 1500);
       msg.className = "auth-msg ok";
       msg.innerText = "Login successful!";
       showToast(`Welcome back, ${user.name}!`, "success");
@@ -4059,7 +4067,7 @@ function syncAuthUI() {
 }
 
 function handleUserLogout() {
-  closeNoticePopup();
+  closeNoticePopup(); localStorage.removeItem('pag_master_backup'); hideBackBar();
   currentUser = null;
   persistCurrentUser();
   showToast("Logged out successfully.", "info");
@@ -4207,8 +4215,8 @@ function _displayProductsCore(items) {
   if(!grid) return;
   items = sortProducts((items || []).filter(inStock).filter(dealerVisible));
   window._prodLastItems = items;
-  // pagination: 20 per page; going back to page 1 when the list changes
-  const PER = 20; const sig = items.map(p => p.id).join(',');
+  // pagination: 8 per page; going back to page 1 when the list changes
+  const PER = 8; const sig = items.map(p => p.id).join(',');
   if(sig !== window._prodSig) { window._prodSig = sig; window._prodPage = 1; }
   window._prodTotal = items.length;
   const pages = Math.max(1, Math.ceil(items.length / PER));
@@ -9333,6 +9341,60 @@ function renderMasterDealersTab() {
   }
   mdTableOnly(); renderMasterPopupBox();
 }
+function mdOpenAsBox() {
+  let us = []; try { us = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {}
+  const ds = loadDealers();
+  const opts = [].concat(
+    us.map(u => `<option value="c:${esc(cleanPhone(u.phone))}">👤 Customer · ${esc(u.name || '')} · ${esc(u.phone)}</option>`),
+    ds.map(d => `<option value="d:${esc(cleanPhone(d.phone))}">🏪 Dealer · ${esc(d.shop || d.name || '')} · ${esc(d.phone)}</option>`));
+  return `<div class="prof-box" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+    <b style="font-size:13px">👁 Portal kholein (Master ke roop me chalkar):</b>
+    <select id="mdOpenAs" style="flex:1;min-width:200px;padding:8px;border:1px solid var(--line);border-radius:8px">${opts.join('') || '<option value="">Koi account nahi</option>'}</select>
+    <button type="button" class="master-btn green" onclick="masterOpenSelected()">Portal kholein</button></div>`;
+}
+function masterOpenSelected() {
+  const v = (document.getElementById('mdOpenAs') || {}).value || '';
+  if(!v) return showToast('Koi account chunein.', 'error');
+  const [kind, phone] = [v.slice(0, 1), v.slice(2)];
+  masterOpenAs(phone, kind === 'd' ? 'dealer' : 'customer');
+}
+function masterOpenAs(phone, kind) {
+  if(!isMaster()) return;
+  localStorage.setItem('pag_master_backup', JSON.stringify(currentUser));
+  let u = null;
+  if(kind === 'dealer') {
+    const d = dealerByPhone(phone); if(!d) return showToast('Dealer nahi mila.', 'error');
+    u = { name: d.name, phone: d.phone, email: d.email || '', isAdmin: false, isDealer: true, role: 'Dealer', shop: d.shop };
+  } else {
+    let us = []; try { us = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {}
+    const c = us.find(x => cleanPhone(x.phone) === cleanPhone(phone)); if(!c) return showToast('Customer nahi mila.', 'error');
+    u = { name: c.name, phone: c.phone, email: c.email || '', isAdmin: false };
+  }
+  currentUser = u; persistCurrentUser();
+  const ap = document.getElementById('adminPanelModal'); if(ap) ap.style.display = 'none';
+  showBackBar();
+  if(kind === 'dealer') openDealerDash();
+  renderWalletBar(); renderPlusBox(); showToast('Ab aap ' + (kind === 'dealer' ? 'dealer' : 'customer') + ' portal me hain. Wapas Master ke liye niche button dabayein.', 'info');
+}
+function showBackBar() {
+  let b = document.getElementById('impBar');
+  if(!b) { b = document.createElement('div'); b.id = 'impBar'; b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:100010;background:#14213d;color:#e9d8a6;border-radius:999px;padding:8px 10px 8px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:13px'; document.body.appendChild(b); }
+  const u = currentUser ? (currentUser.name || currentUser.phone) : '';
+  b.innerHTML = `<span>👁 Viewing as <b>${esc(u)}</b></span><button type="button" onclick="masterBackToMaster()" style="background:#e9d8a6;color:#14213d;border:0;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer">← Master par wapas</button>`;
+  b.style.display = 'flex';
+}
+function hideBackBar() { const b = document.getElementById('impBar'); if(b) b.style.display = 'none'; }
+function masterBackToMaster() {
+  let bak = null; try { bak = JSON.parse(localStorage.getItem('pag_master_backup')); } catch(e) {}
+  localStorage.removeItem('pag_master_backup'); hideBackBar();
+  if(!bak) return;
+  closeDealerOverlay('dealerDashOverlay');
+  currentUser = bak; persistCurrentUser();
+  openAdminPortal(bak.role || 'Master Admin');
+  switchAdminTab('dealers');
+  renderWalletBar(); renderPlusBox();
+}
+
 function mdTableOnly() {
   const all = loadDealers();
   const q = (document.getElementById('mdSearch') || {}).value || '';
@@ -9342,7 +9404,7 @@ function mdTableOnly() {
   if(sum) sum.innerHTML = `<span class="dl-pill dl-pending">Pending ${cnt('pending')}</span><span class="dl-pill dl-approved">Approved ${cnt('approved')}</span><span class="dl-pill dl-blocked">Blocked ${cnt('blocked')}</span><span class="dl-pill dl-rejected">Docs action: ${all.filter(dealerDocsNeedAction).length}</span>`;
   const list = all.filter(d => (st === 'all' || d.status === st) && (!q || [d.name, d.display, d.shop, d.phone].join(' ').toLowerCase().includes(q.toLowerCase())));
   const t = document.getElementById('mdTable'); if(!t) return;
-  t.innerHTML = `<div class="users-table-wrap"><table class="users-table"><thead><tr><th>Dealer</th><th>Shop</th><th>Phone</th><th>Status</th><th>Docs</th><th></th></tr></thead><tbody>${
+  t.innerHTML = mdOpenAsBox() + `<div class="users-table-wrap"><table class="users-table"><thead><tr><th>Dealer</th><th>Shop</th><th>Phone</th><th>Status</th><th>Docs</th><th></th></tr></thead><tbody>${
     list.length ? list.map(d => { const dd = dealerDocs(d); const ok = Object.values(dd).filter(x => x.status === 'verified' || x.status === 'uploaded').length;
       return `<tr><td><b>${esc(d.display || d.name)}</b></td><td>${esc(d.shop)}<br><small>${esc(d.city || '')}</small></td><td>${esc(d.phone)}</td>
       <td><span class="dl-pill dl-${esc(d.status)}">${esc(d.status)}</span></td>
@@ -9595,7 +9657,7 @@ function switchAdminTab(tab) {
   Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if(el) el.style.display = tab === k ? 'block' : 'none'; });
   if(tab === 'dealers' && typeof renderMasterDealersTab === 'function') renderMasterDealersTab();
   if(tab === 'access') renderAccessTab();
-  if(tab === 'plus') renderPlusTab();
+  if(tab === 'plus') { renderPlusTab(); renderPlusChatAdmin(); }
 }
 
 // ---- Master: Access tab
@@ -9732,6 +9794,7 @@ function renderPlusTab() {
     </div>
     <label style="font-size:12px;display:block;margin-top:6px">Perks (ek line me ek perk, future perks yahin add karein)<textarea id="pl_perks" rows="4" style="width:100%">${esc(c.perks.join('\n'))}</textarea></label>
     <button class="master-btn green" style="margin-top:6px" onclick="masterSavePlus()">Settings save karein</button></div>
+    <div id="pcAdmin" style="margin-top:12px"></div>
     <div style="margin-top:12px"><b>Payment verify (${pending.length})</b></div>
     <div style="margin-top:6px">${pending.length ? pending.map(m => { const i = all.indexOf(m); return `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(m.name || m.phone)}</b> <small>${esc(m.phone)}</small><br><small>Ref: ${esc(m.ref)} · ${fmtDate(m.requestedAt)}</small></div>
       <div style="display:flex;gap:4px"><button class="master-btn green" onclick="masterPlusDecide(${i},'approve')">Approve</button><button class="master-btn red" onclick="masterPlusDecide(${i},'reject')">Reject</button></div></div>`; }).join('') : '<small>No pending payments.</small>'}</div>
@@ -9771,6 +9834,7 @@ function saveUiState() {
   try { localStorage.setItem(UI_KEY, JSON.stringify(st)); } catch(e) {}
 }
 function restoreUiState() {
+  if(localStorage.getItem('pag_master_backup')) showBackBar();
   let st = {}; try { st = JSON.parse(localStorage.getItem(UI_KEY)) || {}; } catch(e) {}
   if(!currentUser) return;
   if(currentUser.isAdmin) {
@@ -9979,6 +10043,96 @@ function masterAddDealerSave() {
   mdTableOnly();
 }
 
+// ==========================================
+// 💬 PLUS MEMBERS CHAT: everyone can read; only active Plus members can post.
+// Master can block one member or everyone, for minutes/hours/days or permanently.
+// ==========================================
+const PC_KEY = 'pag_plus_chat_db', PCB_KEY = 'pag_plus_chat_blocks';
+function pcMessages() { try { return JSON.parse(localStorage.getItem(PC_KEY)) || []; } catch(e) { return []; } }
+function pcSave(a) { try { localStorage.setItem(PC_KEY, JSON.stringify(a.slice(-300))); } catch(e) {} }
+function pcBlocks() { try { return JSON.parse(localStorage.getItem(PCB_KEY)) || {}; } catch(e) { return {}; } }
+function pcSaveBlocks(b) { try { localStorage.setItem(PCB_KEY, JSON.stringify(b)); } catch(e) {} }
+// returns null if allowed, or a message explaining the block
+function pcBlockInfo(ph) {
+  const b = pcBlocks()[cleanPhone(ph)]; if(!b) return null;
+  if(b.permanent) return 'Aapko Plus chat me permanently block kiya gaya hai.';
+  if(b.until && b.until > Date.now()) return 'Aap Plus chat me block hain tak ' + new Date(b.until).toLocaleString('en-IN') + '.';
+  return null;
+}
+function pcCanPost() {
+  if(!currentUser || currentUser.isAdmin || currentUser.isDealer) return { ok: false, msg: 'Chat ke liye customer login karein.' };
+  if(!isMemberPhone(currentUser.phone)) return { ok: false, msg: 'Sirf PAG Plus members likh sakte hain. Plus join karein.' };
+  const bi = pcBlockInfo(currentUser.phone); if(bi) return { ok: false, msg: bi };
+  return { ok: true, msg: '' };
+}
+function pcSend() {
+  const inp = document.getElementById('pcInput'); const text = (inp ? inp.value : '').trim();
+  const can = pcCanPost();
+  if(!can.ok) return showToast(can.msg, 'error');
+  if(!text) return;
+  if(text.length > 300) return showToast('Message 300 characters se chhota rakhein.', 'error');
+  const now = Date.now(); const all = pcMessages();
+  const last = all.filter(m => m.phone === cleanPhone(currentUser.phone)).pop();
+  if(last && now - last.ts < 3000) return showToast('Thoda ruk kar message bhejein.', 'error');
+  all.push({ id: now + Math.floor(Math.random() * 1000), phone: cleanPhone(currentUser.phone), name: currentUser.name || 'Member', text, ts: now });
+  pcSave(all); inp.value = ''; renderPlusChat();
+}
+function renderPlusChat() {
+  const box = document.getElementById('plusChatBox'); if(!box) return;
+  if(currentUser && currentUser.isAdmin && !currentUser.isDealer) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  const can = pcCanPost(); const msgs = pcMessages().slice(-40);
+  const focused = document.activeElement && document.activeElement.id === 'pcInput';
+  const draft = document.getElementById('pcInput') ? document.getElementById('pcInput').value : '';
+  box.innerHTML = `<div class="prof-box" style="border-color:#b8912f"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <b style="font-family:var(--serif);font-size:15px">💬 PAG Plus Chat</b><small style="color:#7a7468">sab padh sakte hain · sirf Plus members likh sakte hain</small></div>
+    <div id="pcList" style="max-height:260px;overflow-y:auto;margin:8px 0;display:flex;flex-direction:column;gap:6px">${msgs.length ? msgs.map(m => `<div style="background:${m.phone === (currentUser ? cleanPhone(currentUser.phone) : '') ? '#fef9e7' : '#f8fafc'};border:1px solid #efeae0;border-radius:10px;padding:6px 10px;font-size:13px"><b style="color:#14213d">${esc(m.name)}</b> <small style="color:#94a3b8">${new Date(m.ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</small><div>${esc(m.text)}</div></div>`).join('') : '<small style="color:#94a3b8">Abhi koi message nahi.</small>'}</div>
+    ${can.ok ? `<div style="display:flex;gap:6px"><input id="pcInput" maxlength="300" placeholder="Message likhein..." style="flex:1;padding:9px;border:1px solid #e0d9c9;border-radius:10px"><button type="button" class="master-btn green" onclick="pcSend()">Send</button></div>`
+      : `<div style="font-size:12px;color:#92400e;background:#fef3c7;border-radius:8px;padding:8px">${esc(can.msg)}</div>`}</div>`;
+  if(can.ok) { const el = document.getElementById('pcInput'); if(el) { el.value = draft; el.onkeydown = e => { if(e.key === 'Enter') pcSend(); }; if(focused) el.focus(); } }
+  const pl = document.getElementById('pcList'); if(pl) pl.scrollTop = pl.scrollHeight;
+}
+
+// ---- Master: chat control (delete messages, block one or all, timed or permanent)
+function renderPlusChatAdmin() {
+  const box = document.getElementById('pcAdmin'); if(!box || !isMaster()) return;
+  const msgs = pcMessages().slice(-30).reverse(); const blocks = pcBlocks();
+  const now = Date.now();
+  const active = Object.keys(blocks).filter(k => blocks[k].permanent || blocks[k].until > now);
+  let mem = []; try { mem = loadMembers().filter(m => m.status === 'active'); } catch(e) {}
+  const people = [...new Map([...mem.map(m => [m.phone, m.name || m.phone])]).entries()];
+  box.innerHTML = `<div class="prof-box"><b>💬 Plus chat control</b>
+    <div style="font-size:12px;color:#64748b;margin:4px 0 8px">Blocked: <b>${active.length}</b> · Messages: <b>${pcMessages().length}</b></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+      <select id="pcbWho" style="flex:1;min-width:160px;padding:7px;border:1px solid var(--line);border-radius:8px"><option value="__all__">Sabhi members (sab par block)</option>${people.map(([p, n]) => `<option value="${esc(p)}">${esc(n)} · ${esc(p)}</option>`).join('')}</select>
+      <select id="pcbDur" style="padding:7px;border:1px solid var(--line);border-radius:8px"><option value="10">10 minute</option><option value="60">1 ghanta</option><option value="1440">1 din</option><option value="10080">7 din</option><option value="0">Permanent</option></select>
+      <button type="button" class="master-btn red" onclick="pcBlockFromAdmin()">Block</button></div>
+    ${active.length ? `<div style="font-size:12px;margin-bottom:8px">${active.map(k => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(k)}</b> <small>${blocks[k].permanent ? 'permanent' : 'tak ' + new Date(blocks[k].until).toLocaleString('en-IN')}</small></div><button class="master-btn green" onclick="pcUnblock('${esc(k)}')">Unblock</button></div>`).join('')}</div>` : ''}
+    <div style="font-size:12px;font-weight:700;margin:6px 0">Latest messages (delete kar sakte hain)</div>
+    <div style="max-height:260px;overflow-y:auto;font-size:12px">${msgs.length ? msgs.map(m => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(m.name)}</b> <small>${esc(m.phone)}</small><br>${esc(m.text)}</div><div style="display:flex;flex-direction:column;gap:4px"><button class="master-btn red" onclick="pcDeleteMsg(${m.id})">Delete</button><button class="master-btn" onclick="pcBlockPhone('${esc(m.phone)}')">Block user</button></div></div>`).join('') : '<small>Koi message nahi.</small>'}</div></div>`;
+}
+function pcBlockFromAdmin() {
+  if(!isMaster()) return;
+  const who = document.getElementById('pcbWho').value; const dur = Number(document.getElementById('pcbDur').value);
+  if(who === '__all__') {
+    let mem = []; try { mem = loadMembers().filter(m => m.status === 'active'); } catch(e) {}
+    const b = pcBlocks();
+    mem.forEach(m => { b[m.phone] = dur === 0 ? { permanent: true } : { until: Date.now() + dur * 60000 }; });
+    pcSaveBlocks(b); showToast('Sabhi members block ho gaye.', 'success');
+  } else pcBlockPhone(who, dur);
+}
+function pcBlockPhone(ph, dur) {
+  if(!isMaster()) return;
+  const d = dur === undefined ? Number(((document.getElementById('pcbDur') || {}).value) || 60) : dur;
+  const b = pcBlocks(); const k = cleanPhone(ph);
+  b[k] = d === 0 ? { permanent: true } : { until: Date.now() + d * 60000 };
+  pcSaveBlocks(b);
+  addPopup({ id: 'pcb_' + k + '_' + Date.now(), target: 'customer:' + k, title: '💬 Plus chat block', body: d === 0 ? 'Aapko Plus chat me permanently block kiya gaya hai.' : 'Aapko Plus chat me ' + d + ' minute ke liye block kiya gaya hai.', action: null });
+  showToast('Block kiya gaya.', 'success'); renderPlusChatAdmin(); renderPlusChat();
+}
+function pcUnblock(ph) { if(!isMaster()) return; const b = pcBlocks(); delete b[cleanPhone(ph)]; pcSaveBlocks(b); showToast('Unblock ho gaya.', 'success'); renderPlusChatAdmin(); renderPlusChat(); }
+function pcDeleteMsg(id) { if(!isMaster()) return; pcSave(pcMessages().filter(m => m.id !== id)); renderPlusChatAdmin(); renderPlusChat(); }
+
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
   displayProducts(catalog);
@@ -9992,7 +10146,8 @@ window.addEventListener('DOMContentLoaded', () => {
   ['mailViewModalOverlay','orderDetailsModalOverlay','masterEditOverlay','editProductModalOverlay'].forEach(id=>{ const el=document.getElementById(id); if(el && el.parentElement!==document.body) document.body.appendChild(el); });
   startReviewPopupTimer();
   setTimeout(checkNoticePopups, 2200);
-  renderPlusBox();
+  renderPlusBox(); renderPlusChat();
+  setInterval(renderPlusChat, 4000);
   compactStoredOrders();
   applyThemeMode();
   renderWalletBar();
