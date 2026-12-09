@@ -9405,7 +9405,7 @@ function mdTableOnly() {
   if(sum) sum.innerHTML = `<span class="dl-pill dl-pending">Pending ${cnt('pending')}</span><span class="dl-pill dl-approved">Approved ${cnt('approved')}</span><span class="dl-pill dl-blocked">Blocked ${cnt('blocked')}</span><span class="dl-pill dl-rejected">Docs action: ${all.filter(dealerDocsNeedAction).length}</span>`;
   const list = all.filter(d => (st === 'all' || d.status === st) && (!q || [d.name, d.display, d.shop, d.phone].join(' ').toLowerCase().includes(q.toLowerCase())));
   const t = document.getElementById('mdTable'); if(!t) return;
-  t.innerHTML = mdOpenAsBox() + `<div class="users-table-wrap"><table class="users-table"><thead><tr><th>Dealer</th><th>Shop</th><th>Phone</th><th>Status</th><th>Docs</th><th></th></tr></thead><tbody>${
+  t.innerHTML = mdDiagHtml() + mdOpenAsBox() + `<div class="users-table-wrap"><table class="users-table"><thead><tr><th>Dealer</th><th>Shop</th><th>Phone</th><th>Status</th><th>Docs</th><th></th></tr></thead><tbody>${
     list.length ? list.map(d => { const dd = dealerDocs(d); const ok = Object.values(dd).filter(x => x.status === 'verified' || x.status === 'uploaded').length;
       return `<tr><td><b>${esc(d.display || d.name)}</b></td><td>${esc(d.shop)}<br><small>${esc(d.city || '')}</small></td><td>${esc(d.phone)}</td>
       <td><span class="dl-pill dl-${esc(d.status)}">${esc(d.status)}</span></td>
@@ -10259,6 +10259,19 @@ function injectMasterSearch() {
 }
 setInterval(() => { try { injectMasterSearch(); TABLE_SEARCH_IDS.forEach(injectTableSearch); } catch(e) {} }, 1500);
 setInterval(() => { try { ensureCodes(); } catch(e) {} }, 4000);
+
+// ==========================================
+// 🔎 DEALER DIAGNOSTIC (this device): how many dealers are saved here, and cloud sync state
+// ==========================================
+function mdDiagHtml() {
+  const local = loadDealers();
+  const on = typeof PAGSync !== 'undefined' && PAGSync.enabled;
+  return `<div class="prof-box" style="font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+    <span>Is device par dealers: <b>${local.length}</b></span>
+    <span>· Cloud sync: <b style="color:${on ? '#2f6f4f' : '#b91c1c'}">${on ? 'ON' : 'OFF'}</b></span>
+    <span style="color:#7a7468">· Dealer signup kisi aur phone par hua ho to wahan Master Control me "Upload this device data" dabayein.</span>
+    ${on ? '<button type="button" class="master-btn green" onclick="pagSyncUploadAll()">☁️ Is device ka data cloud par bhejein</button>' : ''}</div>`;
+}
 
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
