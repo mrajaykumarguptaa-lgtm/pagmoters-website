@@ -4245,6 +4245,7 @@ function _displayProductsCore(items) {
           <span class="assured-tag">PAG Assured</span>
         </div>
         <div class="prod-title" title="${p.name}" style="cursor:pointer" onclick="openProductDetail(${p.id})">${p.name}</div>
+        <div class="prod-code" style="font-size:10.5px;color:#7a7468;letter-spacing:.6px;margin:-2px 0 4px;font-family:monospace">Code: ${p.code || ''}</div>
         ${effCount(p) > 0 ? `<div style="display:flex;align-items:center;margin-bottom:4px;">
           <span class="rating-pill">${effRating(p)} ★</span>
           <span class="rating-count">(${effCount(p).toLocaleString()})</span>
@@ -4285,7 +4286,7 @@ function _filterByCategoryCore(cat) {
 
 function liveSearch() {
   const query = document.getElementById('searchQuery').value.toLowerCase().trim();
-  busyFor('Searching...', () => displayProducts(catalog.filter(p => p.name.toLowerCase().includes(query) || p.cat.toLowerCase().includes(query))));
+  busyFor('Searching...', () => displayProducts(catalog.filter(p => p.name.toLowerCase().includes(query) || (p.cat || '').toLowerCase().includes(query) || String(p.code || '').toLowerCase().includes(query))));
 }
 
 function toggleCartDrawer(open) {
@@ -10159,6 +10160,106 @@ setInterval(() => {
   const dl = document.getElementById('adminDealersSection'); if(dl && dl.style.display === 'block' && typeof mdTableOnly === 'function') mdTableOnly();
   const pl = document.getElementById('adminPlusSection'); if(pl && pl.style.display === 'block' && typeof renderPlusChatAdmin === 'function') renderPlusChatAdmin();
 }, 5000);
+// ==========================================
+// 🔖 UNIQUE CODES (products PRD-, customers CUS-, dealers DLR-) + SEARCH everywhere
+// ==========================================
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newCode(prefix, taken) {
+  for(let tries = 0; tries < 50; tries++) {
+    let c = ''; for(let i = 0; i < 5; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+    const code = prefix + '-' + c;
+    if(!taken.has(code)) return code;
+  }
+  return prefix + '-' + Date.now().toString(36).toUpperCase();
+}
+function ensureCodes() {
+  let changed = { catalog: false, users: false, dealers: false };
+  const pTaken = new Set(catalog.map(p => p.code).filter(Boolean));
+  catalog.forEach(p => { if(!p.code) { p.code = newCode('PRD', pTaken); pTaken.add(p.code); changed.catalog = true; } });
+  let us = []; try { us = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {}
+  const uTaken = new Set(us.map(u => u.code).filter(Boolean));
+  let uChanged = false;
+  us.forEach(u => { if(!u.code) { u.code = newCode('CUS', uTaken); uTaken.add(u.code); uChanged = true; } });
+  if(uChanged) { try { localStorage.setItem('pag_users_db', JSON.stringify(us)); } catch(e) {} }
+  const ds = loadDealers(); const dTaken = new Set(ds.map(d => d.code).filter(Boolean));
+  let dChanged = false;
+  ds.forEach(d => { if(!d.code) { d.code = newCode('DLR', dTaken); dTaken.add(d.code); dChanged = true; } });
+  if(dChanged) saveDealers(ds);
+  if(changed.catalog) { try { persistCatalog(); } catch(e) {} }
+}
+function codeOfUser(phone) { let us = []; try { us = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {} const u = us.find(x => cleanPhone(x.phone) === cleanPhone(phone)); return u ? u.code || '' : ''; }
+
+// ---- every Master table gets its own search box (filters rows as you type)
+const TABLE_SEARCH_IDS = ['adminProductsTableBody', 'adminUsersTableBody', 'dealersAdminBody', 'masterOrdersBody', 'adminTeamTableBody'];
+function codeForRow(tbodyId, k) {
+  if(tbodyId === 'adminProductsTableBody') { const p = catalog.find(x => String(x.id) === String(k)); return p ? p.code : ''; }
+  if(tbodyId === 'adminUsersTableBody') { let us = []; try { us = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {} const u = us[Number(k)]; return u ? u.code || '' : ''; }
+  if(tbodyId === 'dealersAdminBody') { const d = loadDealers()[Number(k)]; return d ? d.code || '' : ''; }
+  if(tbodyId === 'masterOrdersBody') { const o = orders[Number(k)]; return o ? o.id : ''; }
+  return '';
+}
+function injectTableSearch(tbodyId) {
+  const tb = document.getElementById(tbodyId); if(!tb) return;
+  const table = tb.closest('table'); if(!table) return;
+  if(!table.dataset.search) {
+    table.dataset.search = '1';
+    const box = document.createElement('div');
+    box.style.cssText = 'margin:6px 0;display:flex;gap:6px;align-items:center';
+    box.innerHTML = '<input type="search" placeholder="🔍 Search: naam, phone, code, shop..." style="flex:1;padding:8px 10px;border:1px solid #e0d9c9;border-radius:999px;font:inherit;font-size:13px">';
+    const anchor = table.parentNode; anchor.insertBefore(box, table);
+    box.querySelector('input').addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      table.querySelectorAll('tbody tr').forEach(tr => {
+        if(tr.querySelector('td[colspan]')) return;
+        const hay = (tr.textContent + ' ' + (tr.dataset.code || '')).toLowerCase();
+        tr.style.display = !q || hay.includes(q) ? '' : 'none';
+      });
+    });
+  }
+  tb.querySelectorAll('tr').forEach(tr => {
+    if(tr.dataset.codeset) return;
+    tr.dataset.codeset = '1';
+    const cb = tr.querySelector('.bulk-one');
+    const k = cb ? cb.dataset.k : '';
+    tr.dataset.code = codeForRow(tbodyId, k);
+    if(tr.dataset.code) { const c = document.createElement('div'); c.style.cssText = 'font-size:10px;font-family:monospace;color:#7a7468'; c.textContent = 'Code: ' + tr.dataset.code; const cell = tr.querySelector('td:nth-child(2)') || tr.querySelector('td'); if(cell) cell.appendChild(c); }
+  });
+}
+// ---- Master global search: products, customers, dealers, orders, staff (by code, name, phone, id)
+function masterSearchRun() {
+  const q = (document.getElementById('gsQ').value || '').trim().toLowerCase();
+  const out = document.getElementById('gsOut');
+  if(!q) { out.innerHTML = '<div style="color:#7a7468;font-size:12px">Code, naam, phone ya order ID likhein.</div>'; return; }
+  const hit = s => String(s || '').toLowerCase().includes(q);
+  let us = []; try { us = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {}
+  const ds = loadDealers(); const ts = (loadTeamNow() || []);
+  const rows = [];
+  catalog.forEach(p => { if(hit(p.code) || hit(p.name) || hit(p.cat)) rows.push(`<div class="dl-row" style="grid-template-columns:1fr auto"><div><span class="dl-pill dl-approved">Product</span> <b>${esc(p.name)}</b><br><small style="font-family:monospace">${esc(p.code || '')}</small> <small>₹${Number(p.price)} · stock ${Number(p.stock)}</small></div><button class="master-btn green" onclick="gsOpen('product','${esc(String(p.id))}')">Open</button></div>`); });
+  us.forEach((u, i) => { if(hit(u.code) || hit(u.name) || hit(u.phone) || hit(u.email)) rows.push(`<div class="dl-row" style="grid-template-columns:1fr auto"><div><span class="dl-pill dl-pending">Customer</span> <b>${esc(u.name || '')}</b><br><small style="font-family:monospace">${esc(u.code || '')}</small> <small>${esc(u.phone || '')}</small></div><button class="master-btn green" onclick="gsOpen('customer','${i}')">Open</button></div>`); });
+  ds.forEach((d, i) => { if(hit(d.code) || hit(d.name) || hit(d.shop) || hit(d.phone) || hit(d.display)) rows.push(`<div class="dl-row" style="grid-template-columns:1fr auto"><div><span class="dl-pill dl-approved">Dealer</span> <b>${esc(d.shop || d.name)}</b><br><small style="font-family:monospace">${esc(d.code || '')}</small> <small>${esc(d.phone)} · ${esc(d.status)}</small></div><button class="master-btn green" onclick="gsOpen('dealer','${esc(d.phone)}')">Open</button></div>`); });
+  orders.forEach((o, i) => { if(hit(o.id) || hit(o.customerName) || hit(o.customerPhone)) rows.push(`<div class="dl-row" style="grid-template-columns:1fr auto"><div><span class="dl-pill dl-pending">Order</span> <b style="font-family:monospace">${esc(o.id)}</b><br><small>${esc(o.customerName || '')} · ${esc(o.customerPhone || '')}</small></div><button class="master-btn green" onclick="gsOpen('order','${i}')">Open</button></div>`); });
+  ts.forEach((t, i) => { if(hit(t.name) || hit(t.phone) || hit(t.role)) rows.push(`<div class="dl-row" style="grid-template-columns:1fr auto"><div><span class="dl-pill dl-approved">Staff</span> <b>${esc(t.name)}</b><br><small>${esc(t.phone)} · ${esc(t.role)}</small></div><button class="master-btn green" onclick="switchAdminTab('access')">Open</button></div>`); });
+  out.innerHTML = rows.length ? rows.slice(0, 60).join('') : '<div style="color:#7a7468;font-size:12px">Kuch nahi mila.</div>';
+}
+function gsOpen(kind, key) {
+  if(kind === 'product') { if(typeof openEditProductModal === 'function') openEditProductModal(Number(key)); return; }
+  if(kind === 'dealer') { masterOpenDealer(key); return; }
+  if(kind === 'customer') { switchAdminTab('users'); return; }
+  if(kind === 'order') { switchAdminTab('orders'); return; }
+}
+function injectMasterSearch() {
+  const modal = document.getElementById('adminPanelModal'); if(!modal || document.getElementById('gsBar')) return;
+  const bar = document.createElement('div'); bar.id = 'gsBar';
+  bar.style.cssText = 'padding:10px 16px;background:#14213d;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5';
+  bar.innerHTML = '<input id="gsQ" type="search" placeholder="🔍 Sab kuch search karein: product code (PRD-), customer (CUS-), dealer (DLR-), naam, phone, order ID" oninput="masterSearchRun()" style="flex:1;min-width:240px;padding:10px 14px;border:0;border-radius:999px;font:inherit;font-size:13px"><div id="gsOut" style="width:100%;max-height:300px;overflow:auto;background:#fff;border-radius:12px;padding:6px;display:none"></div>';
+  modal.insertBefore(bar, modal.firstChild);
+  const q = document.getElementById('gsQ');
+  q.addEventListener('focus', () => { document.getElementById('gsOut').style.display = 'block'; });
+  q.addEventListener('input', () => { document.getElementById('gsOut').style.display = 'block'; });
+}
+setInterval(() => { try { injectMasterSearch(); TABLE_SEARCH_IDS.forEach(injectTableSearch); } catch(e) {} }, 1500);
+setInterval(() => { try { ensureCodes(); } catch(e) {} }, 4000);
+
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
   displayProducts(catalog);
