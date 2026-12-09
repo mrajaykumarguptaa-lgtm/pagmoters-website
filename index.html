@@ -4215,8 +4215,8 @@ function _displayProductsCore(items) {
   if(!grid) return;
   items = sortProducts((items || []).filter(inStock).filter(dealerVisible));
   window._prodLastItems = items;
-  // pagination: 8 per page; going back to page 1 when the list changes
-  const PER = 8; const sig = items.map(p => p.id).join(',');
+  // pagination: as many products as fit one screen; going back to page 1 when the list changes
+  const PER = pagerPerPage(); const sig = items.map(p => p.id).join(',');
   if(sig !== window._prodSig) { window._prodSig = sig; window._prodPage = 1; }
   window._prodTotal = items.length;
   const pages = Math.max(1, Math.ceil(items.length / PER));
@@ -10132,6 +10132,27 @@ function pcBlockPhone(ph, dur) {
 }
 function pcUnblock(ph) { if(!isMaster()) return; const b = pcBlocks(); delete b[cleanPhone(ph)]; pcSaveBlocks(b); showToast('Unblock ho gaya.', 'success'); renderPlusChatAdmin(); renderPlusChat(); }
 function pcDeleteMsg(id) { if(!isMaster()) return; pcSave(pcMessages().filter(m => m.id !== id)); renderPlusChatAdmin(); renderPlusChat(); }
+
+// ==========================================
+// 📐 PAGE FIT: products per page = columns x rows that fit the screen (PC / mobile)
+// ==========================================
+function pagerPerPage() {
+  const grid = document.getElementById('productGrid');
+  const mobile = window.innerWidth <= 600;
+  let cols = mobile ? 2 : 3;
+  if(grid) { const cs = getComputedStyle(grid).gridTemplateColumns; if(cs && cs !== 'none') cols = Math.max(1, cs.split(' ').length); }
+  const card = grid ? grid.querySelector('.product-card') : null;
+  const cardH = card ? (card.offsetHeight + 18) : (mobile ? 400 : 360);
+  const avail = window.innerHeight - 160;
+  const minRows = mobile ? 3 : 2;
+  const rows = Math.max(minRows, Math.min(12, Math.floor(avail / cardH)));
+  return Math.max(4, Math.min(60, cols * rows));
+}
+let _pageFitTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(_pageFitTimer);
+  _pageFitTimer = setTimeout(() => { if(window._prodLastItems) displayProducts(window._prodLastItems); }, 250);
+});
 
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
