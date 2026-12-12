@@ -902,6 +902,88 @@ table td input.bulk-one,table th input.bulk-all{width:auto;margin:0 auto;display
 .dsw-review b{color:#14213d}
 .dsw-foot{font-size:11px;color:#7a7468;margin-top:12px}
 @media (max-width:600px){.dsw-grid{grid-template-columns:1fr}.dsw-card{margin:12px;padding:18px}.dsw-h{font-size:20px}}
+/* 🌙 NEW DESIGN (emerald + gold, glass cards, dark): default look */
+html[data-theme="dark"]{
+  --bg:#06100d; --surface:#0d1d19; --surface2:#122822; --text:#e9f7f0; --muted:#8aa79c; --line:rgba(52,211,153,.16);
+  --fk-blue:#34d399; --fk-yellow:#f5c76b; --fk-orange:#f5c76b; --fk-green:#34d399; --admin-dark:#06100d;
+  color-scheme:dark;
+}
+html[data-theme="dark"] body{
+  background:radial-gradient(1200px 600px at 15% -10%,rgba(16,185,129,.18),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(245,199,107,.08),transparent 60%),#06100d;
+  color:var(--text);font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+/* header: dark glass bar with a wide search */
+html[data-theme="dark"] .top-strip{background:#050d0b;color:#9fb8ae;border-bottom:1px solid var(--line)}
+html[data-theme="dark"] .main-header,html[data-theme="dark"] header,html[data-theme="dark"] .main-header-wrap{background:rgba(7,20,17,.92) !important;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+html[data-theme="dark"] .brand-logo,html[data-theme="dark"] .logo-text,html[data-theme="dark"] .main-header h1{color:#fff;font-weight:800;letter-spacing:.4px;font-family:Inter,"Segoe UI",sans-serif}
+html[data-theme="dark"] .btn-nav{color:#dcefe6;background:transparent;border-radius:10px;font-weight:600}
+html[data-theme="dark"] .btn-nav:hover{color:#34d399;background:rgba(52,211,153,.08)}
+html[data-theme="dark"] .btn-login-main,html[data-theme="dark"] #authHeaderContainer .btn-login-main{background:linear-gradient(120deg,#f5c76b,#e0a93a) !important;color:#1a1305 !important;border-radius:10px !important;font-weight:800 !important;box-shadow:0 6px 18px rgba(245,199,107,.25)}
+html[data-theme="dark"] input[type=search],html[data-theme="dark"] .search-input,html[data-theme="dark"] header input[type=text]{background:#0b1a16 !important;color:var(--text) !important;border:1px solid rgba(52,211,153,.25) !important;border-radius:12px !important}
+/* nav tabs */
+html[data-theme="dark"] .nav-sub{background:transparent;border-bottom:1px solid var(--line);box-shadow:none}
+html[data-theme="dark"] .nav-sub li{color:#b9d3c8;font-weight:600}
+html[data-theme="dark"] .nav-sub li.active,html[data-theme="dark"] .nav-sub li:hover{color:#34d399;border-bottom-color:#34d399 !important}
+/* hero: deals banner */
+html[data-theme="dark"] .big-sale-banner{background:linear-gradient(110deg,#0b2a22 0%,#0d3a2d 55%,#0a1f19 100%) !important;border:1px solid rgba(52,211,153,.25);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+html[data-theme="dark"] .sale-badge,html[data-theme="dark"] .sale-pill{background:linear-gradient(120deg,#f5c76b,#e0a93a) !important;color:#1a1305 !important;border-radius:999px;font-weight:800}
+html[data-theme="dark"] .sale-timer,html[data-theme="dark"] .offer-timer{background:rgba(0,0,0,.35) !important;border:1px solid rgba(245,199,107,.35);border-radius:12px}
+/* glass panels */
+html[data-theme="dark"] .sidebar,html[data-theme="dark"] .panel-head,html[data-theme="dark"] .trust-box,html[data-theme="dark"] .svc-areas,html[data-theme="dark"] .ist-clock,html[data-theme="dark"] .wallet-box,html[data-theme="dark"] .right-sidebar .widget-box,html[data-theme="dark"] .prof-box,html[data-theme="dark"] .dl-row{background:rgba(13,29,25,.82) !important;border:1px solid var(--line) !important;border-radius:16px !important;box-shadow:0 10px 30px rgba(0,0,0,.25) !important;color:var(--text)}
+html[data-theme="dark"] .panel-head h2,html[data-theme="dark"] .panel-head{color:var(--text)}
+html[data-theme="dark"] .sidebar h3,html[data-theme="dark"] .filter-group label,html[data-theme="dark"] .filter-group b{color:#e9f7f0}
+/* delivery check bar */
+html[data-theme="dark"] .delivery-check,html[data-theme="dark"] .pin-check-bar{background:rgba(16,185,129,.07) !important;border:1px solid rgba(52,211,153,.22) !important;border-radius:14px}
+html[data-theme="dark"] .pin-eta.ok{background:rgba(16,185,129,.14) !important;color:#86efac !important;border:1px solid rgba(52,211,153,.3)}
+/* product cards */
+html[data-theme="dark"] .product-card{background:linear-gradient(180deg,#0f2620,#0b1c18) !important;border:1px solid rgba(52,211,153,.14) !important;border-radius:18px !important;box-shadow:0 10px 26px rgba(0,0,0,.3) !important;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+html[data-theme="dark"] .product-card:hover{transform:translateY(-4px);border-color:rgba(52,211,153,.45) !important;box-shadow:0 18px 40px rgba(16,185,129,.18) !important}
+html[data-theme="dark"] .product-card img{border-radius:14px}
+html[data-theme="dark"] .prod-title{color:#f2fbf7 !important;font-family:Inter,"Segoe UI",sans-serif;font-weight:700;font-size:15px}
+html[data-theme="dark"] .final-price{color:#fff !important;font-family:Inter,"Segoe UI",sans-serif;font-weight:800}
+html[data-theme="dark"] .orig-price{color:#7d948b !important}
+html[data-theme="dark"] .disc,html[data-theme="dark"] .discount-tag,html[data-theme="dark"] .off-badge{color:#34d399 !important}
+html[data-theme="dark"] .stock-status-pill.stock-instock{background:rgba(16,185,129,.14) !important;color:#86efac !important;border:1px solid rgba(52,211,153,.3);border-radius:999px}
+html[data-theme="dark"] .stock-status-pill.stock-out{background:rgba(239,68,68,.14) !important;color:#fca5a5 !important;border-radius:999px}
+html[data-theme="dark"] .rating-badge,html[data-theme="dark"] .rating-chip{background:rgba(245,199,107,.14) !important;color:#f5c76b !important;border-radius:999px}
+html[data-theme="dark"] .btn-add-cart{background:linear-gradient(120deg,#10b981,#34d399) !important;color:#04130e !important;border:0 !important;border-radius:12px !important;font-weight:800 !important;box-shadow:0 8px 20px rgba(16,185,129,.28)}
+html[data-theme="dark"] .btn-add-cart:hover{filter:brightness(1.07)}
+/* primary + checkout buttons: gold */
+html[data-theme="dark"] .btn-place-order,html[data-theme="dark"] .auth-btn-primary,html[data-theme="dark"] .dsw-btn,html[data-theme="dark"] .btn-widget-call{background:linear-gradient(120deg,#f5c76b,#e0a93a) !important;color:#1a1305 !important;border:0 !important;border-radius:12px !important;font-weight:800 !important;box-shadow:0 8px 22px rgba(245,199,107,.22)}
+html[data-theme="dark"] .dsw-btn.ghost{background:rgba(52,211,153,.08) !important;color:#dcefe6 !important;box-shadow:none;border:1px solid var(--line) !important}
+html[data-theme="dark"] .master-btn.green{background:linear-gradient(120deg,#10b981,#34d399) !important;color:#04130e !important}
+/* inputs */
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0a1a16 !important;color:#e9f7f0 !important;border:1px solid rgba(52,211,153,.22) !important;border-radius:12px !important}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#6f8a80}
+/* dealer 5-step wizard: dark + green steps */
+html[data-theme="dark"] .dsw{background:#06100d}
+html[data-theme="dark"] .dsw-top{background:rgba(7,20,17,.95);border-bottom:1px solid var(--line)}
+html[data-theme="dark"] .dsw-logo{color:#fff}
+html[data-theme="dark"] .dsw-logo span{color:#34d399}
+html[data-theme="dark"] .dsw-card{background:linear-gradient(180deg,#0f2620,#0b1c18);border:1px solid rgba(52,211,153,.16);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+html[data-theme="dark"] .dsw-h{color:#fff}
+html[data-theme="dark"] .dsw-steps .dsw-pill{background:#0b1a16;color:#7d948b;border:1px solid var(--line)}
+html[data-theme="dark"] .dsw-steps .dsw-pill.on{background:linear-gradient(120deg,#f5c76b,#e0a93a);color:#1a1305;border-color:transparent}
+html[data-theme="dark"] .dsw-steps .dsw-pill.done{background:rgba(52,211,153,.18);color:#86efac}
+html[data-theme="dark"] .dsw label{color:#b9d3c8}
+html[data-theme="dark"] .dsw-review{background:#0a1a16;border:1px solid var(--line);color:#dcefe6}
+html[data-theme="dark"] .dsw-review b{color:#34d399}
+html[data-theme="dark"] .dsw-foot{color:#7d948b}
+/* cart drawer / popups */
+html[data-theme="dark"] .cart-drawer,html[data-theme="dark"] #cartDrawer,html[data-theme="dark"] .modal-track,html[data-theme="dark"] .edit-modal-box,html[data-theme="dark"] .auth-card{background:#0a1a16 !important;color:var(--text) !important;border:1px solid var(--line) !important;border-radius:18px !important}
+html[data-theme="dark"] .toast-msg{background:#0d2a22;color:#e9f7f0;border:1px solid rgba(52,211,153,.35);border-radius:14px}
+html[data-theme="dark"] footer,html[data-theme="dark"] .site-footer{background:#050d0b !important;color:#8aa79c;border-top:1px solid var(--line)}
+/* chat fab */
+html[data-theme="dark"] .bot-fab{background:linear-gradient(120deg,#10b981,#f5c76b) !important;color:#04130e !important;border-radius:999px !important;box-shadow:0 12px 30px rgba(16,185,129,.35) !important}
+@media (max-width:600px){
+  html[data-theme="dark"] .big-sale-banner{padding:18px 16px}
+  html[data-theme="dark"] .product-card{border-radius:14px !important}
+}
+
+/* design fixes */
+html[data-theme="dark"] .main-header [class*="search"],html[data-theme="dark"] .main-header form{background:#0b1a16 !important;border:1px solid rgba(52,211,153,.25) !important;border-radius:14px !important;box-shadow:none !important}
+html[data-theme="dark"] #productSectionTitle,html[data-theme="dark"] .panel-head h2{font-family:Inter,"Segoe UI",sans-serif !important;font-weight:800;color:#fff}
+html[data-theme="dark"] .product-card .prod-code{color:#6f8a80 !important}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "PAG Moters", "description": "EV spare parts, lithium batteries, fast chargers, helmets, mobile charging cables, earphones and bike accessories.", "url": "https://pagmoters.online/", "telephone": "", "priceRange": "₹₹", "openingHours": "Mo-Su 09:00-21:00", "areaServed": [{"@type": "City", "name": "Ulhasnagar"}, {"@type": "City", "name": "Kalyan"}, {"@type": "City", "name": "Thane"}, {"@type": "City", "name": "Dombivli"}, {"@type": "City", "name": "Bhiwandi"}], "knowsAbout": ["EV battery", "scooter charger", "scooty battery", "mobile accessories", "earphones", "mobile charging cable", "helmets", "bike covers"]}</script>
 </head>
@@ -959,7 +1041,7 @@ table td input.bulk-one,table th input.bulk-all{width:auto;margin:0 auto;display
     </div>
 
     <div class="search-box">
-      <input type="search" id="searchQuery" placeholder="Search helmets, chargers, batteries..." oninput="liveSearch()">
+      <input type="search" id="searchQuery" placeholder="Search EV chargers, batteries, cables, helmets &amp; parts..." oninput="liveSearch()">
       <button onclick="liveSearch()">🔍</button>
     </div>
   </div>
@@ -1026,7 +1108,7 @@ table td input.bulk-one,table th input.bulk-all{width:auto;margin:0 auto;display
     <div id="plusChatBox" style="display:none;"></div>
     <div id="walletBar" class="wallet-box" style="display:none;"></div>
     <div class="panel-head">
-      <h2 id="productSectionTitle">Deals of the Day</h2>
+      <h2 id="productSectionTitle">Deals of the Day &bull; Limited Stock Offers</h2>
       <span style="font-size:12px;color:var(--muted)" id="totalProductsCount">Showing items</span>
     </div>
     <div class="pin-check-bar">
@@ -6538,7 +6620,7 @@ function openBlockStyle(id) {
 // ==========================================
 // 🌓 LIGHT / DARK THEME (customer toggle + Master default)
 // ==========================================
-let THEME_CFG = { showToggle: true, defaultTheme: 'light' };
+let THEME_CFG = { showToggle: true, defaultTheme: 'dark' };
 try { const c = JSON.parse(localStorage.getItem('pag_theme_cfg')); if(c && typeof c === 'object') THEME_CFG = Object.assign(THEME_CFG, c); } catch(e) {}
 function currentTheme() {
   let t = null; try { t = localStorage.getItem('pag_theme'); } catch(e) {}
