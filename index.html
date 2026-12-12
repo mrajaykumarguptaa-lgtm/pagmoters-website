@@ -984,6 +984,62 @@ html[data-theme="dark"] .bot-fab{background:linear-gradient(120deg,#10b981,#f5c7
 html[data-theme="dark"] .main-header [class*="search"],html[data-theme="dark"] .main-header form{background:#0b1a16 !important;border:1px solid rgba(52,211,153,.25) !important;border-radius:14px !important;box-shadow:none !important}
 html[data-theme="dark"] #productSectionTitle,html[data-theme="dark"] .panel-head h2{font-family:Inter,"Segoe UI",sans-serif !important;font-weight:800;color:#fff}
 html[data-theme="dark"] .product-card .prod-code{color:#6f8a80 !important}
+/* 💎 ULTRA PREMIUM DEALER FORMS (mockup look) */
+.dsw-eyebrow{font-size:11px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;color:#f5c76b;margin-bottom:4px}
+html[data-theme="dark"] .dsw-card{border-radius:22px;background:linear-gradient(180deg,rgba(15,38,32,.9),rgba(9,24,20,.95));border:1px solid rgba(52,211,153,.18);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+html[data-theme="dark"] .dsw-h{font-size:28px;letter-spacing:-.3px}
+html[data-theme="dark"] .dsw-steps{gap:8px}
+html[data-theme="dark"] .dsw-steps .dsw-pill{border-radius:999px;padding:10px 6px;font-size:11.5px;letter-spacing:.2px}
+html[data-theme="dark"] .dsw-step{position:relative;background:linear-gradient(180deg,rgba(10,26,22,.95),rgba(8,20,17,.95));border:1px solid rgba(52,211,153,.2);border-radius:16px;padding:44px 16px 16px;margin-bottom:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+html[data-theme="dark"] .dsw-step::before{content:"";position:absolute;top:14px;left:16px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:16px 0 0 #f5c76b,32px 0 0 #34d399}
+html[data-theme="dark"] .dsw-step h3{font-size:14px;letter-spacing:.2px;color:#34d399;text-transform:none;margin:0 0 14px;padding:6px 12px;border:1px solid rgba(52,211,153,.35);border-radius:999px;display:inline-block;background:rgba(52,211,153,.08)}
+html[data-theme="dark"] .dsw-grid{gap:14px}
+html[data-theme="dark"] .dsw label{font-size:11.5px;font-weight:700;letter-spacing:.2px;color:#9fc3b5}
+html[data-theme="dark"] .dsw input,html[data-theme="dark"] .dsw select,html[data-theme="dark"] .dsw textarea{background:#0a1a16 !important;border:1px solid rgba(255,255,255,.08) !important;border-radius:12px !important;padding:12px 14px !important;color:#eafaf3 !important}
+html[data-theme="dark"] .dsw-doc{background:rgba(52,211,153,.04);border:1.5px dashed rgba(52,211,153,.4);border-radius:14px;padding:14px}
+html[data-theme="dark"] .dsw-doc .dsw-btn.ghost,html[data-theme="dark"] .dsw-doc label.dsw-btn{background:linear-gradient(120deg,#10b981,#34d399) !important;color:#04130e !important;border:0 !important}
+html[data-theme="dark"] .dsw-nav .dsw-btn{min-width:150px;text-align:center}
+html[data-theme="dark"] .dsw-terms{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#dcefe6;margin:12px 0 4px}
+html[data-theme="dark"] .dsw-terms input{width:auto !important;margin-top:3px}
+html[data-theme="dark"] .dsw-terms span{color:#f5c76b;font-weight:700}
+html[data-theme="dark"] .dsw-rev{display:grid;gap:10px}
+html[data-theme="dark"] .dsw-rev-card{display:flex;gap:12px;align-items:center;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.28);border-radius:14px;padding:12px 14px}
+html[data-theme="dark"] .dsw-rev-card b{display:block;color:#fff;font-size:13.5px}
+html[data-theme="dark"] .dsw-rev-card small{color:#9fc3b5;font-size:12px}
+html[data-theme="dark"] .dsw-tick{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(52,211,153,.18);color:#6ee7b7;font-weight:900;flex:0 0 30px}
+/* master add-dealer form: same premium look */
+html[data-theme="dark"] #masterAddDealerOverlay > div{background:linear-gradient(180deg,#0f2620,#0a1a16) !important;color:#eafaf3 !important;border:1px solid rgba(52,211,153,.2);border-radius:22px !important}
+html[data-theme="dark"] #masterAddDealerOverlay label{color:#9fc3b5 !important}
+html[data-theme="dark"] #masterAddDealerOverlay input,html[data-theme="dark"] #masterAddDealerOverlay select,html[data-theme="dark"] #masterAddDealerOverlay textarea{background:#0a1a16 !important;color:#eafaf3 !important;border:1px solid rgba(255,255,255,.1) !important;border-radius:12px !important}
+html[data-theme="dark"] #masterAddDealerOverlay h3{color:#fff !important;font-family:Inter,"Segoe UI",sans-serif !important;font-weight:800}
+html[data-theme="dark"] #masterAddDealerOverlay span{color:#cfe9de}
+#dsMsg:empty,#dsMsg.auth-msg:not(:empty){}
+#dsMsg:empty{display:none !important}
+#masterAddDealerOverlay #ma_msg:empty{display:none}
+/* 🖼️ DEALER WIZARD = MOCKUP LAYOUT: 5 step cards side by side on wide screens */
+@media (min-width:1100px){
+  html[data-theme="dark"] .dsw-card{max-width:1400px;padding:28px 30px}
+  html[data-theme="dark"] #dswForm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;align-items:start}
+  html[data-theme="dark"] #dswForm .dsw-step{display:block !important;margin:0;min-height:520px}
+  html[data-theme="dark"] #dswForm .dsw-step .dsw-grid{grid-template-columns:1fr}
+  html[data-theme="dark"] #dswForm .dsw-step h3{white-space:nowrap;font-size:12.5px}
+  html[data-theme="dark"] #dswForm .dsw-full{grid-column:auto}
+  html[data-theme="dark"] #dswForm .dsw-steps{grid-column:1/-1}
+  html[data-theme="dark"] #dswForm .dsw-nav{grid-column:1/-1;justify-content:flex-end}
+  html[data-theme="dark"] #dswBack,html[data-theme="dark"] #dswNext{display:none !important}
+  html[data-theme="dark"] #dsMsg{grid-column:1/-1}
+  html[data-theme="dark"] #dswForm > *:not(.dsw-step):not(.dsw-steps):not(.dsw-nav):not(#dsMsg){grid-column:1/-1}
+  html[data-theme="dark"] .dsw-steps{display:grid !important;grid-template-columns:repeat(5,1fr);gap:8px}
+}
+/* fix: full-width mockup layout */
+@media (min-width:1100px){
+  html[data-theme="dark"] .dsw{max-width:none !important;width:100% !important}
+  html[data-theme="dark"] .dsw-card{max-width:1440px !important;width:min(1440px,96vw) !important;margin:24px auto !important}
+  html[data-theme="dark"] #dswForm .dsw-step{min-width:0;overflow:hidden}
+  html[data-theme="dark"] #dswForm .dsw-step input,html[data-theme="dark"] #dswForm .dsw-step select,html[data-theme="dark"] #dswForm .dsw-step textarea{min-width:0;width:100%}
+}
+html[data-theme="dark"] .dsw-doc b{color:#eafaf3 !important}
+html[data-theme="dark"] .dsw-doc .dsw-foot{color:#8fb3a6 !important}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "PAG Moters", "description": "EV spare parts, lithium batteries, fast chargers, helmets, mobile charging cables, earphones and bike accessories.", "url": "https://pagmoters.online/", "telephone": "", "priceRange": "₹₹", "openingHours": "Mo-Su 09:00-21:00", "areaServed": [{"@type": "City", "name": "Ulhasnagar"}, {"@type": "City", "name": "Kalyan"}, {"@type": "City", "name": "Thane"}, {"@type": "City", "name": "Dombivli"}, {"@type": "City", "name": "Bhiwandi"}], "knowsAbout": ["EV battery", "scooter charger", "scooty battery", "mobile accessories", "earphones", "mobile charging cable", "helmets", "bike covers"]}</script>
 </head>
@@ -6623,7 +6679,7 @@ function openBlockStyle(id) {
 let THEME_CFG = { showToggle: true, defaultTheme: 'dark' };
 try { const c = JSON.parse(localStorage.getItem('pag_theme_cfg')); if(c && typeof c === 'object') THEME_CFG = Object.assign(THEME_CFG, c); } catch(e) {}
 function currentTheme() {
-  let t = null; try { t = localStorage.getItem('pag_theme'); } catch(e) {}
+  let t = null; try { t = localStorage.getItem('pag_theme_v2'); } catch(e) {}
   return (t === 'dark' || t === 'light') ? t : THEME_CFG.defaultTheme;
 }
 function applyThemeMode() {
@@ -6636,7 +6692,7 @@ function applyThemeMode() {
 }
 function toggleTheme() {
   const next = currentTheme() === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('pag_theme', next); } catch(e) {}
+  try { localStorage.setItem('pag_theme_v2', next); } catch(e) {}
   applyThemeMode();
 }
 function masterSetThemeCfg(showToggle, defaultTheme) {
@@ -8957,7 +9013,7 @@ function ensureDealerSignup2() {
   d.innerHTML = `<div class="dsw" style="width:100%">
     <div class="dsw-top"><div class="dsw-logo">PAG <span>Moters</span> · Dealer</div><button type="button" class="dsw-x" onclick="closeDealerOverlay('dealerSignupOverlay')">✕ Close</button></div>
     <div class="dsw-card">
-      <h2 class="dsw-h">Become a PAG dealer</h2>
+      <div class="dsw-eyebrow">Dealer Partner Portal</div><h2 class="dsw-h">Become a PAG Dealer</h2>
       <p class="dsw-sub"><span style="color:#dc2626">*</span> wali cheezein zaroori hain. GST optional hai. Har step ke baad <b>Next</b> dabayein.</p>
       <div class="dsw-steps" id="dswSteps">${['Basic','GST & PAN','Bank','Pickup','Review'].map((t, i) => `<div class="dsw-pill" data-i="${i + 1}">${i + 1}. ${t}</div>`).join('')}</div>
       <form id="dswForm" onsubmit="dealerSignupSubmit(event)">
@@ -8989,10 +9045,11 @@ function ensureDealerSignup2() {
           ${dsDocBox('address', 'Address proof (pickup)', true)}
         </div></section>
         <section class="dsw-step" data-step="5" style="display:none"><h3>Step 5 · Review &amp; submit</h3><div class="dsw-review" id="dswReview"></div>
+          <label class="dsw-terms"><input type="checkbox" id="dsTerms" required> I accept all PAG Moters Dealer <span>Terms &amp; Conditions</span></label>
           <div class="dsw-foot">Submit karne ke baad Master details aur documents verify karega. Approval ke baad aap login kar sakte hain.</div></section>
         <div class="dsw-nav"><button type="button" class="dsw-btn ghost" id="dswBack" onclick="dswGo(-1)">‹ Back</button>
           <button type="button" class="dsw-btn" id="dswNext" onclick="dswGo(1)">Next ›</button>
-          <button type="submit" class="dsw-btn" id="dswSubmit" style="display:none">Register as dealer ✓</button></div>
+          <button type="submit" class="dsw-btn" id="dswSubmit" style="display:none">Submit Application ✓</button></div>
         <div id="dsMsg" class="auth-msg" style="margin-top:10px"></div>
       </form>
     </div></div>`;
@@ -9000,6 +9057,7 @@ function ensureDealerSignup2() {
 }
 function openDealerSignup() {
   ensureDealerSignup2();
+  document.querySelector('#dswForm').addEventListener('input', () => { if(window.innerWidth >= 1100) dswShow(); });
   window._dswStep = 1;
   const o = document.getElementById('dealerSignupOverlay');
   o.style.display = 'flex'; dswShow();
@@ -9012,9 +9070,9 @@ function dswShow() {
   document.getElementById('dswBack').style.visibility = cur > 1 ? 'visible' : 'hidden';
   document.getElementById('dswNext').style.display = cur < 5 ? '' : 'none';
   document.getElementById('dswSubmit').style.display = cur === 5 ? '' : 'none';
-  if(cur === 5) {
+  if(true) {
     const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
-    document.getElementById('dswReview').innerHTML = `<b>Name:</b> ${esc(v('dsName'))} · <b>Display:</b> ${esc(v('dsDisplay'))}<br><b>Business:</b> ${esc(v('dsShop'))} · <b>City:</b> ${esc(v('dsCity'))}<br><b>Mobile:</b> ${esc(v('dsPhone'))} · <b>Email:</b> ${esc(v('dsEmail'))}<br><b>${esc(v('dsGstType') === 'ENROL' ? 'Enrolment ID' : 'GSTIN')}:</b> ${esc(v('dsGst'))} · <b>PAN:</b> ${esc(v('dsPan'))}<br><b>Bank:</b> ${esc(v('dsAccHolder'))} · A/c ${esc(v('dsAccNo'))} · IFSC ${esc(v('dsIfsc'))}<br><b>Pickup:</b> ${esc(v('dsPickup'))} (${esc(v('dsPincode'))})<br><b>Documents:</b> ${Object.keys(DS_DOC_LABELS).map(k => (_dsDocs[k] ? '✓ ' : '✗ ') + DS_DOC_LABELS[k]).join(' · ')}`;
+    document.getElementById('dswReview').innerHTML = `<div class="dsw-rev"><div class="dsw-rev-card"><span class="dsw-tick">✓</span><div><b>Basic details</b><small>${esc(v('dsDisplay') || v('dsName'))}, ${esc(v('dsCity'))}</small></div></div><div class="dsw-rev-card"><span class="dsw-tick">✓</span><div><b>GST &amp; PAN</b><small>${esc(v('dsGstType') === 'ENROL' ? 'Enrolment ID' : 'GSTIN')}: ${esc(v('dsGst') || 'not provided (optional)')} · PAN ${esc(v('dsPan'))}</small></div></div><div class="dsw-rev-card"><span class="dsw-tick">✓</span><div><b>Bank</b><small>${esc(v('dsAccHolder'))} · A/c •••• ${esc(v('dsAccNo').slice(-4))}</small></div></div><div class="dsw-rev-card"><span class="dsw-tick">✓</span><div><b>Pickup address</b><small>${esc(v('dsPickup'))} (${esc(v('dsPincode'))})</small></div></div><div class="dsw-rev-card"><span class="dsw-tick">${Object.keys(DS_DOC_LABELS).filter(k => _dsDocs[k]).length}</span><div><b>Documents</b><small>${Object.keys(DS_DOC_LABELS).map(k => (_dsDocs[k] ? '✓ ' : '✗ ') + DS_DOC_LABELS[k]).join(' · ')}</small></div></div></div>`;
   }
   document.getElementById('dsMsg').textContent = '';
 }
