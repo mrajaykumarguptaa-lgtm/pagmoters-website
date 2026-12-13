@@ -1096,6 +1096,42 @@ html[data-theme="dark"] .brand{display:flex;align-items:center;flex-wrap:wrap;ga
 html[data-theme="dark"] .brand .ep-pill{margin-left:0}
 html[data-theme="dark"] .search-box{flex:1 1 380px !important;max-width:560px !important}
 html[data-theme="dark"] .header-actions{gap:8px;flex-wrap:wrap}
+/* 🎨 SAMPLE DESIGN: canvas #080E12, card #10181F, emerald #10B981, gold CTA */
+html[data-theme="dark"]{--bg:#080E12;--surface:#10181F;--surface2:#16222B;--text:#F8FAFC;--muted:#94A3B8;--line:rgba(255,255,255,.08);--fk-blue:#10B981;--fk-yellow:#FBBF24;--fk-orange:#D97706}
+html[data-theme="dark"] body{background:radial-gradient(circle at 50% 0%,rgba(16,185,129,.13) 0%,transparent 55%),#080E12 !important;font-family:Inter,-apple-system,"Segoe UI",sans-serif}
+html[data-theme="dark"] .main-header{background:rgba(11,18,23,.95) !important;border-bottom:1px solid rgba(255,255,255,.1) !important}
+html[data-theme="dark"] .brand{display:flex;align-items:center;gap:10px}
+html[data-theme="dark"] .brand-badge{width:36px;height:36px;border-radius:9px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);display:flex;align-items:center;justify-content:center;color:#34d399;font-weight:900;font-size:18px}
+html[data-theme="dark"] .brand .title{font-size:21px;font-weight:900;letter-spacing:-.3px;color:#fff;text-transform:uppercase}
+html[data-theme="dark"] .brand-accent{color:#10B981}
+html[data-theme="dark"] .ep-pill{display:inline-block;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;font-size:10px;font-weight:900;letter-spacing:.6px;padding:3px 8px;border-radius:5px;margin-left:8px;vertical-align:middle}
+html[data-theme="dark"] .brand small{color:transparent}
+html[data-theme="dark"] .pin-chip{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.35);color:#6ee7b7;border-radius:999px;font-size:12px}
+html[data-theme="dark"] .btn-login-main{background:linear-gradient(135deg,#FBBF24,#D97706) !important;color:#080E12 !important;font-weight:800 !important;border-radius:8px !important}
+html[data-theme="dark"] .search-box{background:#0B1217 !important;border:1px solid rgba(255,255,255,.1) !important}
+html[data-theme="dark"] .search-box button{background:#10B981 !important;color:#04130a !important}
+html[data-theme="dark"] .sidebar{background:#10181F !important;border:1px solid rgba(255,255,255,.08) !important;border-radius:16px !important}
+html[data-theme="dark"] .sidebar .filter-group label:has(input:checked){background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.5);color:#10B981}
+html[data-theme="dark"] .big-sale-banner,html[data-theme="dark"] .panel-head{background:linear-gradient(90deg,rgba(6,78,59,.55),#10181F) !important;border:1px solid rgba(16,185,129,.3) !important}
+html[data-theme="dark"] .product-card{background:#10181F !important;border:1px solid rgba(255,255,255,.08) !important;border-radius:16px !important}
+html[data-theme="dark"] .product-card:hover{border-color:rgba(16,185,129,.35) !important;box-shadow:0 0 25px rgba(16,185,129,.16) !important}
+html[data-theme="dark"] .stock-status-pill.stock-instock{background:rgba(245,158,11,.1) !important;color:#fcd34d !important;border:1px solid rgba(245,158,11,.35) !important}
+html[data-theme="dark"] .btn-add-cart{background:rgba(16,185,129,.1) !important;color:#6ee7b7 !important;border:1px solid rgba(16,185,129,.5) !important;border-radius:10px !important}
+html[data-theme="dark"] .btn-add-cart:hover{background:#10B981 !important;color:#04130a !important}
+html[data-theme="dark"] .btn-place-order,html[data-theme="dark"] .auth-btn-primary,html[data-theme="dark"] .dsw-btn,html[data-theme="dark"] .btn-widget-call{background:linear-gradient(135deg,#FBBF24,#D97706) !important;color:#080E12 !important}
+html[data-theme="dark"] .dsw-steps .dsw-pill.on{background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12}
+html[data-theme="dark"] .dsw-steps .dsw-pill.done{background:rgba(16,185,129,.18);color:#6ee7b7}
+html[data-theme="dark"] .dsw-h{font-family:Inter,sans-serif}
+html[data-theme="dark"] .mic{display:none}
+
+/* header row + tag text fix; sample uses sans-serif headings */
+html[data-theme="dark"] .brand{flex-direction:row !important;flex-wrap:nowrap !important;align-items:center !important}
+html[data-theme="dark"] .brand .ep-pill{color:#080E12 !important;background:linear-gradient(135deg,#FBBF24,#D97706) !important;margin-left:8px !important}
+html[data-theme="dark"] .brand .ep-pill{display:inline-block !important;color:#080E12 !important}
+html[data-theme="dark"] .brand small{display:inline-flex;align-items:center}
+html[data-theme="dark"] .main-header > div:first-child,html[data-theme="dark"] .main-header{align-items:center}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] .big-sale-banner h1,html[data-theme="dark"] .panel-head h2{font-family:Inter,-apple-system,"Segoe UI",sans-serif !important}
+html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-spacing:-.4px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "PAG Moters", "description": "EV spare parts, lithium batteries, fast chargers, helmets, mobile charging cables, earphones and bike accessories.", "url": "https://pagmoters.online/", "telephone": "", "priceRange": "₹₹", "openingHours": "Mo-Su 09:00-21:00", "areaServed": [{"@type": "City", "name": "Ulhasnagar"}, {"@type": "City", "name": "Kalyan"}, {"@type": "City", "name": "Thane"}, {"@type": "City", "name": "Dombivli"}, {"@type": "City", "name": "Bhiwandi"}], "knowsAbout": ["EV battery", "scooter charger", "scooty battery", "mobile accessories", "earphones", "mobile charging cable", "helmets", "bike covers"]}</script>
 </head>
@@ -1121,12 +1157,12 @@ html[data-theme="dark"] .header-actions{gap:8px;flex-wrap:wrap}
 <header>
   <div class="main-header">
     <div class="brand" onclick="location.reload()">
-      <div class="title">PAG Moters</div>
+      <div class="brand-badge">⚡</div><div class="title">PAG <span class="brand-accent">MOTERS</span></div>
       <small class="ep-pill">EXPLORE PLUS+</small>
     </div>
 
     <div class="header-actions">
-      <span class="pin-chip" id="pinChip">📍 Pincode: 411001 (Thane)</span>
+      <span class="pin-chip" id="pinChip">📍 421306 (Thane / Mharal)</span>
       <button class="btn-nav" onclick="openMyOrdersModal()">
         <span>📋</span> My Orders
       </button>
@@ -1205,8 +1241,8 @@ html[data-theme="dark"] .header-actions{gap:8px;flex-wrap:wrap}
     </div>
     <div class="mx-filters">
       <label class="mx-tog"><span>PAG Assured Only ✓</span><input type="checkbox" id="mxAssured" onchange="displayProducts(window._prodLastItems||catalog)"></label>
-      <div class="mx-lbl">Price Range <b id="mxPriceVal">Max</b></div>
-      <input type="range" id="mxPrice" min="0" max="20000" value="20000" oninput="document.getElementById('mxPriceVal').textContent='₹'+this.value;displayProducts(window._prodLastItems||catalog)">
+      <div class="mx-lbl">Price Range <b id="mxPriceVal">₹100 – ₹20,000</b></div>
+      <input type="range" id="mxPrice" min="0" max="20000" value="20000" oninput="document.getElementById('mxPriceVal').textContent='₹100 – ₹'+Number(this.value).toLocaleString('en-IN');displayProducts(window._prodLastItems||catalog)">
       <div class="mx-lbl">Rating</div>
       <select id="mxRating" onchange="displayProducts(window._prodLastItems||catalog)"><option value="0">Any</option><option value="3">3 ★ & Above</option><option value="4">4 ★ & Above</option><option value="4.5">4.5 ★ & Above</option></select>
     </div>
@@ -1955,11 +1991,11 @@ html[data-theme="dark"] .header-actions{gap:8px;flex-wrap:wrap}
         
         <select id="newProdCat" onchange="toggleOtherCatInput(this.value)" required>
           <option value="Helmets">Helmets</option>
-          <option value="Chargers">Chargers</option>
-          <option value="Batteries">Batteries</option>
-          <option value="Mobile Cables">Mobile Cables</option>
-          <option value="Earphones">Earphones</option>
-          <option value="Accessories">Accessories</option>
+          <option value="Chargers">⚡ EV Chargers</option>
+          <option value="Batteries">🔋 Lithium Batteries &amp; Packs</option>
+          <option value="Mobile Cables">🔌 Mobile &amp; EV Cables</option>
+          <option value="Earphones">🎧 Earphones &amp; Audio</option>
+          <option value="Accessories">🛠️ EV Spare Accessories</option>
           <option value="Other">➕ Other (Type Custom Category)</option>
         </select>
 
@@ -4440,7 +4476,7 @@ function _displayProductsCore(items) {
     return `
       <div class="product-card" data-pid="${p.id}">
         <span class="stock-status-pill ${isOut ? 'stock-out' : 'stock-instock'}">
-          ${isOut ? 'Out of Stock' : `${p.stock} Left in Stock • PAG Assured`}
+          ${isOut ? 'Out of Stock' : `${p.stock} Left • PAG Assured`}
         </span>
         <div class="prod-img-wrap" style="cursor:pointer" onclick="openProductDetail(${p.id})" title="Click for specifications">
           <img src="${p.img}" alt="${p.name}" loading="lazy">
@@ -5966,7 +6002,7 @@ function openProductDetail(id, focusReviews) {
         <div style="display:flex;align-items:center;margin-bottom:6px;">
           ${effCount(p) > 0 ? `<span class="rating-pill">${effRating(p)} ★</span>
           <span class="rating-count">(${effCount(p).toLocaleString()} ratings)</span>` : `<span class="rating-count" style="margin-left:0;">No ratings yet</span>`}
-          <span class="stock-status-pill ${isOut ? 'stock-out' : 'stock-instock'}" style="position:static;margin-left:8px;">${isOut ? 'Out of Stock' : p.stock + ' Left in Stock • PAG Assured'}</span>
+          <span class="stock-status-pill ${isOut ? 'stock-out' : 'stock-instock'}" style="position:static;margin-left:8px;">${isOut ? 'Out of Stock' : p.stock + ' Left • PAG Assured'}</span>
         </div>
         <div class="price-row">
           <span class="final-price" style="font-size:22px;">₹${Number(p.price).toLocaleString('en-IN')}</span>
@@ -7966,7 +8002,7 @@ const I18N = {
 "Specs & delivery time ›": ["स्पेसिफिकेशन और डिलीवरी समय ›", "Specs aur delivery time ›"],
 "Free delivery · ": ["मुफ़्त डिलीवरी · ", "Muft delivery · "],
 "in Cart": ["कार्ट में", "cart me"],
-"Left in Stock • PAG Assured": ["स्टॉक बाकी", "stock bacha"],
+"Left • PAG Assured": ["स्टॉक बाकी", "stock bacha"],
 "My Cart": ["मेरा कार्ट", "Mera Cart"],
 "Your Cart is Empty!": ["आपका कार्ट खाली है!", "Aapka cart khali hai!"],
 "Add items to it now to enjoy fast delivery.": ["तेज़ डिलीवरी के लिए अभी आइटम जोड़ें।", "Fast delivery ke liye abhi items daalein."],
@@ -10290,7 +10326,7 @@ function renderPlusChat() {
   const focused = document.activeElement && document.activeElement.id === 'pcInput';
   const draft = document.getElementById('pcInput') ? document.getElementById('pcInput').value : '';
   box.innerHTML = `<div class="prof-box" style="border-color:#b8912f"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-      <b style="font-family:var(--serif);font-size:15px">💬 PAG Plus Chat</b><small style="color:#7a7468">sab padh sakte hain · sirf Plus members likh sakte hain</small></div>
+      <b style="font-family:var(--serif);font-size:15px">💬 PAG Plus Live Chat</b><small style="color:#7a7468">sab padh sakte hain · sirf Plus members likh sakte hain</small></div>
     <div id="pcList" style="max-height:260px;overflow-y:auto;margin:8px 0;display:flex;flex-direction:column;gap:6px">${msgs.length ? msgs.map(m => `<div style="background:${m.phone === (currentUser ? cleanPhone(currentUser.phone) : '') ? '#fef9e7' : '#f8fafc'};border:1px solid #efeae0;border-radius:10px;padding:6px 10px;font-size:13px"><b style="color:#14213d">${esc(m.name)}</b> <small style="color:#94a3b8">${new Date(m.ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</small><div>${esc(m.text)}</div></div>`).join('') : '<small style="color:#94a3b8">Abhi koi message nahi.</small>'}</div>
     ${can.ok ? `<div style="display:flex;gap:6px"><input id="pcInput" maxlength="300" placeholder="Message likhein..." style="flex:1;padding:9px;border:1px solid #e0d9c9;border-radius:10px"><button type="button" class="master-btn green" onclick="pcSend()">Send</button></div>`
       : `<div style="font-size:12px;color:#92400e;background:#fef3c7;border-radius:8px;padding:8px">${esc(can.msg)}</div>`}</div>`;
