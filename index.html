@@ -1163,6 +1163,7 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
 
     <div class="header-actions">
       <span class="pin-chip" id="pinChip">📍 421306 (Thane / Mharal)</span>
+      <button class="btn-nav" onclick="openInvoicesModal()">🧾 My Invoices</button>
       <button class="btn-nav" onclick="openMyOrdersModal()">
         <span>📋</span> My Orders
       </button>
@@ -1705,6 +1706,7 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
       <button class="admin-tab-btn" id="btnTabMail" onclick="switchAdminTab('mail')">📧 Mail (Inbox / Send)</button>
       <button class="admin-tab-btn" id="btnTabMaster" onclick="switchAdminTab('master')" style="display:none;background:#fef3c7;border-color:#d97706;">👑 Master Control</button>
       <button class="admin-tab-btn" id="btnTabSecurity" onclick="switchAdminTab('security')" style="display:none;background:#fee2e2;border-color:#dc2626;">🔒 Login Security</button>
+      <button class="admin-tab-btn" id="btnTabInvoice" onclick="switchAdminTab('invoice')" style="display:none;background:#fef3c7;border-color:#b8912f;">🧾 Invoice</button>
       <button class="admin-tab-btn" id="btnTabAccess" onclick="switchAdminTab('access')" style="display:none;background:#fef9c3;border-color:#ca8a04;">👥 Access</button>
       <button class="admin-tab-btn" id="btnTabPlus" onclick="switchAdminTab('plus')" style="display:none;background:#fef3c7;border-color:#b8912f;">⭐ Plus</button>
       <button class="admin-tab-btn" id="btnTabDealers" onclick="switchAdminTab('dealers')" style="display:none;background:#ede9fe;border-color:#7c3aed;">🏪 Dealers</button>
@@ -1720,6 +1722,12 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
         <span id="adminOrdersCountBadge">0 Orders</span>
       </div>
       <div id="adminMailboxContainer"></div>
+    </div>
+
+    <!-- 🧾 INVOICE (Master: signature, stamp, shop details) -->
+    <div id="adminInvoiceSection" class="mailbox-card" style="display:none;padding:14px;">
+      <div class="mailbox-header" style="background:#fff;padding:0 0 10px 0;"><span><b>🧾 Invoice settings</b></span></div>
+      <div id="adminInvoiceBody"></div>
     </div>
 
     <!-- 👥 ACCESS (Master: staff & admin, per-tab permissions) -->
@@ -4742,6 +4750,8 @@ function _processOrderCore(e) {
     ts: Date.now()
   };
 
+  newOrder.invoiceNo = invoiceNumberFor(newOrder.id);
+  newOrder.invoiceCfg = invoiceCfg();
   orders.unshift(newOrder);
   if(!persistOrders()) {
     orders.shift();
@@ -9864,7 +9874,7 @@ function ddHoliday(on) {
 // ⭐ PLUS MEMBERSHIP (₹99 payment or 99 points) + member perks
 // ==========================================
 const ACCESS_KEYS = [['orders','Orders'],['neworders','New orders'],['returns','Returns'],['products','Products'],['chat','Staff chat'],['notice','Notice board'],['team','Team'],['users','Customers'],['mail','Mail'],['security','Login security'],['dealers','Dealers'],['ai','AI assistant'],['master','Master control'],['access','Access control'],['plus','Plus membership']];
-const ACCESS_BTN = { orders:'btnTabOrders', neworders:'btnTabNewOrd', returns:'btnTabReturns', products:'btnTabProducts', chat:'btnTabChat', notice:'btnTabNotice', team:'btnTabTeam', users:'btnTabUsers', mail:'btnTabMail', security:'btnTabSecurity', dealers:'btnTabDealers', ai:'btnTabAi', master:'btnTabMaster', access:'btnTabAccess', plus:'btnTabPlus' };
+const ACCESS_BTN = { invoice:'btnTabInvoice', orders:'btnTabOrders', neworders:'btnTabNewOrd', returns:'btnTabReturns', products:'btnTabProducts', chat:'btnTabChat', notice:'btnTabNotice', team:'btnTabTeam', users:'btnTabUsers', mail:'btnTabMail', security:'btnTabSecurity', dealers:'btnTabDealers', ai:'btnTabAi', master:'btnTabMaster', access:'btnTabAccess', plus:'btnTabPlus' };
 const ROLE_PRESETS = {
   'Admin': ['orders','neworders','returns','products','chat','notice','team','users','mail','security','dealers','plus'],
   'Sub-Admin': ['orders','neworders','returns','products','chat','notice','team','users','mail','security'],
@@ -9884,7 +9894,7 @@ function tabAllowed(tab) { if(isMaster()) return true; const tm = currentTeamMem
 function openAdminPortal(role = "Super Admin") {
   _openAdminPortalOld(role);
   const master = isMaster();
-  ['btnTabAccess','btnTabPlus'].forEach(id => { const b = document.getElementById(id); if(b) b.style.display = master ? 'inline-block' : 'none'; });
+  ['btnTabAccess','btnTabPlus','btnTabInvoice'].forEach(id => { const b = document.getElementById(id); if(b) b.style.display = master ? 'inline-block' : 'none'; });
   const tm = currentTeamMember();
   if(!master && tm && tm.access) {
     Object.keys(ACCESS_BTN).forEach(k => { const b = document.getElementById(ACCESS_BTN[k]); if(b && !['access','plus'].includes(k)) b.style.display = tm.access[k] !== false ? 'inline-block' : 'none'; });
@@ -9894,7 +9904,8 @@ function switchAdminTab(tab) {
   window._lastAdminTab = tab;
   if(!tabAllowed(tab)) { showToast('You do not have permission for this tab.', 'error'); return; }
   _switchAdminTabOld(tab);
-  const map = { dealers: 'adminDealersSection', access: 'adminAccessSection', plus: 'adminPlusSection' };
+  const map = { dealers: 'adminDealersSection', access: 'adminAccessSection', plus: 'adminPlusSection', invoice: 'adminInvoiceSection' };
+  if(tab === 'invoice') renderInvoiceAdmin();
   Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if(el) el.style.display = tab === k ? 'block' : 'none'; });
   if(tab === 'dealers' && typeof renderMasterDealersTab === 'function') renderMasterDealersTab();
   if(tab === 'access') renderAccessTab();
@@ -10521,6 +10532,147 @@ function mxMatch(p) {
   const pr = document.getElementById('mxPrice'); if(pr && Number(p.price) > Number(pr.value)) return false;
   const rt = document.getElementById('mxRating'); if(rt && Number(rt.value) > 0 && Number(p.rating || 0) < Number(rt.value)) return false;
   return true;
+}
+
+// ==========================================
+// 🛒 CART PILL: count + total + last added item (bottom-right, updates on every add)
+// ==========================================
+let _cartSnap = null;
+function renderCartMini() {
+  let el = document.getElementById('cartMini');
+  if(!el) { el = document.createElement('div'); el.id = 'cartMini'; el.style.cssText = 'position:fixed;right:16px;bottom:78px;z-index:99990;display:none;cursor:pointer;background:#10181F;border:1px solid rgba(16,185,129,.5);border-radius:14px;padding:10px 14px;box-shadow:0 12px 30px rgba(0,0,0,.45);color:#F8FAFC;font-family:Inter,sans-serif;min-width:180px'; el.onclick = () => { if(typeof toggleCartDrawer === 'function') toggleCartDrawer(true); }; document.body.appendChild(el); }
+  const count = cart.reduce((a, c) => a + (Number(c.qty) || 0), 0);
+  const total = cart.reduce((a, c) => a + (Number(c.price) || 0) * (Number(c.qty) || 0), 0);
+  if(!count) { el.style.display = 'none'; _cartSnap = {}; return; }
+  // detect what was just added (new item or higher quantity)
+  const prev = _cartSnap || {};
+  let added = null;
+  cart.forEach(c => { const before = Number(prev[c.id]) || 0; if((Number(c.qty) || 0) > before) added = { name: c.name, price: Number(c.price), n: (Number(c.qty) || 0) - before }; });
+  _cartSnap = {}; cart.forEach(c => { _cartSnap[c.id] = Number(c.qty) || 0; });
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:13px">🛒 ${count} item${count > 1 ? 's' : ''} in cart</b><b style="font-size:14px;color:#10B981">₹${total.toLocaleString('en-IN')}</b></div>`
+    + (added ? `<div style="font-size:11px;color:#94A3B8;margin-top:4px">+ ${added.n} × ${esc(added.name)} · ₹${(added.price * added.n).toLocaleString('en-IN')} added</div>` : '')
+    + `<div style="font-size:10px;color:#FBBF24;margin-top:4px">Tap to view cart →</div>`;
+  el.style.display = 'block';
+}
+(function hookCartPill() {
+  const orig = syncCartUI;
+  syncCartUI = function() { orig(); try { renderCartMini(); } catch(e) {} };
+})();
+
+// ==========================================
+// 🧾 DIGITAL BILLS: automatic per order, downloadable / printable as PDF
+// Master sets signature, stamp, shop details (Master > Invoice tab)
+// ==========================================
+const INV_CFG_KEY = 'pag_invoice_cfg';
+function invoiceCfg() {
+  const def = { shopName: 'PAG Moters', tagline: 'EV Spare Parts & Service', address: 'Shop No. 68, MIDC Gate, Mharal Gaon, Thane 421306',
+    gstin: '', phone: '', email: '', prefix: 'PAG-INV', terms: 'Goods once sold will not be taken back. Warranty as per product label. Subject to Thane jurisdiction.',
+    footer: 'Thank you for shopping with PAG Moters!', signature: '', stamp: '', signName: 'Authorised Signatory' };
+  try { return Object.assign(def, JSON.parse(localStorage.getItem(INV_CFG_KEY)) || {}); } catch(e) { return def; }
+}
+function invoiceNumberFor(orderId) { return invoiceCfg().prefix + '-' + String(orderId).replace(/^PAG-/, ''); }
+function invoiceHtml(o) {
+  const cfg = o.invoiceCfg || invoiceCfg();
+  const items = (o.itemList || []);
+  const rows = items.map((it, i) => `<tr><td>${i + 1}</td><td>${esc(it.name)}</td><td style="text-align:center">${Number(it.qty)}</td><td style="text-align:right">₹${Number(it.price).toLocaleString('en-IN')}</td><td style="text-align:right">₹${(Number(it.price) * Number(it.qty)).toLocaleString('en-IN')}</td></tr>`).join('');
+  const sub = Number(o.subtotal || 0), pay = Number(o.totalPayable || 0);
+  const pts = Number(o.redeemedPoints || 0), mem = Number(o.memberDiscount || 0);
+  const invNo = o.invoiceNo || (cfg.prefix + '-' + String(o.id).replace(/^PAG-/, ''));
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice ${esc(invNo)}</title>
+<style>
+body{font-family:Inter,Arial,sans-serif;color:#111;margin:0;padding:28px;background:#fff}
+.box{max-width:760px;margin:0 auto;border:1px solid #ddd;border-radius:10px;padding:26px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #10B981;padding-bottom:14px}
+.brand{font-size:24px;font-weight:900;letter-spacing:.3px}.brand span{color:#10B981}
+.tag{font-size:11px;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;font-weight:800;padding:2px 7px;border-radius:4px;margin-left:6px}
+.muted{color:#555;font-size:12px;line-height:1.6}
+h2{font-size:18px;margin:16px 0 6px;letter-spacing:1px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+th{background:#0f172a;color:#fff;padding:8px;text-align:left}td{border-bottom:1px solid #eee;padding:8px}
+.tot{margin-top:12px;font-size:13px;width:280px;margin-left:auto}.tot div{display:flex;justify-content:space-between;padding:4px 0}
+.grand{font-size:16px;font-weight:900;border-top:2px solid #111;margin-top:6px;padding-top:6px}
+.sign{display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px;gap:20px}
+.sign img{max-height:70px}
+.terms{font-size:11px;color:#555;margin-top:16px;border-top:1px dashed #ccc;padding-top:10px}
+.pill{display:inline-block;background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700}
+@media print{body{padding:0}.box{border:0}}
+</style></head><body><div class="box">
+<div class="top"><div><div class="brand">${esc(cfg.shopName)}<span class="tag">EXPLORE PLUS+</span></div><div class="muted">${esc(cfg.tagline)}</div>
+<div class="muted">${esc(cfg.address)}${cfg.phone ? '<br>Phone: ' + esc(cfg.phone) : ''}${cfg.email ? ' · ' + esc(cfg.email) : ''}${cfg.gstin ? '<br>GSTIN: ' + esc(cfg.gstin) : ''}</div></div>
+<div style="text-align:right"><h2 style="margin:0">TAX INVOICE</h2><div class="muted"><b>Invoice No:</b> ${esc(invNo)}<br><b>Order ID:</b> ${esc(o.id)}<br><b>Date:</b> ${esc(o.date || '')}</div><span class="pill">Digital Bill · Auto generated</span></div></div>
+<div style="margin-top:14px;font-size:13px"><b>Bill to:</b> ${esc(o.customerName || '')}<br><span class="muted">${esc(o.customerPhone || '')}${o.address ? '<br>' + esc(o.address) : ''}${o.pincode ? ' - ' + esc(o.pincode) : ''}</span></div>
+<table><thead><tr><th>#</th><th>Item</th><th style="text-align:center">Qty</th><th style="text-align:right">Price</th><th style="text-align:right">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+<div class="tot"><div><span>Subtotal</span><span>₹${sub.toLocaleString('en-IN')}</span></div>
+${mem ? `<div><span>Member discount</span><span>− ₹${mem.toLocaleString('en-IN')}</span></div>` : ''}
+${pts ? `<div><span>Points redeemed</span><span>− ₹${pts.toLocaleString('en-IN')}</span></div>` : ''}
+<div><span>Delivery</span><span>FREE</span></div>
+<div class="grand"><span>Total Paid</span><span>₹${pay.toLocaleString('en-IN')}</span></div>
+<div class="muted" style="text-align:right">Payment: ${esc(o.paymentMethod || '')} · Prices incl. GST</div></div>
+<div class="sign"><div class="muted">${esc(cfg.footer)}</div>
+<div style="text-align:center">${cfg.stamp ? `<img src="${cfg.stamp}" alt="stamp"><br>` : ''}${cfg.signature ? `<img src="${cfg.signature}" alt="signature"><br>` : '<div style="height:60px"></div>'}<div style="border-top:1px solid #111;padding-top:4px;font-size:12px;min-width:180px"><b>${esc(cfg.signName)}</b><br>${esc(cfg.shopName)}</div></div></div>
+<div class="terms">${esc(cfg.terms)}</div>
+</div></body></html>`;
+}
+function downloadInvoice(orderId) {
+  const o = orders.find(x => x.id === orderId); if(!o) return showToast('Bill nahi mila.', 'error');
+  const html = invoiceHtml(o);
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (o.invoiceNo || 'invoice-' + o.id) + '.html';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  showToast('Bill download ho gaya. Print/PDF ke liye file kholkar Print karein.', 'success');
+}
+function printInvoice(orderId) {
+  const o = orders.find(x => x.id === orderId); if(!o) return showToast('Bill nahi mila.', 'error');
+  const w = window.open('', '_blank'); if(!w) return showToast('Popup block hai, allow karein.', 'error');
+  w.document.write(invoiceHtml(o)); w.document.close(); setTimeout(() => { try { w.print(); } catch(e) {} }, 400);
+}
+function openInvoicesModal() {
+  if(!currentUser || currentUser.isAdmin || currentUser.isDealer) return showToast('Bill dekhne ke liye customer login karein.', 'error');
+  const mine = orders.filter(o => cleanPhone(o.customerPhone) === cleanPhone(currentUser.phone));
+  let o = document.getElementById('invoicesOverlay');
+  if(!o) { o = document.createElement('div'); o.id = 'invoicesOverlay'; o.className = 'overlay'; o.style.zIndex = '99995'; document.body.appendChild(o); }
+  o.style.display = 'flex';
+  o.innerHTML = `<div class="modal-track" style="max-width:560px;width:94%;max-height:90vh;overflow:auto;background:#10181F;color:#F8FAFC;border:1px solid rgba(255,255,255,.1);border-radius:18px">
+    <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">🧾 My Invoices</h3><button class="btn-close" onclick="document.getElementById('invoicesOverlay').style.display='none'">✕</button></div>
+    <div class="modal-body">${mine.length ? mine.map(x => `<div class="dl-row" style="grid-template-columns:1fr auto;margin-bottom:8px"><div><b>${esc(x.invoiceNo || invoiceNumberFor(x.id))}</b><br><small>Order ${esc(x.id)} · ${esc(x.date || '')} · ₹${Number(x.totalPayable).toLocaleString('en-IN')}</small></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="master-btn green" onclick="downloadInvoice('${esc(x.id)}')">⬇ Download</button><button class="master-btn" onclick="printInvoice('${esc(x.id)}')">🖨 Print / PDF</button></div></div>`).join('') : '<div style="color:#94A3B8">Abhi koi order nahi. Order karte hi bill yahan aa jayega.</div>'}</div></div>`;
+}
+
+// ---- Master: invoice settings (signature, stamp, shop details)
+function renderInvoiceAdmin() {
+  const box = document.getElementById('adminInvoiceBody'); if(!box || !isMaster()) return;
+  const c = invoiceCfg();
+  const f = (id, label, val, ph) => `<label style="font-size:12px;font-weight:700;color:#475569">${label}<input id="inv_${id}" value="${esc(val || '')}" placeholder="${esc(ph || '')}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>`;
+  const recent = orders.slice(0, 8).map(o => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(o.invoiceNo || invoiceNumberFor(o.id))}</b> <small>${esc(o.id)} · ${esc(o.customerName || '')}</small></div><div style="display:flex;gap:4px"><button class="master-btn green" onclick="downloadInvoice('${esc(o.id)}')">⬇</button><button class="master-btn" onclick="printInvoice('${esc(o.id)}')">🖨</button></div></div>`).join('') || '<small>Abhi koi order nahi.</small>';
+  box.innerHTML = `<div class="prof-box"><b>Shop details (bill par dikhenge)</b>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+      ${f('shopName', 'Shop / brand naam', c.shopName)}${f('tagline', 'Tagline', c.tagline)}
+      ${f('address', 'Address', c.address)}${f('phone', 'Phone', c.phone, '9XXXXXXXXX')}
+      ${f('email', 'Email', c.email)}${f('gstin', 'GSTIN (optional)', c.gstin, '27XXXXX1234X1Z5')}
+      ${f('prefix', 'Invoice prefix', c.prefix, 'PAG-INV')}${f('signName', 'Signatory naam', c.signName)}
+    </div>
+    <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-top:10px">Terms &amp; conditions<textarea id="inv_terms" rows="2" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400">${esc(c.terms)}</textarea></label>
+    <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-top:8px">Footer message<input id="inv_footer" value="${esc(c.footer)}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px">
+      <div><b style="font-size:12px">Signature (photo)</b><br>${c.signature ? `<img src="${c.signature}" style="max-height:60px;background:#fff;border-radius:6px">` : '<small>Abhi nahi</small>'}<br><label class="master-btn" style="cursor:pointer;margin-top:4px">📎 Upload<input type="file" accept="image/*" style="display:none" onchange="invPickImg('signature',event)"></label> ${c.signature ? '<button class="master-btn red" onclick="invClearImg(\'signature\')">Remove</button>' : ''}</div>
+      <div><b style="font-size:12px">Stamp (photo / PNG)</b><br>${c.stamp ? `<img src="${c.stamp}" style="max-height:60px;background:#fff;border-radius:6px">` : '<small>Abhi nahi</small>'}<br><label class="master-btn" style="cursor:pointer;margin-top:4px">📎 Upload<input type="file" accept="image/*" style="display:none" onchange="invPickImg('stamp',event)"></label> ${c.stamp ? '<button class="master-btn red" onclick="invClearImg(\'stamp\')">Remove</button>' : ''}</div>
+    </div>
+    <button class="master-btn green" style="margin-top:12px" onclick="invSave()">Settings save karein</button>
+    <small style="display:block;margin-top:6px;color:#64748b">Naye settings sirf naye orders par lagenge. Purane bills apne time ke details rakhte hain.</small></div>
+    <div style="margin-top:12px"><b>Recent bills</b></div><div style="margin-top:6px">${recent}</div>`;
+}
+function invPickImg(key, e) {
+  const f = e.target.files[0]; if(!f) return;
+  compressImageFile(f, 600, data => { const c = invoiceCfg(); c[key] = data; try { localStorage.setItem(INV_CFG_KEY, JSON.stringify(c)); } catch(err) {} showToast(key + ' save ho gaya.', 'success'); renderInvoiceAdmin(); });
+}
+function invClearImg(key) { const c = invoiceCfg(); c[key] = ''; try { localStorage.setItem(INV_CFG_KEY, JSON.stringify(c)); } catch(e) {} renderInvoiceAdmin(); }
+function invSave() {
+  if(!isMaster()) return;
+  const c = invoiceCfg();
+  ['shopName','tagline','address','phone','email','gstin','prefix','signName'].forEach(k => { const el = document.getElementById('inv_' + k); if(el) c[k] = el.value.trim(); });
+  c.terms = document.getElementById('inv_terms').value.trim(); c.footer = document.getElementById('inv_footer').value.trim();
+  try { localStorage.setItem(INV_CFG_KEY, JSON.stringify(c)); } catch(e) { return showToast('Storage bhar gaya.', 'error'); }
+  showToast('Invoice settings save ho gaye.', 'success'); renderInvoiceAdmin();
 }
 
 // SESSION RESTORE ON REFRESH
