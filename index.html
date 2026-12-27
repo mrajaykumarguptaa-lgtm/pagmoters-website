@@ -2033,6 +2033,8 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
       <h4 class="master-h"><span>🗄️ Data Tools</span></h4>
       <div class="master-tools">
         <button type="button" class="green" onclick="masterDownloadBackup()">⬇️ Download Full Backup (JSON)</button>
+        <button type="button" class="green" onclick="masterDownloadAllBills()">🧾 Download All Bills (HTML)</button>
+        <button type="button" class="green" onclick="masterDownloadDocsGallery()">📄 Download Dealer Documents (HTML)</button>
         <label class="master-file orange">⬆️ Restore Backup<input type="file" accept="application/json,.json" style="display:none;" onchange="masterRestoreBackup(event)"></label>
         <button type="button" onclick="masterRestartSale()">⏳ Restart 12h Sale Timer</button>
         <button type="button" class="red" onclick="masterClearData('orders')">🗑️ Clear All Orders</button>
@@ -11039,6 +11041,83 @@ liveTick = function() {
     location.reload();
   }
 };
+
+// ==========================================
+// 💾 MASTER DOCUMENT DOWNLOADS: full backup, all bills, dealer documents
+// ==========================================
+function downloadText(name, text, type) {
+  const blob = new Blob([text], { type: type || 'text/plain' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+// every pag_ key, with photos (localStorage.getItem gives the full photo back)
+function buildFullBackup() {
+  const data = {};
+  for(let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if(k && k.indexOf('pag_') === 0 && k !== 'pag_ui_state' && k !== 'pag_master_backup') data[k] = localStorage.getItem(k);
+  }
+  return JSON.stringify({ app: 'PAG Moters', version: 2, exported: new Date().toISOString(), data }, null, 2);
+}
+function masterDownloadBackup() {
+  if(!isMaster()) return;
+  downloadText(`PAG_Moters_Full_Backup_${new Date().toISOString().slice(0, 10)}.json`, buildFullBackup(), 'application/json');
+  showToast('Full backup download ho gaya (sab data + photos).', 'success');
+}
+function masterRestoreBackup(e) {
+  if(!isMaster()) return;
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    try {
+      const parsed = JSON.parse(evt.target.result);
+      if(!parsed || !parsed.data) throw new Error('bad');
+      if(!confirm('Is backup se current data replace ho jayega. Continue?')) return;
+      Object.keys(parsed.data).forEach(k => { if(k.indexOf('pag_') === 0 && typeof parsed.data[k] === 'string') { try { localStorage.setItem(k, parsed.data[k]); } catch(err) {} } });
+      showToast('Backup restore ho gaya. Page reload ho raha hai...', 'success');
+      setTimeout(() => location.reload(), 800);
+    } catch(err) { showToast('Ye backup file sahi nahi hai.', 'error'); }
+  };
+  reader.readAsText(file);
+}
+function buildAllBillsHtml() {
+  const list = [...orders].reverse();
+  const pages = list.map(o => {
+    const h = invoiceHtml(o);
+    const m = h.match(/<body>([\s\S]*)<\/body>/);
+    return `<div style="page-break-after:always;margin-bottom:24px">${m ? m[1] : ''}</div>`;
+  }).join('');
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>PAG Moters – All Bills (${list.length})</title><style>body{font-family:Inter,Arial,sans-serif;margin:0;padding:20px;background:#fff;color:#111}@media print{.no-print{display:none}}</style></head><body>
+    <div class="no-print" style="margin-bottom:16px;font-size:13px;color:#555">Total bills: ${list.length} · Print karke PDF me save kar sakte hain.</div>${pages || '<p>Abhi koi bill nahi.</p>'}</body></html>`;
+}
+function masterDownloadAllBills() {
+  if(!isMaster()) return;
+  if(!orders.length) return showToast('Abhi koi order nahi hai.', 'error');
+  downloadText(`PAG_Moters_All_Bills_${new Date().toISOString().slice(0, 10)}.html`, buildAllBillsHtml(), 'text/html');
+  showToast(orders.length + ' bills download ho gaye.', 'success');
+}
+function buildDocsGalleryHtml() {
+  const ds = loadDealers();
+  const cards = ds.map(d => {
+    const dd = dealerDocs(d);
+    const items = DOC_KEYS.map(([k, l]) => {
+      const x = dd[k] || {};
+      return `<div style="border:1px solid #ddd;border-radius:8px;padding:8px;width:220px"><b style="font-size:12px">${esc(l)}</b><br><small>Status: ${esc(x.status || 'missing')}${x.note ? ' · ' + esc(x.note) : ''}</small><br>${x.file ? `<img src="${x.file}" style="max-width:200px;max-height:160px;margin-top:6px">` : '<small style="color:#999">Photo nahi</small>'}</div>`;
+    }).join('');
+    return `<div style="border:1px solid #ccc;border-radius:12px;padding:14px;margin-bottom:18px;page-break-inside:avoid"><h3 style="margin:0 0 4px">${esc(d.shop || d.name)} <small style="color:#666">(${esc(d.code || '')} · ${esc(d.phone)} · ${esc(d.status)})</small></h3>
+      <div style="font-size:12px;color:#444;margin-bottom:8px">GST: ${esc(d.gst || '-')} · PAN: ${esc(d.pan || '-')} · Bank: ${esc((d.bank || {}).acc ? '••••' + String(d.bank.acc).slice(-4) : '-')} · Pickup: ${esc(d.pickup || '-')} ${esc(d.pincode || '')}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">${items}</div></div>`;
+  }).join('');
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>PAG Moters – Dealer Documents (${ds.length})</title><style>body{font-family:Inter,Arial,sans-serif;margin:0;padding:20px;color:#111}</style></head><body>
+    <h2 style="margin:0 0 6px">Dealer Documents · Total ${ds.length}</h2><div style="font-size:12px;color:#666;margin-bottom:16px">Generated ${new Date().toLocaleString('en-IN')} · Sensitive: is file ko safe jagah rakhein.</div>${cards || '<p>Abhi koi dealer nahi.</p>'}</body></html>`;
+}
+function masterDownloadDocsGallery() {
+  if(!isMaster()) return;
+  if(!loadDealers().length) return showToast('Abhi koi dealer nahi hai.', 'error');
+  downloadText(`PAG_Moters_Dealer_Documents_${new Date().toISOString().slice(0, 10)}.html`, buildDocsGalleryHtml(), 'text/html');
+  showToast('Dealer documents download ho gaye.', 'success');
+}
 
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
