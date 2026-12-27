@@ -1279,6 +1279,7 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
 
   <!-- 3. RIGHT SIDEBAR WIDGETS -->
   <aside class="right-sidebar">
+      <div id="plusSideCard" class="widget-box" style="border:1px solid rgba(16,185,129,.4);border-radius:16px;padding:14px;margin-bottom:14px;background:#10181F"><div style="font-weight:800;color:#F8FAFC">⭐ PAG Plus</div><div style="font-size:12px;color:#94A3B8;margin:4px 0 10px">Member perks aur membership dekhein</div><button type="button" onclick="openPlusModal()" style="width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">Plus details ›</button></div>
     <div class="widget-box">
       <h4><span>💬</span> Need Urgent EV Part?</h4>
       <p>Ask our Chat Bot for the contact number, address and fast doorstep delivery information.</p>
@@ -2658,7 +2659,12 @@ function cartPhotoFromCatalog() {
 function persistOrders() {
   try { localStorage.setItem('pag_orders_db', JSON.stringify(orders)); }
   catch(e) { showToast('Storage is full. Order could not be saved. Master: clean up old data/photos.', 'error'); return false; }
+  confirmDeliveredPoints();
   renderAdminMailbox(); return true;
+}
+// any order that is delivered (step 4) gets its pending points confirmed, whichever screen delivered it
+function confirmDeliveredPoints() {
+  orders.forEach(o => { if(Number(o.statusStep) === 4) { if(!o.deliveredTs) o.deliveredTs = Date.now(); walletConfirmForOrder(o); } });
 }
 function compactStoredOrders() {
   let changed = false;
@@ -10597,7 +10603,7 @@ th{background:#0f172a;color:#fff;padding:8px;text-align:left}td{border-bottom:1p
 .pill{display:inline-block;background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700}
 @media print{body{padding:0}.box{border:0}}
 </style></head><body><div class="box">
-<div class="top"><div><div class="brand">${esc(cfg.shopName)}<span class="tag">EXPLORE PLUS+</span></div><div class="muted">${esc(cfg.tagline)}</div>
+<div class="top"><div><div class="brand">${cfg.logo ? `<img src="${cfg.logo}" alt="logo" style="height:48px;max-width:180px;object-fit:contain;display:block;margin-bottom:6px"><br>` : ''}${esc(cfg.shopName)}<span class="tag">EXPLORE PLUS+</span></div><div class="muted">${esc(cfg.tagline)}</div>
 <div class="muted">${esc(cfg.address)}${cfg.phone ? '<br>Phone: ' + esc(cfg.phone) : ''}${cfg.email ? ' · ' + esc(cfg.email) : ''}${cfg.gstin ? '<br>GSTIN: ' + esc(cfg.gstin) : ''}</div></div>
 <div style="text-align:right"><h2 style="margin:0">TAX INVOICE</h2><div class="muted"><b>Invoice No:</b> ${esc(invNo)}<br><b>Order ID:</b> ${esc(o.id)}<br><b>Date:</b> ${esc(o.date || '')}</div><span class="pill">Digital Bill · Auto generated</span></div></div>
 <div style="margin-top:14px;font-size:13px"><b>Bill to:</b> ${esc(o.customerName || '')}<br><span class="muted">${esc(o.customerPhone || '')}${o.address ? '<br>' + esc(o.address) : ''}${o.pincode ? ' - ' + esc(o.pincode) : ''}</span></div>
@@ -10655,6 +10661,7 @@ function renderInvoiceAdmin() {
     <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-top:8px">Footer message<input id="inv_footer" value="${esc(c.footer)}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>
     <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px">
       <div><b style="font-size:12px">Signature (photo)</b><br>${c.signature ? `<img src="${c.signature}" style="max-height:60px;background:#fff;border-radius:6px">` : '<small>Abhi nahi</small>'}<br><label class="master-btn" style="cursor:pointer;margin-top:4px">📎 Upload<input type="file" accept="image/*" style="display:none" onchange="invPickImg('signature',event)"></label> ${c.signature ? '<button class="master-btn red" onclick="invClearImg(\'signature\')">Remove</button>' : ''}</div>
+      <div><b style="font-size:12px">Logo (bill ke top par)</b><br>${c.logo ? `<img src="${c.logo}" style="max-height:60px;background:#fff;border-radius:6px">` : '<small>Abhi nahi</small>'}<br><label class="master-btn" style="cursor:pointer;margin-top:4px">📎 Upload<input type="file" accept="image/*" style="display:none" onchange="invPickImg('logo',event)"></label> ${c.logo ? '<button class="master-btn red" onclick="invClearImg(\'logo\')">Remove</button>' : ''}</div>
       <div><b style="font-size:12px">Stamp (photo / PNG)</b><br>${c.stamp ? `<img src="${c.stamp}" style="max-height:60px;background:#fff;border-radius:6px">` : '<small>Abhi nahi</small>'}<br><label class="master-btn" style="cursor:pointer;margin-top:4px">📎 Upload<input type="file" accept="image/*" style="display:none" onchange="invPickImg('stamp',event)"></label> ${c.stamp ? '<button class="master-btn red" onclick="invClearImg(\'stamp\')">Remove</button>' : ''}</div>
     </div>
     <button class="master-btn green" style="margin-top:12px" onclick="invSave()">Settings save karein</button>
@@ -10675,6 +10682,84 @@ function invSave() {
   showToast('Invoice settings save ho gaye.', 'success'); renderInvoiceAdmin();
 }
 
+// ==========================================
+// 🔄 AUTO REFRESH: screens update by themselves when data changes (this device or cloud)
+// Skips while you are typing, so nothing you type gets wiped.
+// ==========================================
+const LIVE_KEYS = ['pag_catalog_db','pag_orders_db','pag_users_db','pag_dealers_db','pag_members_db','pag_popups_db','pag_plus_chat_db','pag_plus_chat_blocks','pag_team_db','pag_wallet_db'];
+let _liveFp = {};
+function liveHash(str) { let h = 5381; for(let i = 0; i < str.length; i += 3) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return h + ':' + str.length; }
+function liveVisible(id) { const e = document.getElementById(id); return !!(e && e.style.display && e.style.display !== 'none'); }
+function liveRefresh(changed) {
+  const has = k => changed.includes(k);
+  const master = isMaster();
+  if(has('pag_catalog_db')) {
+    if(master && liveVisible('adminPanelModal') && typeof renderAdminProductsTable === 'function') renderAdminProductsTable();
+    if(!master && typeof displayProducts === 'function') displayProducts(window._prodLastItems || catalog);
+  }
+  if(has('pag_orders_db') && master && typeof renderAdminMailbox === 'function') renderAdminMailbox();
+  if(has('pag_users_db') && master && typeof renderAdminUsersTable === 'function') renderAdminUsersTable();
+  if(has('pag_dealers_db') && master && typeof mdTableOnly === 'function') mdTableOnly();
+  if(has('pag_team_db') && master && typeof renderAdminTeamTable === 'function') renderAdminTeamTable();
+  if(has('pag_members_db') || has('pag_plus_chat_db')) {
+    if(typeof renderPlusBox === 'function') renderPlusBox();
+    if(master && typeof renderPlusTab === 'function' && liveVisible('adminPlusSection')) renderPlusTab();
+  }
+  if(has('pag_plus_chat_db') || has('pag_plus_chat_blocks')) {
+    if(typeof renderPlusChat === 'function') renderPlusChat();
+    if(master && typeof renderPlusChatAdmin === 'function' && liveVisible('adminPlusSection')) renderPlusChatAdmin();
+  }
+  if(has('pag_members_db') || has('pag_popups_db')) { if(typeof checkNoticePopups === 'function') checkNoticePopups(); }
+  if(has('pag_wallet_db') && typeof renderWalletBar === 'function') renderWalletBar();
+}
+function liveTick() {
+  const ae = document.activeElement;
+  if(ae && ['INPUT','TEXTAREA','SELECT'].includes(ae.tagName) && ae.closest && ae.closest('.overlay, #adminPanelModal, .modal-track, #dealerDashOverlay, #adminDealersSection, #adminPlusSection')) return;
+  const changed = [];
+  LIVE_KEYS.forEach(k => {
+    const v = localStorage.getItem(k) || '';
+    const fp = liveHash(v);
+    if(_liveFp[k] !== undefined && _liveFp[k] !== fp) changed.push(k);
+    _liveFp[k] = fp;
+  });
+  if(changed.length) { try { liveRefresh(changed); } catch(e) {} }
+}
+LIVE_KEYS.forEach(k => { _liveFp[k] = liveHash(localStorage.getItem(k) || ''); });
+setInterval(liveTick, 3000);
+window.addEventListener('storage', e => { if(e.key && LIVE_KEYS.includes(e.key)) { try { liveRefresh([e.key]); } catch(err) {} } });
+
+
+// ==========================================
+// ⭐ PAG PLUS POPUP (opened from the side card): perks text + membership box
+// ==========================================
+function ensurePlusModal() {
+  let o = document.getElementById('plusModal');
+  if(!o) {
+    o = document.createElement('div'); o.id = 'plusModal'; o.className = 'overlay'; o.style.zIndex = '99994';
+    o.innerHTML = `<div class="modal-track" style="max-width:520px;width:94%;max-height:90vh;overflow:auto;background:#10181F;color:#F8FAFC;border:1px solid rgba(16,185,129,.35);border-radius:18px;padding:0">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.08)"><h3 style="margin:0;font-family:Inter,sans-serif">⭐ PAG Plus</h3><button type="button" class="btn-close" onclick="closePlusModal()">✕</button></div>
+      <div style="padding:16px 18px"><div id="plusModalText"></div><div id="plusModalBody" style="margin-top:14px"></div></div></div>`;
+    document.body.appendChild(o);
+  }
+  return o;
+}
+function openPlusModal() {
+  const o = ensurePlusModal(); o.style.display = 'flex';
+  const c = plusCfg();
+  const perks = c.perks.map(p => `<li style="margin:4px 0">${esc(p)}</li>`).join('');
+  document.getElementById('plusModalText').innerHTML = `<p style="margin:0 0 6px;font-size:14px;color:#F8FAFC;font-weight:700">₹${c.price} ya ${c.pointsCost} reward points me ${c.durationDays} din ki membership.</p><ul style="margin:0 0 6px 18px;font-size:13px;color:#cbd5e1">${perks}</ul>`;
+  const box = document.getElementById('plusBox'); const body = document.getElementById('plusModalBody');
+  if(box && body) { body.appendChild(box); renderPlusBox(); }
+}
+function closePlusModal() { const o = document.getElementById('plusModal'); if(o) o.style.display = 'none'; }
+// the membership box is no longer on the home page; it lives in the Plus popup
+(function movePlusBoxOffHome() {
+  const box = document.getElementById('plusBox'); if(!box) return;
+  box.style.display = 'none';
+  ensurePlusModal();
+  document.getElementById('plusModalBody').appendChild(box);
+})();
+
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
   displayProducts(catalog);
@@ -10690,6 +10775,7 @@ window.addEventListener('DOMContentLoaded', () => {
   setTimeout(checkNoticePopups, 2200);
   renderPlusBox(); renderPlusChat();
   setInterval(renderPlusChat, 4000);
+  try { confirmDeliveredPoints(); } catch(e) {}
   compactStoredOrders();
   applyThemeMode();
   renderWalletBar();
