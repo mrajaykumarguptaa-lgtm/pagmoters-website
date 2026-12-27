@@ -1279,6 +1279,7 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
 
   <!-- 3. RIGHT SIDEBAR WIDGETS -->
   <aside class="right-sidebar">
+      <div id="plusChatSideCard" class="widget-box" style="border:1px solid rgba(16,185,129,.4);border-radius:16px;padding:14px;margin-bottom:14px;background:#10181F"><div style="font-weight:800;color:#F8FAFC">💬 Plus Member Chat</div><div style="font-size:12px;color:#94A3B8;margin:4px 0 10px">Members ki chat — sab padh sakte hain</div><button type="button" onclick="openPlusChatModal()" style="width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;background:#10B981;color:#04130a;cursor:pointer">Chat kholein ›</button></div>
       <div id="plusSideCard" class="widget-box" style="border:1px solid rgba(16,185,129,.4);border-radius:16px;padding:14px;margin-bottom:14px;background:#10181F"><div style="font-weight:800;color:#F8FAFC">⭐ PAG Plus</div><div style="font-size:12px;color:#94A3B8;margin:4px 0 10px">Member perks aur membership dekhein</div><button type="button" onclick="openPlusModal()" style="width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">Plus details ›</button></div>
     <div class="widget-box">
       <h4><span>💬</span> Need Urgent EV Part?</h4>
@@ -10339,7 +10340,7 @@ function renderPlusChat() {
   const box = document.getElementById('plusChatBox'); if(!box) return;
   if(currentUser && currentUser.isAdmin && !currentUser.isDealer) { box.style.display = 'none'; return; }
   box.style.display = 'block';
-  const can = pcCanPost(); const msgs = pcMessages().slice(-40);
+  const can = pcCanPost(); const msgs = pcMessages().slice(window._pcAll ? 0 : -40);
   const focused = document.activeElement && document.activeElement.id === 'pcInput';
   const draft = document.getElementById('pcInput') ? document.getElementById('pcInput').value : '';
   box.innerHTML = `<div class="prof-box" style="border-color:#b8912f"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
@@ -10758,6 +10759,107 @@ function closePlusModal() { const o = document.getElementById('plusModal'); if(o
   box.style.display = 'none';
   ensurePlusModal();
   document.getElementById('plusModalBody').appendChild(box);
+})();
+
+// ==========================================
+// 💬 PLUS CHAT POPUP (side button) + "Show all chat"
+// ==========================================
+function openPlusChatModal(showAll) {
+  window._pcAll = !!showAll;
+  let o = document.getElementById('plusChatModal');
+  if(!o) {
+    o = document.createElement('div'); o.id = 'plusChatModal'; o.className = 'overlay'; o.style.zIndex = '99993';
+    o.innerHTML = `<div class="modal-track" style="max-width:620px;width:95%;max-height:92vh;overflow:auto;background:#10181F;color:#F8FAFC;border:1px solid rgba(16,185,129,.35);border-radius:18px;padding:0">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.08)"><h3 style="margin:0">💬 Plus Member Chat</h3><div style="display:flex;gap:6px"><button type="button" onclick="openPlusChatModal(!window._pcAll)" style="border:1px solid rgba(16,185,129,.5);background:transparent;color:#6ee7b7;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer" id="pcShowAllBtn">Show all chat</button><button type="button" class="btn-close" onclick="closePlusChatModal()">✕</button></div></div>
+      <div style="padding:14px 18px"><div id="plusChatModalBody"></div></div></div>`;
+    document.body.appendChild(o);
+  }
+  o.style.display = 'flex';
+  const btn = document.getElementById('pcShowAllBtn'); if(btn) btn.textContent = window._pcAll ? 'Last 40 dikhayein' : 'Show all chat';
+  const box = document.getElementById('plusChatBox'); const body = document.getElementById('plusChatModalBody');
+  if(box && body) { body.appendChild(box); box.style.display = 'block'; }
+  renderPlusChat();
+}
+function closePlusChatModal() { const o = document.getElementById('plusChatModal'); if(o) o.style.display = 'none'; window._pcAll = false; }
+(function movePlusChatOffHome() {
+  const box = document.getElementById('plusChatBox'); if(!box) return;
+  box.style.display = 'none';
+  const holder = document.createElement('div'); holder.id = 'plusChatModalBody';
+  document.body.appendChild(holder); holder.style.display = 'none';
+  holder.appendChild(box);
+})();
+
+// ==========================================
+// 🤖 MASTER ASSISTANT: type a question or a command; it answers and can change products
+// Commands work without any AI key. Type "help" to see them.
+// ==========================================
+function maFind(q) {
+  const t = String(q || '').trim().toLowerCase();
+  return catalog.find(p => String(p.code || '').toLowerCase() === t) || catalog.find(p => String(p.id) === t) || catalog.find(p => p.name.toLowerCase().includes(t)) || null;
+}
+function maReply(text) {
+  const raw = String(text || '').trim(); const t = raw.toLowerCase();
+  const num = v => Number(String(v).replace(/[^0-9.]/g, ''));
+  let m;
+  if(t === 'help' || t === '?') return 'Commands:\n• stock <code/naam> <number>\n• price <code/naam> <rupees>\n• mrp <code/naam> <rupees>\n• hide <code/naam>   (stock 0)\n• show <code/naam>   (stock 10 karega agar 0 ho)\n• delete <code/naam>\n• add product: naam | price | mrp | stock | category\n• find <text>\n• count products / count orders / count dealers\n• orders today\n• best seller? (rating ke hisaab se)\nSawaal bhi puch sakte hain, jaise "kitne products out of stock hain".';
+  if(m = raw.match(/^stock\s+(.+?)\s+(\d+)$/i)) { const p = maFind(m[1]); if(!p) return 'Product nahi mila: ' + m[1]; p.stock = Number(m[2]); persistCatalog(); maRefresh(); return `✅ ${p.name} ka stock ${p.stock} ho gaya.`; }
+  if(m = raw.match(/^price\s+(.+?)\s+([\d.,]+)$/i)) { const p = maFind(m[1]); if(!p) return 'Product nahi mila: ' + m[1]; p.price = num(m[2]); persistCatalog(); maRefresh(); return `✅ ${p.name} ka price ₹${p.price} ho gaya.`; }
+  if(m = raw.match(/^mrp\s+(.+?)\s+([\d.,]+)$/i)) { const p = maFind(m[1]); if(!p) return 'Product nahi mila: ' + m[1]; p.orig = num(m[2]); persistCatalog(); maRefresh(); return `✅ ${p.name} ka MRP ₹${p.orig} ho gaya.`; }
+  if(m = raw.match(/^hide\s+(.+)$/i)) { const p = maFind(m[1]); if(!p) return 'Product nahi mila: ' + m[1]; p.stock = 0; persistCatalog(); maRefresh(); return `✅ ${p.name} ab out of stock hai (site par nahi dikhega).`; }
+  if(m = raw.match(/^show\s+(.+)$/i)) { const p = maFind(m[1]); if(!p) return 'Product nahi mila: ' + m[1]; if(!p.stock) p.stock = 10; persistCatalog(); maRefresh(); return `✅ ${p.name} wapas dikhega (stock ${p.stock}).`; }
+  if(m = raw.match(/^delete\s+(.+)$/i)) { const p = maFind(m[1]); if(!p) return 'Product nahi mila: ' + m[1]; if(!confirm('Delete karna hai: ' + p.name + '?')) return 'Cancel kiya.'; catalog = catalog.filter(x => x.id !== p.id); persistCatalog(); maRefresh(); return `🗑️ ${p.name} delete ho gaya.`; }
+  if(m = raw.match(/^add product:\s*(.+)$/i)) {
+    const parts = m[1].split('|').map(x => x.trim());
+    const [name, price, mrp, stock, cat] = parts;
+    if(!name || !num(price)) return 'Format: add product: naam | price | mrp | stock | category';
+    const codes = new Set(catalog.map(p => p.code).filter(Boolean));
+    const p = { id: Date.now(), name, cat: cat || 'Accessories', price: num(price), orig: num(mrp) || num(price), stock: num(stock) || 0, code: newCode('PRD', codes), img: '', rating: 0, reviews: 0, specs: [], desc: '' };
+    catalog.unshift(p); persistCatalog(); maRefresh();
+    return `✅ Product add ho gaya: ${p.name} · code ${p.code} · ₹${p.price} · stock ${p.stock}. Photo Master Products se add kar sakte hain.`;
+  }
+  if(m = raw.match(/^find\s+(.+)$/i)) { const q = m[1].toLowerCase(); const r = catalog.filter(p => (p.name + ' ' + (p.code || '') + ' ' + (p.cat || '')).toLowerCase().includes(q)).slice(0, 8); return r.length ? r.map(p => `• ${p.code} · ${p.name} · ₹${p.price} · stock ${p.stock}`).join('\n') : 'Kuch nahi mila.'; }
+  if(/^count products/.test(t)) return `Products: ${catalog.length} (in stock: ${catalog.filter(p => Number(p.stock) > 0).length})`;
+  if(/^count orders/.test(t)) return `Orders: ${orders.length}`;
+  if(/^count dealers/.test(t)) return `Dealers: ${loadDealers().length} (pending: ${loadDealers().filter(d => d.status === 'pending').length})`;
+  if(/^orders today/.test(t)) { const today = new Date().toDateString(); const n = orders.filter(o => o.ts && new Date(o.ts).toDateString() === today).length; return `Aaj ke orders: ${n} (total ${orders.length})`; }
+  if(/out of stock/.test(t)) { const r = catalog.filter(p => !Number(p.stock)); return r.length ? `Out of stock: ${r.length}\n` + r.slice(0, 10).map(p => `• ${p.code} · ${p.name}`).join('\n') : 'Koi product out of stock nahi hai.'; }
+  if(/best seller|top rated|best/.test(t)) { const r = [...catalog].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0)).slice(0, 5); return r.map(p => `• ${p.name} · ★ ${p.rating || 0}`).join('\n'); }
+  return 'Samajh nahi aaya. "help" likhein to commands dikhenge.';
+}
+function maRefresh() { try { renderAdminProductsTable(); } catch(e) {} try { displayProducts(catalog); } catch(e) {} }
+function openMasterAssistant() {
+  if(!isMaster()) return;
+  let o = document.getElementById('masterBot');
+  if(!o) {
+    o = document.createElement('div'); o.id = 'masterBot'; o.className = 'overlay'; o.style.zIndex = '99996';
+    o.innerHTML = `<div class="modal-track" style="max-width:520px;width:94%;height:70vh;display:flex;flex-direction:column;background:#10181F;color:#F8FAFC;border:1px solid rgba(16,185,129,.35);border-radius:18px;padding:0">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)"><b>🤖 Master Assistant</b><button type="button" class="btn-close" onclick="document.getElementById('masterBot').style.display='none'">✕</button></div>
+      <div id="mbLog" style="flex:1;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px;font-size:13px"></div>
+      <div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)"><input id="mbIn" placeholder='Jaise: price PRD-AUM27 399  ya  help' style="flex:1;padding:10px;border:1px solid rgba(16,185,129,.3);border-radius:10px;background:#0B1217;color:#F8FAFC" onkeydown="if(event.key==='Enter')mbSend()"><button type="button" onclick="mbSend()" style="border:0;border-radius:10px;padding:0 16px;font-weight:800;background:#10B981;color:#04130a;cursor:pointer">Send</button></div></div>`;
+    document.body.appendChild(o);
+    mbAdd('bot', 'Namaste Master! "help" likhein to commands dikhenge. Stock, price, add product, hide, delete sab yahin se ho sakta hai.');
+  }
+  o.style.display = 'flex';
+  setTimeout(() => { const i = document.getElementById('mbIn'); if(i) i.focus(); }, 50);
+}
+function mbAdd(who, text) {
+  const log = document.getElementById('mbLog'); if(!log) return;
+  const d = document.createElement('div');
+  d.style.cssText = 'align-self:' + (who === 'me' ? 'flex-end' : 'flex-start') + ';max-width:88%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;background:' + (who === 'me' ? '#10B981;color:#04130a' : '#16222B;color:#F8FAFC');
+  d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+function mbSend() {
+  const i = document.getElementById('mbIn'); const t = (i.value || '').trim(); if(!t) return;
+  mbAdd('me', t); i.value = '';
+  let r; try { r = maReply(t); } catch(e) { r = 'Error: ' + e.message; }
+  mbAdd('bot', r);
+}
+(function addMasterAssistantButton() {
+  const b = document.createElement('button'); b.id = 'masterBotFab'; b.type = 'button';
+  b.textContent = '🤖 Master Assistant';
+  b.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:99980;display:none;border:0;border-radius:999px;padding:11px 16px;font-weight:800;background:#10B981;color:#04130a;cursor:pointer;box-shadow:0 10px 26px rgba(16,185,129,.35)';
+  b.onclick = openMasterAssistant; document.body.appendChild(b);
+  setInterval(() => { b.style.display = isMaster() ? 'block' : 'none'; }, 1000);
 })();
 
 // SESSION RESTORE ON REFRESH
