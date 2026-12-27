@@ -11194,6 +11194,15 @@ function renderPointsAdmin() {
     <div style="margin-top:12px"><b>Pending points (delivery ke baad release karein)</b>
       <div style="margin-top:6px">${pendingHtml}</div>
       <button class="master-btn green" style="margin-top:8px" onclick="ptReleaseEveryone()">✅ Sabhi customers ke pending points release karein</button></div>
+    <div style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px"><b>🧹 Clear points</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="master-btn red" onclick="ptClearOne(document.getElementById('ptWho').value,'all')">Is customer ke SABHI points clear karein</button>
+        <button class="master-btn red" onclick="ptClearOne(document.getElementById('ptWho').value,'minus')">Is customer ka MINUS clear karein</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)">
+        <button class="master-btn red" onclick="ptClearEveryone('all')">SABHI customers ke points clear karein</button>
+        <button class="master-btn red" onclick="ptClearEveryone('minus')">SABHI customers ka MINUS clear karein</button>
+      </div></div>
     <div style="margin-top:12px"><b>Redeemed orders (refund)</b></div><div style="margin-top:6px">${redeemed}</div>`;
 }
 
@@ -11372,6 +11381,55 @@ function ptReleaseEveryone() {
   if(!total) return showToast('Koi pending points nahi hain.', 'error');
   saveWallet(w);
   showToast(total + ' points (' + people + ' customers) release ho gaye.', 'success'); renderPointsAdmin();
+}
+
+// ==========================================
+// 🧹 CLEAR POINTS (Master): clear all reward points, or only the minus balance.
+// Every clear is recorded in the wallet, so nothing is lost silently.
+// ==========================================
+function ptClearAllFor(phone, quiet) {
+  const w = loadWallet(); const acc = walletFor(phone, w);
+  const before = walletSummary(phone);
+  let cancelled = 0;
+  acc.entries.forEach(en => { if(en.type === 'earn' && en.state === 'pending') { en.state = 'cancelled'; cancelled += Number(en.points) || 0; } });
+  if(before.balance > 0) acc.entries.push({ type: 'reverse', points: Math.round(before.balance), state: 'confirmed', ts: Date.now(), note: 'Master clear all points' });
+  if(!cancelled && before.balance <= 0) return 0;
+  saveWallet(w);
+  ptNotify(phone, '🧹 Aapke reward points clear kar diye gaye hain.');
+  return before.balance + cancelled;
+}
+function ptClearMinusFor(phone) {
+  const b = walletSummary(phone).balance;
+  if(b >= 0) return 0;
+  ptAdd(phone, -b, 'confirmed', 'earn', 'Master clear minus points');
+  ptNotify(phone, '🧹 Aapka minus balance 0 kar diya gaya hai.');
+  return -b;
+}
+function ptClearOne(phone, mode) {
+  if(!isMaster()) return;
+  if(!phone) return showToast('Customer chuniye.', 'error');
+  if(mode === 'all') {
+    if(!confirm('Is customer ke sabhi reward points (balance + pending) clear karne hain?')) return;
+    const n = ptClearAllFor(phone);
+    showToast(n ? n + ' points clear ho gaye.' : 'Clear karne ke liye points nahi hain.', n ? 'success' : 'error');
+  } else {
+    if(!confirm('Minus balance ko 0 karna hai?')) return;
+    const n = ptClearMinusFor(phone);
+    showToast(n ? 'Minus balance 0 ho gaya (' + n + ' pts).' : 'Is customer ka balance minus nahi hai.', n ? 'success' : 'error');
+  }
+  renderPointsAdmin();
+}
+function ptClearEveryone(mode) {
+  if(!isMaster()) return;
+  const w = loadWallet(); const keys = Object.keys(w);
+  if(!confirm(mode === 'all' ? 'SABHI customers ke reward points clear karne hain? Ye wapas nahi hoga.' : 'SABHI customers ka minus balance 0 karna hai?')) return;
+  let total = 0, people = 0;
+  keys.forEach(k => {
+    const n = mode === 'all' ? ptClearAllFor(k) : ptClearMinusFor(k);
+    if(n) { total += n; people++; }
+  });
+  showToast(people ? people + ' customers ke points clear hue (' + total + ' pts).' : 'Clear karne ke liye kuch nahi tha.', people ? 'success' : 'error');
+  renderPointsAdmin();
 }
 
 // SESSION RESTORE ON REFRESH
