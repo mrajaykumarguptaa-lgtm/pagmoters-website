@@ -11180,6 +11180,9 @@ function renderPointsAdmin() {
   let us = []; try { us = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {}
   const opts = us.map(u => `<option value="${esc(cleanPhone(u.phone))}">${esc(u.name || '')} · ${esc(u.phone)} · balance ${walletSummary(u.phone).balance}</option>`).join('');
   const redeemed = orders.filter(o => Number(o.redeemedPoints) > 0).slice(0, 15).map(o => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(o.id)}</b> <small>${esc(o.customerName || '')} · ${Number(o.redeemedPoints)} pts used${o.pointsRefunded ? ' · refunded' : ''}</small></div>${o.pointsRefunded ? '<small>✔ done</small>' : `<button class="master-btn green" onclick="ptRefundOrder('${esc(o.id)}')">Refund points</button>`}</div>`).join('') || '<small>Koi redeemed order nahi.</small>';
+  const selPhone = (document.getElementById('ptWho') || {}).value || (us[0] ? cleanPhone(us[0].phone) : '');
+  const pend = selPhone ? ptPendingEntries(selPhone) : [];
+  const pendingHtml = pend.length ? pend.map(x => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${Number(x.e.points)} pts</b> <small>${esc(x.e.note || 'order')} · ${x.e.ts ? new Date(x.e.ts).toLocaleDateString('en-IN') : ''}</small></div><button class="master-btn green" onclick="ptReleaseEntry('${esc(selPhone)}',${x.i})">Release</button></div>`).join('') + `<button class="master-btn green" style="margin-top:6px" onclick="ptReleaseAll('${esc(selPhone)}')">Is customer ke sare pending release karein</button>` : '<small>Is customer ka koi pending point nahi.</small>';
   box.innerHTML = `<div class="prof-box"><b>Customer chuniye</b>
     <select id="ptWho" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px">${opts || '<option value="">Koi customer nahi</option>'}</select>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
@@ -11188,6 +11191,9 @@ function renderPointsAdmin() {
       <div style="display:flex;flex-direction:column;gap:6px;justify-content:center"><button class="master-btn green" onclick="ptBonus(document.getElementById('ptWho').value, Number(document.getElementById('ptAmt').value), document.getElementById('ptNote').value)">🎁 Bonus points dein</button>
         <button class="master-btn red" onclick="ptDeduct(document.getElementById('ptWho').value, Number(document.getElementById('ptAmt').value), document.getElementById('ptNote').value)">➖ Points kaatein</button></div>
     </div></div>
+    <div style="margin-top:12px"><b>Pending points (delivery ke baad release karein)</b>
+      <div style="margin-top:6px">${pendingHtml}</div>
+      <button class="master-btn green" style="margin-top:8px" onclick="ptReleaseEveryone()">✅ Sabhi customers ke pending points release karein</button></div>
     <div style="margin-top:12px"><b>Redeemed orders (refund)</b></div><div style="margin-top:6px">${redeemed}</div>`;
 }
 
@@ -11327,6 +11333,46 @@ function egAdd(e) {
     if(el) setup(el);
   };
 })();
+
+// ==========================================
+// ✅ RELEASE PENDING POINTS (Master): move pending reward points to balance
+// ==========================================
+function ptPendingEntries(phone) {
+  const acc = walletFor(phone, loadWallet());
+  return acc.entries.map((e, i) => ({ e, i })).filter(x => x.e.type === 'earn' && x.e.state === 'pending');
+}
+function ptReleaseEntry(phone, idx) {
+  if(!isMaster()) return;
+  const w = loadWallet(); const acc = walletFor(phone, w);
+  const en = acc.entries[idx]; if(!en || en.state !== 'pending') return showToast('Ye points pehle se released hain.', 'error');
+  en.state = 'confirmed'; en.releasedTs = Date.now(); en.releasedBy = 'master';
+  saveWallet(w);
+  ptNotify(phone, '✅ ' + en.points + ' reward points aapke balance me aa gaye hain.');
+  showToast(en.points + ' points release ho gaye.', 'success'); renderPointsAdmin();
+}
+function ptReleaseAll(phone) {
+  if(!isMaster()) return;
+  const w = loadWallet(); const acc = walletFor(phone, w);
+  let total = 0;
+  acc.entries.forEach(en => { if(en.type === 'earn' && en.state === 'pending') { en.state = 'confirmed'; en.releasedTs = Date.now(); en.releasedBy = 'master'; total += Number(en.points) || 0; } });
+  if(!total) return showToast('Koi pending points nahi hain.', 'error');
+  saveWallet(w);
+  ptNotify(phone, '✅ ' + total + ' reward points aapke balance me aa gaye hain.');
+  showToast(total + ' points release ho gaye.', 'success'); renderPointsAdmin();
+}
+function ptReleaseEveryone() {
+  if(!isMaster()) return;
+  if(!confirm('Sabhi customers ke pending points release karne hain?')) return;
+  const w = loadWallet(); let total = 0, people = 0;
+  Object.keys(w).forEach(k => {
+    let got = 0;
+    (w[k].entries || []).forEach(en => { if(en.type === 'earn' && en.state === 'pending') { en.state = 'confirmed'; en.releasedTs = Date.now(); en.releasedBy = 'master'; got += Number(en.points) || 0; } });
+    if(got) { total += got; people++; ptNotify(k, '✅ ' + got + ' reward points aapke balance me aa gaye hain.'); }
+  });
+  if(!total) return showToast('Koi pending points nahi hain.', 'error');
+  saveWallet(w);
+  showToast(total + ' points (' + people + ' customers) release ho gaye.', 'success'); renderPointsAdmin();
+}
 
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
