@@ -10680,9 +10680,9 @@ function invoiceCfg() {
 }
 function invoiceNumberFor(orderId) { return invoiceCfg().prefix + '-' + String(orderId).replace(/^PAG-/, ''); }
 function invoiceHtml(o) {
-  const cfg = o.invoiceCfg || invoiceCfg();
+  const cfg = invoiceCfg();  // always the current shop details, so older bills update too
   const items = (o.itemList || []);
-  const rows = items.map((it, i) => `<tr><td>${i + 1}</td><td>${esc(it.name)}</td><td style="text-align:center">${Number(it.qty)}</td><td style="text-align:right">₹${Number(it.price).toLocaleString('en-IN')}</td><td style="text-align:right">₹${(Number(it.price) * Number(it.qty)).toLocaleString('en-IN')}</td></tr>`).join('');
+  const rows = items.map((it, i) => `<tr><td>${i + 1}</td><td>${esc(it.name)}<br><small style="color:#555;font-family:monospace">S/N: ${invSerialText(o, it)}</small></td><td style="text-align:center">${Number(it.qty)}</td><td style="text-align:right">₹${Number(it.price).toLocaleString('en-IN')}</td><td style="text-align:right">₹${(Number(it.price) * Number(it.qty)).toLocaleString('en-IN')}</td></tr>`).join('');
   const sub = Number(o.subtotal || 0), pay = Number(o.totalPayable || 0);
   const pts = Number(o.redeemedPoints || 0), mem = Number(o.memberDiscount || 0);
   const invNo = o.invoiceNo || (cfg.prefix + '-' + String(o.id).replace(/^PAG-/, ''));
@@ -10768,7 +10768,9 @@ function renderInvoiceAdmin() {
     </div>
     <button class="master-btn green" style="margin-top:12px" onclick="invSave()">Settings save karein</button>
     <small style="display:block;margin-top:6px;color:#64748b">Naye settings sirf naye orders par lagenge. Purane bills apne time ke details rakhte hain.</small></div>
+    <div style="margin-top:12px"><b>🔢 Serial numbers (bill par har unit ka S/N)</b></div><div id="invSerialBox" style="margin-top:6px"></div>
     <div style="margin-top:12px"><b>Recent bills</b></div><div style="margin-top:6px">${recent}</div>`;
+  renderInvoiceSerials();
 }
 function invPickImg(key, e) {
   const f = e.target.files[0]; if(!f) return;
@@ -11430,6 +11432,60 @@ function ptClearEveryone(mode) {
   });
   showToast(people ? people + ' customers ke points clear hue (' + total + ' pts).' : 'Clear karne ke liye kuch nahi tha.', people ? 'success' : 'error');
   renderPointsAdmin();
+}
+
+// ==========================================
+// 🔢 SERIAL NUMBERS per product unit (on the bill). Master can auto-generate, edit or clear them.
+// ==========================================
+function invSerialList(o, it) {
+  // undefined = never set (auto-generate shown); array = what Master saved ('' means cleared)
+  return (o.serials && Object.prototype.hasOwnProperty.call(o.serials, it.id)) ? o.serials[it.id] : null;
+}
+function invSerialAuto(o, it, n) {
+  return invoiceNumberFor(o.id).replace(/-INV-|-$/, '-') + 'SN' + String(it.id).slice(-4) + '-' + String(n).padStart(2, '0');
+}
+function invSerialText(o, it) {
+  const list = invSerialList(o, it);
+  const qty = Number(it.qty) || 1;
+  if(list === null) return Array.from({ length: qty }, (_, n) => invSerialAuto(o, it, n + 1)).join(', ');
+  const vals = Array.from({ length: qty }, (_, n) => (list[n] || '').trim());
+  return vals.some(Boolean) ? vals.map(v => v || '—').join(', ') : '—';
+}
+function invSerialSet(orderId, itemId, mode) {
+  if(!isMaster()) return;
+  const o = orders.find(x => x.id === orderId); if(!o) return;
+  const it = (o.itemList || []).find(x => String(x.id) === String(itemId)); if(!it) return;
+  o.serials = o.serials || {};
+  const qty = Number(it.qty) || 1;
+  if(mode === 'clear') o.serials[it.id] = Array(qty).fill('');
+  else if(mode === 'auto') o.serials[it.id] = Array.from({ length: qty }, (_, n) => invSerialAuto(o, it, n + 1));
+  else {
+    const vals = Array.from({ length: qty }, (_, n) => ((document.getElementById('sn_' + it.id + '_' + n) || {}).value || '').trim());
+    o.serials[it.id] = vals;
+  }
+  persistOrders(); renderInvoiceSerials();
+  showToast(mode === 'clear' ? 'Serial clear ho gaye.' : mode === 'auto' ? 'Serial auto-generate ho gaye.' : 'Serial save ho gaye.', 'success');
+}
+function invSerialClearAll() {
+  if(!isMaster()) return;
+  if(!confirm('SABHI bills ke serial numbers clear karne hain?')) return;
+  orders.forEach(o => { o.serials = o.serials || {}; (o.itemList || []).forEach(it => { o.serials[it.id] = Array(Number(it.qty) || 1).fill(''); }); });
+  persistOrders(); renderInvoiceSerials(); showToast('Sabhi serial numbers clear ho gaye.', 'success');
+}
+function invSerialAutoAll() {
+  if(!isMaster()) return;
+  orders.forEach(o => { o.serials = o.serials || {}; (o.itemList || []).forEach(it => { o.serials[it.id] = Array.from({ length: Number(it.qty) || 1 }, (_, n) => invSerialAuto(o, it, n + 1)); }); });
+  persistOrders(); renderInvoiceSerials(); showToast('Sabhi bills ke serial auto-generate ho gaye.', 'success');
+}
+function renderInvoiceSerials() {
+  const box = document.getElementById('invSerialBox'); if(!box || !isMaster()) return;
+  const rows = orders.slice(0, 20).map(o => `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px"><b style="font-size:12px">${esc(o.id)}</b> <small>${esc(o.customerName || '')}</small>
+      ${(o.itemList || []).map(it => { const qty = Number(it.qty) || 1; const list = invSerialList(o, it);
+        const inputs = Array.from({ length: qty }, (_, n) => `<input id="sn_${it.id}_${n}" value="${esc(list ? (list[n] || '') : invSerialAuto(o, it, n + 1))}" placeholder="S/N ${n + 1}" style="width:150px;padding:6px;border:1px solid var(--line);border-radius:6px;font-family:monospace;font-size:12px">`).join(' ');
+        return `<div style="margin-top:6px"><div style="font-size:12px">${esc(it.name)} × ${qty}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${inputs}</div>
+        <div style="display:flex;gap:6px;margin-top:4px"><button class="master-btn" onclick="invSerialSet('${esc(o.id)}','${esc(it.id)}','save')">Save</button><button class="master-btn green" onclick="invSerialSet('${esc(o.id)}','${esc(it.id)}','auto')">Auto</button><button class="master-btn red" onclick="invSerialSet('${esc(o.id)}','${esc(it.id)}','clear')">Clear</button></div></div>`; }).join('')}
+    </div>`).join('') || '<small>Abhi koi order nahi.</small>';
+  box.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="master-btn green" onclick="invSerialAutoAll()">Sabhi bills ke serial auto-generate</button><button class="master-btn red" onclick="invSerialClearAll()">Sabhi serial clear karein</button></div>${rows}`;
 }
 
 // SESSION RESTORE ON REFRESH
