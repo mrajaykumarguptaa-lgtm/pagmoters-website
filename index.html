@@ -11268,6 +11268,66 @@ function egAdd(e) {
   e.target.value = '';
 }
 
+// ==========================================
+// 🛒 CART PILL MOVABLE: drag it to any side; the place is remembered. A tap still opens the cart.
+// ==========================================
+(function cartPillMovable() {
+  const KEY = 'pag_cart_pill_pos';
+  function clampPlace(el, x, y) {
+    const w = el.offsetWidth || 180, h = el.offsetHeight || 60;
+    return { x: Math.min(Math.max(4, x), window.innerWidth - w - 4), y: Math.min(Math.max(4, y), window.innerHeight - h - 4) };
+  }
+  function applyPlace(el) {
+    let p = null; try { p = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+    if(!p) return;
+    const inside = p.x >= 0 && p.y >= 0 && p.x < window.innerWidth - 40 && p.y < window.innerHeight - 20;
+    const c = inside ? { x: p.x, y: p.y } : clampPlace(el, p.x, p.y);
+    el.style.left = c.x + 'px'; el.style.top = c.y + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto';
+  }
+  function setup(el) {
+    if(el._movable) return;
+    el._movable = true;
+    el.style.touchAction = 'none';
+    el.title = 'Drag karke kahin bhi rakhein';
+    let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, down = false;
+    el.addEventListener('pointerdown', e => {
+      down = true; moved = false; sx = e.clientX; sy = e.clientY;
+      const r = el.getBoundingClientRect(); ox = r.left; oy = r.top;
+      try { el.setPointerCapture(e.pointerId); } catch(err) {}
+    });
+    el.addEventListener('pointermove', e => {
+      if(!down) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if(!moved && Math.hypot(dx, dy) < 6) return;
+      moved = true;
+      const c = clampPlace(el, ox + dx, oy + dy);
+      el.style.left = c.x + 'px'; el.style.top = c.y + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto';
+    });
+    const end = () => {
+      if(!down) return; down = false;
+      if(moved) {
+        el._justDragged = true;
+        const r = el.getBoundingClientRect();
+        try { localStorage.setItem(KEY, JSON.stringify({ x: r.left, y: r.top })); } catch(err) {}
+      }
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.onclick = () => {
+      if(el._justDragged) { el._justDragged = false; return; }
+      if(typeof toggleCartDrawer === 'function') toggleCartDrawer(true);
+    };
+    applyPlace(el);
+    window.addEventListener('resize', () => { const r = el.getBoundingClientRect(); const c = clampPlace(el, r.left, r.top); el.style.left = c.x + 'px'; el.style.top = c.y + 'px'; });
+  }
+  const base = renderCartMini;
+  renderCartMini = function() {
+    base();
+    const el = document.getElementById('cartMini');
+    if(el) setup(el);
+  };
+})();
+
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
   try { swapCartForUser(); } catch(e) {}
