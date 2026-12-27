@@ -1,6 +1,96 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* 🗄️ PHOTO STORAGE (IndexedDB): photos never go into localStorage.
+   localStorage keeps only short references (idb:img:...). The app starts after photos are loaded. */
+(function(){
+  var DBN='pag_media', STN='imgs';
+  var ls=window.localStorage;
+  var rawGet=ls.getItem.bind(ls), rawSet=ls.setItem.bind(ls);
+  var mem=new Map(), dbRef=null;
+  function hash(str){var h=5381;for(var i=0;i<str.length;i+=5)h=((h<<5)+h+str.charCodeAt(i))|0;return (h>>>0).toString(36)+'_'+str.length;}
+  function walk(x,fn){
+    if(Array.isArray(x)) return x.map(function(v){return walk(v,fn);});
+    if(x && typeof x==='object'){var o={};for(var k in x){o[k]=walk(x[k],fn);}return o;}
+    return fn(x);
+  }
+  function idbPut(k,v){ if(!dbRef) return; try{ dbRef.transaction(STN,'readwrite').objectStore(STN).put(v,k); }catch(e){} }
+  // save: photos go to IndexedDB, the stored text keeps only a reference
+  function toStore(v){
+    if(typeof v!=='string' || v.indexOf('data:image/')<0) return v;
+    if(!dbRef) return v;                 // no IndexedDB: keep old behaviour, never drop a photo
+    var c=v.charAt(0); if(c!=='{' && c!=='[') return v;
+    var obj; try{obj=JSON.parse(v);}catch(e){return v;}
+    return JSON.stringify(walk(obj,function(x){
+      if(typeof x==='string' && x.indexOf('data:image/')===0){
+        var k='img:'+hash(x);
+        if(!mem.has(k)){ mem.set(k,x); idbPut(k,x); }
+        return 'idb:'+k;
+      }
+      return x;
+    }));
+  }
+  // read: put the photos back in place of the references
+  function fromStore(v){
+    if(typeof v!=='string' || v.indexOf('idb:img:')<0) return v;
+    var obj; try{obj=JSON.parse(v);}catch(e){return v;}
+    return JSON.stringify(walk(obj,function(x){
+      if(typeof x==='string' && x.indexOf('idb:img:')===0) return mem.get(x.slice(4)) || '';
+      return x;
+    }));
+  }
+  ls.getItem=function(k){ return fromStore(rawGet(k)); };
+  ls.setItem=function(k,v){ return rawSet(k, toStore(String(v))); };
+
+  var dbp=new Promise(function(res){
+    if(!window.indexedDB){res(null);return;}
+    var r=indexedDB.open(DBN,1);
+    r.onupgradeneeded=function(){ r.result.createObjectStore(STN); };
+    r.onsuccess=function(){res(r.result);};
+    r.onerror=function(){res(null);};
+  });
+  var domReady=new Promise(function(res){
+    if(document.readyState!=='loading') res();
+    else document.addEventListener('DOMContentLoaded',function(){res();});
+  });
+  function load(db){
+    return new Promise(function(res){
+      if(!db){res();return;}
+      dbRef=db;
+      var req=db.transaction(STN,'readonly').objectStore(STN).openCursor();
+      req.onsuccess=function(e){ var c=e.target.result; if(c){ mem.set(c.key,c.value); c.continue(); } else res(); };
+      req.onerror=function(){res();};
+    });
+  }
+  function migrate(){
+    // photos already sitting in localStorage move to IndexedDB once
+    for(var i=0;i<ls.length;i++){
+      var k=ls.key(i); var raw=rawGet(k);
+      if(raw && raw.indexOf('data:image/')>=0) { try{ rawSet(k, toStore(raw)); }catch(e){} }
+    }
+  }
+  Promise.all([dbp, domReady]).then(function(r){
+    return load(r[0]);
+  }).then(function(){
+    migrate();
+    // stop the page from missing DOMContentLoaded when the app starts late
+    var _ael=document.addEventListener.bind(document);
+    document.addEventListener=function(t,f,o){
+      if(t==='DOMContentLoaded' && document.readyState!=='loading'){ setTimeout(f,0); return; }
+      return _ael(t,f,o);
+    };
+    var _wael=window.addEventListener.bind(window);
+    window.addEventListener=function(t,f,o){
+      if((t==='load' && document.readyState==='complete') || (t==='DOMContentLoaded' && document.readyState!=='loading')){ setTimeout(f,0); return; }
+      return _wael(t,f,o);
+    };
+    var src=document.getElementById('pag-app'); if(!src) return;
+    var sc=document.createElement('script'); sc.textContent=src.textContent; document.body.appendChild(sc);
+  });
+})();
+</script>
+
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -2262,7 +2352,7 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
   </div>
 </div>
 
-<script>
+<script type="text/plain" id="pag-app">
 // ==========================================================
 // ☁️ CLOUD SYNC  (same data on desktop, mobile, every device)
 // Paste your Firebase Realtime Database URL below, e.g.
