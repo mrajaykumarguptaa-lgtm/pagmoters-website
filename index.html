@@ -1222,6 +1222,8 @@ html[data-theme="dark"] .brand small{display:inline-flex;align-items:center}
 html[data-theme="dark"] .main-header > div:first-child,html[data-theme="dark"] .main-header{align-items:center}
 html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] .big-sale-banner h1,html[data-theme="dark"] .panel-head h2{font-family:Inter,-apple-system,"Segoe UI",sans-serif !important}
 html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-spacing:-.4px}
+/* customer portal: no dealer signup option (Master adds dealers from Dealers tab) */
+[onclick*="openDealerSignup"]{display:none !important}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "PAG Moters", "description": "EV spare parts, lithium batteries, fast chargers, helmets, mobile charging cables, earphones and bike accessories.", "url": "https://pagmoters.online/", "telephone": "", "priceRange": "₹₹", "openingHours": "Mo-Su 09:00-21:00", "areaServed": [{"@type": "City", "name": "Ulhasnagar"}, {"@type": "City", "name": "Kalyan"}, {"@type": "City", "name": "Thane"}, {"@type": "City", "name": "Dombivli"}, {"@type": "City", "name": "Bhiwandi"}], "knowsAbout": ["EV battery", "scooter charger", "scooty battery", "mobile accessories", "earphones", "mobile charging cable", "helmets", "bike covers"]}</script>
 </head>
@@ -1798,6 +1800,7 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
       <button class="admin-tab-btn" id="btnTabMail" onclick="switchAdminTab('mail')">📧 Mail (Inbox / Send)</button>
       <button class="admin-tab-btn" id="btnTabMaster" onclick="switchAdminTab('master')" style="display:none;background:#fef3c7;border-color:#d97706;">👑 Master Control</button>
       <button class="admin-tab-btn" id="btnTabSecurity" onclick="switchAdminTab('security')" style="display:none;background:#fee2e2;border-color:#dc2626;">🔒 Login Security</button>
+      <button class="admin-tab-btn" id="btnTabPoints" onclick="switchAdminTab('points')" style="display:none;background:#dcfce7;border-color:#16a34a;">⭐ Points</button>
       <button class="admin-tab-btn" id="btnTabInvoice" onclick="switchAdminTab('invoice')" style="display:none;background:#fef3c7;border-color:#b8912f;">🧾 Invoice</button>
       <button class="admin-tab-btn" id="btnTabAccess" onclick="switchAdminTab('access')" style="display:none;background:#fef9c3;border-color:#ca8a04;">👥 Access</button>
       <button class="admin-tab-btn" id="btnTabPlus" onclick="switchAdminTab('plus')" style="display:none;background:#fef3c7;border-color:#b8912f;">⭐ Plus</button>
@@ -1814,6 +1817,12 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
         <span id="adminOrdersCountBadge">0 Orders</span>
       </div>
       <div id="adminMailboxContainer"></div>
+    </div>
+
+    <!-- ⭐ POINTS (Master: bonus, deduct, refund) -->
+    <div id="adminPointsSection" class="mailbox-card" style="display:none;padding:14px;">
+      <div class="mailbox-header" style="background:#fff;padding:0 0 10px 0;"><span><b>⭐ Reward points</b></span></div>
+      <div id="adminPointsBody"></div>
     </div>
 
     <!-- 🧾 INVOICE (Master: signature, stamp, shop details) -->
@@ -2338,7 +2347,7 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
           </div>
 
           <div>
-            <label>Replace Primary Image via Device</label>
+            <label>Photos (main + up to 4 more)</label>\n            <div id="egStrip" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"></div>\n            <input type="file" accept="image/*" multiple onchange="egAdd(event)">\n          </div>\n\n          <div>\n            <label>Replace Primary Image via Device</label>
             <input type="file" accept="image/*" onchange="handleEditFileChange(event)">
           </div>
 
@@ -2395,6 +2404,7 @@ const SYNC_LISTS = {
 };
 const SYNC_MAPS = { pag_login_guard: 'guard' };
 const SYNC_VALUES = {
+  pag_wallet_db: { node: 'wallet' },
   pag_plus_chat_blocks: { node: 'plusChatBlocks' },
   pag_plus_cfg: { node: 'plusCfg' },
   pag_dealer_cfg: { node: 'dealerCfg' },
@@ -2721,7 +2731,7 @@ let currentMultiUploadedImages = [];
 let activeChatStaffPhone = "";
 
 try { catalog = JSON.parse(localStorage.getItem('pag_catalog_db')) || defaultCatalog; } catch(e){ catalog = defaultCatalog; }
-try { cart = JSON.parse(localStorage.getItem('pag_cart_items')) || []; } catch(e){ cart = []; }
+cart = [];
 try { cartPhotoFromCatalog(); } catch(e) {}
 try { orders = JSON.parse(localStorage.getItem('pag_orders_db')) || []; } catch(e){ orders = []; }
 try { users = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e){ users = []; }
@@ -3548,25 +3558,20 @@ function toggleOtherCatInput(val) {
 // MULTI-PHOTO UPLOAD HANDLER
 function handleMultipleImagesUpload(e) {
   const files = Array.from(e.target.files).slice(0, 5);
-  currentMultiUploadedImages = [];
   const strip = document.getElementById('multiPreviewStrip');
-  strip.innerHTML = '';
-
-  if(!files.length) {
-    strip.innerHTML = '<span style="font-size:11px;color:var(--muted);padding:8px;">No images uploaded yet.</span>';
-    return;
-  }
-
-  files.forEach((file, index) => {
-    const reader = new FileReader();
-    reader.onload = function(evt) {
-      currentMultiUploadedImages.push(evt.target.result);
-      const img = document.createElement('img');
-      img.src = evt.target.result;
-      img.title = `Image ${index + 1}: ${file.name}`;
+  currentMultiUploadedImages = [];
+  if(!files.length) { strip.innerHTML = '<span style="font-size:11px;color:var(--muted);padding:8px;">No images uploaded yet.</span>'; return; }
+  strip.innerHTML = '<span style="font-size:11px;color:#64748b;padding:8px;">Photos taiyar ho rahi hain...</span>';
+  // read in the chosen order, all of them, then show them
+  Promise.all(files.map(f => new Promise(res => compressImageFile(f, 900, res)))).then(list => {
+    currentMultiUploadedImages = list.slice(0, 5);
+    strip.innerHTML = '';
+    currentMultiUploadedImages.forEach((src, i) => {
+      const img = document.createElement('img'); img.src = src; img.title = 'Photo ' + (i + 1) + (i === 0 ? ' (main)' : '');
+      img.style.cssText = 'width:56px;height:56px;object-fit:cover;border-radius:6px;border:' + (i === 0 ? '2px solid #10B981' : '1px solid #cbd5e1');
       strip.appendChild(img);
-    };
-    reader.readAsDataURL(file);
+    });
+    showToast(currentMultiUploadedImages.length + ' photo(s) ready. Pehli photo main hogi.', 'success');
   });
 }
 
@@ -3705,6 +3710,8 @@ function openEditProductModal(productId) {
   document.getElementById('editProdPrice').value = p.price || '';
   document.getElementById('editProdImg').value = p.img || '';
   document.getElementById('editImgPreview').src = p.img || '';
+  window._editGallery = [p.img].concat(p.gallery || []).filter(Boolean);
+  egRender();
 
   const overlay = document.getElementById('editProductModalOverlay');
   overlay.style.display = 'flex';
@@ -3750,11 +3757,12 @@ function handleSaveEditedProduct(e) {
   }
 
   catalog[pIdx].name = name;
+  if(window._editGallery && window._editGallery.length) { catalog[pIdx].img = window._editGallery[0]; catalog[pIdx].gallery = window._editGallery.slice(1); }
   catalog[pIdx].cat = cat;
   catalog[pIdx].stock = stock;
   catalog[pIdx].orig = orig;
   catalog[pIdx].price = price;
-  catalog[pIdx].img = img;
+  if(!(window._editGallery && window._editGallery.length)) catalog[pIdx].img = img;
 
   persistCatalog();
   closeEditProductModal();
@@ -9993,7 +10001,7 @@ function tabAllowed(tab) { if(isMaster()) return true; const tm = currentTeamMem
 function openAdminPortal(role = "Super Admin") {
   _openAdminPortalOld(role);
   const master = isMaster();
-  ['btnTabAccess','btnTabPlus','btnTabInvoice'].forEach(id => { const b = document.getElementById(id); if(b) b.style.display = master ? 'inline-block' : 'none'; });
+  ['btnTabAccess','btnTabPlus','btnTabInvoice','btnTabPoints'].forEach(id => { const b = document.getElementById(id); if(b) b.style.display = master ? 'inline-block' : 'none'; });
   const tm = currentTeamMember();
   if(!master && tm && tm.access) {
     Object.keys(ACCESS_BTN).forEach(k => { const b = document.getElementById(ACCESS_BTN[k]); if(b && !['access','plus'].includes(k)) b.style.display = tm.access[k] !== false ? 'inline-block' : 'none'; });
@@ -10003,8 +10011,9 @@ function switchAdminTab(tab) {
   window._lastAdminTab = tab;
   if(!tabAllowed(tab)) { showToast('You do not have permission for this tab.', 'error'); return; }
   _switchAdminTabOld(tab);
-  const map = { dealers: 'adminDealersSection', access: 'adminAccessSection', plus: 'adminPlusSection', invoice: 'adminInvoiceSection' };
+  const map = { dealers: 'adminDealersSection', access: 'adminAccessSection', plus: 'adminPlusSection', invoice: 'adminInvoiceSection', points: 'adminPointsSection' };
   if(tab === 'invoice') renderInvoiceAdmin();
+  if(tab === 'points') renderPointsAdmin();
   Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if(el) el.style.display = tab === k ? 'block' : 'none'; });
   if(tab === 'dealers' && typeof renderMasterDealersTab === 'function') renderMasterDealersTab();
   if(tab === 'access') renderAccessTab();
@@ -11119,8 +11128,149 @@ function masterDownloadDocsGallery() {
   showToast('Dealer documents download ho gaye.', 'success');
 }
 
+// ==========================================
+// ☁️ PUSH EVERY SAVE: any synced key pushes to the cloud the moment it is saved
+// (new orders, points, users, dealers...). Cloud copies are merged by key.
+// ==========================================
+(function hookSyncPush() {
+  const baseSet = localStorage.setItem;
+  localStorage.setItem = function(k, v) {
+    baseSet.call(localStorage, k, v);
+    if((SYNC_LISTS[k] || SYNC_VALUES[k]) && typeof pagSyncLocalChange === 'function') { try { pagSyncLocalChange(k); } catch(e) {} }
+  };
+})();
+// the wallet (points) must also be saved through the same path
+// ==========================================
+// ⭐ MASTER POINTS TOOL: unlimited bonus, deduct, and refund of points used on an order
+// ==========================================
+function ptAdd(phone, points, state, type, note) {
+  const w = loadWallet(); const acc = walletFor(phone, w);
+  acc.entries.push({ type, points: Math.round(points), state, ts: Date.now(), note: note || '' });
+  saveWallet(w);
+}
+function ptBonus(phone, points, note) {
+  if(!isMaster()) return;
+  if(!(points > 0)) return showToast('Points 1 ya zyada daalein.', 'error');
+  ptAdd(phone, points, 'confirmed', 'earn', 'Master bonus' + (note ? ': ' + note : ''));
+  ptNotify(phone, '🎁 Aapko ' + Math.round(points) + ' reward points mile.' + (note ? ' (' + note + ')' : ''));
+  showToast('Bonus diya gaya.', 'success'); renderPointsAdmin();
+}
+function ptDeduct(phone, points, note) {
+  if(!isMaster()) return;
+  if(!(points > 0)) return showToast('Points 1 ya zyada daalein.', 'error');
+  ptAdd(phone, points, 'confirmed', 'reverse', 'Master deduct' + (note ? ': ' + note : ''));
+  showToast('Points kam kiye gaye.', 'success'); renderPointsAdmin();
+}
+function ptRefundOrder(orderId) {
+  if(!isMaster()) return;
+  const o = orders.find(x => x.id === orderId); if(!o) return showToast('Order nahi mila.', 'error');
+  const pts = Number(o.redeemedPoints || 0);
+  if(!pts) return showToast('Is order me koi points redeem nahi hue.', 'error');
+  if(o.pointsRefunded) return showToast('Ye points pehle hi refund ho chuke hain.', 'error');
+  ptAdd(o.customerPhone, pts, 'confirmed', 'earn', 'Refund: redeemed points for order ' + o.id);
+  o.pointsRefunded = true; persistOrders();
+  ptNotify(o.customerPhone, '↩️ Order ' + o.id + ' ke redeemed ' + pts + ' points wapas aa gaye.');
+  showToast(pts + ' points refund ho gaye.', 'success'); renderPointsAdmin();
+}
+function ptNotify(phone, text) {
+  addPopup({ id: 'pt_' + cleanPhone(phone) + '_' + Date.now(), target: 'customer:' + cleanPhone(phone), title: '⭐ Reward points', body: text, action: null });
+}
+function renderPointsAdmin() {
+  const box = document.getElementById('adminPointsBody'); if(!box || !isMaster()) return;
+  let us = []; try { us = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {}
+  const opts = us.map(u => `<option value="${esc(cleanPhone(u.phone))}">${esc(u.name || '')} · ${esc(u.phone)} · balance ${walletSummary(u.phone).balance}</option>`).join('');
+  const redeemed = orders.filter(o => Number(o.redeemedPoints) > 0).slice(0, 15).map(o => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(o.id)}</b> <small>${esc(o.customerName || '')} · ${Number(o.redeemedPoints)} pts used${o.pointsRefunded ? ' · refunded' : ''}</small></div>${o.pointsRefunded ? '<small>✔ done</small>' : `<button class="master-btn green" onclick="ptRefundOrder('${esc(o.id)}')">Refund points</button>`}</div>`).join('') || '<small>Koi redeemed order nahi.</small>';
+  box.innerHTML = `<div class="prof-box"><b>Customer chuniye</b>
+    <select id="ptWho" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px">${opts || '<option value="">Koi customer nahi</option>'}</select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+      <div><label style="font-size:12px;font-weight:700">Points (unlimited)<input id="ptAmt" type="number" min="1" placeholder="e.g. 500" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></label>
+      <label style="font-size:12px;font-weight:700;display:block;margin-top:6px">Note (optional)<input id="ptNote" placeholder="Festival bonus" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></label></div>
+      <div style="display:flex;flex-direction:column;gap:6px;justify-content:center"><button class="master-btn green" onclick="ptBonus(document.getElementById('ptWho').value, Number(document.getElementById('ptAmt').value), document.getElementById('ptNote').value)">🎁 Bonus points dein</button>
+        <button class="master-btn red" onclick="ptDeduct(document.getElementById('ptWho').value, Number(document.getElementById('ptAmt').value), document.getElementById('ptNote').value)">➖ Points kaatein</button></div>
+    </div></div>
+    <div style="margin-top:12px"><b>Redeemed orders (refund)</b></div><div style="margin-top:6px">${redeemed}</div>`;
+}
+
+// ==========================================
+// 🛒 CART PER USER: each customer has their own cart; Master/dealer/guest have their own too
+// ==========================================
+function cartStoreKey() {
+  if(!currentUser) return 'pag_cart_guest';
+  if(currentUser.isAdmin) return 'pag_cart_master';
+  if(currentUser.isDealer) return 'pag_cart_dealer_' + cleanPhone(currentUser.phone);
+  return 'pag_cart_' + cleanPhone(currentUser.phone);
+}
+function loadCartFor(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch(e) { return []; } }
+function swapCartForUser() {
+  const key = cartStoreKey();
+  if(window._cartUserKey === key) return;
+  if(window._cartUserKey) { try { localStorage.setItem(window._cartUserKey, JSON.stringify(cart)); } catch(e) {} }
+  window._cartUserKey = key;
+  cart = loadCartFor(key);
+  try { localStorage.removeItem('pag_cart_items'); } catch(e) {}
+  syncCartUI();
+}
+persistCart = function() {
+  const light = cart.map(c => Object.assign({}, c, { img: (c.img && !String(c.img).startsWith('data:')) ? c.img : '' }));
+  try { localStorage.setItem(cartStoreKey(), JSON.stringify(light)); } catch(e) { showToast('Storage bhar gaya. Cart save nahi ho paya.', 'error'); }
+  syncCartUI();
+};
+(function hookCartUser() {
+  const oldPcu = persistCurrentUser;
+  persistCurrentUser = function() { oldPcu(); try { swapCartForUser(); } catch(e) {} };
+})();
+
+// ==========================================
+// 🔁 AUTO REFRESH (v2): a data change is remembered and the page reloads at the next idle moment
+// ==========================================
+window._refreshWanted = false;
+function autoRefreshIdle() {
+  if(Date.now() - window._lastUi < 3000) return false;
+  const ae = document.activeElement;
+  if(ae && ['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)) return false;
+  const open = [...document.querySelectorAll('.overlay')].some(o => o.style.display === 'flex' && o.getBoundingClientRect().width > 0);
+  // a popup left open for a long time must not block the refresh forever
+  return !open || (Date.now() - window._lastUi > 60000);
+}
+const _tickBase = liveTick;
+liveTick = function() {
+  _tickBase();
+  if((window._liveChangedPending || []).length) window._refreshWanted = true;
+  if(window._refreshWanted && Date.now() - _lastAutoReload > 30000 && autoRefreshIdle()) {
+    window._refreshWanted = false;
+    _lastAutoReload = Date.now(); try { sessionStorage.setItem('pag_last_auto_reload', String(_lastAutoReload)); } catch(e) {}
+    try { saveUiState(); } catch(e) {}
+    try { showToast('🔄 Naya data aaya, page refresh ho raha hai...', 'info'); } catch(e) {}
+    setTimeout(() => location.reload(), 1200);
+  }
+};
+
+// ==========================================
+// 🖼️ PRODUCT PHOTOS: up to 5 per product (main + 4). Shown together on the product page.
+// ==========================================
+window._editGallery = window._editGallery || [];
+function egRender() {
+  const box = document.getElementById('egStrip'); if(!box) return;
+  const list = window._editGallery || [];
+  box.innerHTML = list.length ? list.map((src, i) => `<div style="position:relative"><img src="${src}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:${i === 0 ? '2px solid #10B981' : '1px solid #cbd5e1'}"><span style="position:absolute;left:2px;bottom:2px;font-size:9px;background:#0f172a;color:#fff;padding:0 4px;border-radius:4px">${i === 0 ? 'MAIN' : i + 1}</span><button type="button" onclick="egRemove(${i})" style="position:absolute;right:-4px;top:-4px;width:18px;height:18px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-size:11px;cursor:pointer">×</button></div>`).join('') : '<small style="color:#64748b">Abhi koi photo nahi.</small>';
+  const cnt = document.createElement('small'); cnt.style.cssText = 'display:block;width:100%;color:#64748b'; cnt.textContent = list.length + ' / 5 photos';
+  box.appendChild(cnt);
+}
+function egRemove(i) { window._editGallery.splice(i, 1); egRender(); }
+function egAdd(e) {
+  const files = Array.from(e.target.files || []);
+  const room = 5 - (window._editGallery || []).length;
+  if(room <= 0) return showToast('Ek product me 5 photos tak hi.', 'error');
+  Promise.all(files.slice(0, room).map(f => new Promise(res => compressImageFile(f, 900, res)))).then(list => {
+    window._editGallery = (window._editGallery || []).concat(list); egRender();
+    if(files.length > room) showToast('Sirf ' + room + ' aur photo add ho sakti thi.', 'info');
+  });
+  e.target.value = '';
+}
+
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
+  try { swapCartForUser(); } catch(e) {}
   displayProducts(catalog);
   syncCategoryMenus();
   syncCartUI();
