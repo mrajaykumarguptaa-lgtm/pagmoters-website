@@ -4704,6 +4704,8 @@ const SYNC_LISTS = {
 };
 const SYNC_MAPS = { pag_login_guard: 'guard' };
 const SYNC_VALUES = {
+  pag_invoice_cfg: { node: 'invoiceCfg' },
+  pag_pay_cfg: { node: 'payCfg' },
   pag_wallet_db: { node: 'wallet' },
   pag_plus_chat_blocks: { node: 'plusChatBlocks' },
   pag_plus_cfg: { node: 'plusCfg' },
@@ -7129,6 +7131,13 @@ function _processOrderCore(e) {
     img: (i.img && !String(i.img).startsWith('data:')) ? i.img : ''
   }));
 
+  {
+    const _last = orders.find(o => cleanPhone(o.customerPhone) === phone);
+    if (_last && _last._ts && Date.now() - _last._ts < 20000 && _last._sig === cart.map(c => c.id + 'x' + c.qty).join(',')) {
+      showToast('Ye order abhi-abhi ho chuka hai. Orders me check karein, dobara na bhejein.', 'error'); return;
+    }
+  }
+  walletReconcileRedeems(phone);
   let redeemPts = redeemPointsNow();
   if(currentUser && !currentUser.isAdmin) {
     const avail = walletSummary(currentUser.phone).balance;
@@ -7159,6 +7168,7 @@ function _processOrderCore(e) {
   };
 
   newOrder.invoiceNo = invoiceNumberFor(newOrder.id);
+  newOrder._ts = Date.now(); newOrder._sig = cart.map(c => c.id + 'x' + c.qty).join(',');
   newOrder.invoiceCfg = invoiceCfg();
   orders.unshift(newOrder);
   if(!persistOrders()) {
@@ -12981,7 +12991,9 @@ function invoiceCfg() {
 }
 function invoiceNumberFor(orderId) { return invoiceCfg().prefix + '-' + String(orderId).replace(/^PAG-/, ''); }
 function invoiceHtml(o) {
-  const cfg = invoiceCfg();  // always the current shop details, so older bills update too
+  const cfg = Object.assign({}, invoiceCfg());  // current shop details, so older bills update too
+  const _snap = o.invoiceCfg || {};
+  ['signature','stamp','logo'].forEach(k => { if(!cfg[k] && _snap[k]) cfg[k] = _snap[k]; });
   const items = (o.itemList || []);
   const rows = items.map((it, i) => `<tr><td>${i + 1}</td><td>${esc(it.name)}<br><small style="color:#555;font-family:monospace">S/N: ${invSerialText(o, it)}</small></td><td style="text-align:center">${Number(it.qty)}</td><td style="text-align:right">₹${Number(it.price).toLocaleString('en-IN')}</td><td style="text-align:right">₹${(Number(it.price) * Number(it.qty)).toLocaleString('en-IN')}</td></tr>`).join('');
   const sub = Number(o.subtotal || 0), pay = Number(o.totalPayable || 0);
@@ -13422,7 +13434,37 @@ function buildDocsGalleryHtml() {
       <div style="font-size:12px;color:#444;margin-bottom:8px">GST: ${esc(d.gst || '-')} · PAN: ${esc(d.pan || '-')} · Bank: ${esc((d.bank || {}).acc ? '••••' + String(d.bank.acc).slice(-4) : '-')} · Pickup: ${esc(d.pickup || '-')} ${esc(d.pincode || '')}</div>
       <div style="display:flex;flex-wrap:wrap;gap:10px">${items}</div></div>`;
   }).join('');
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>PAG Moters – Dealer Documents (${ds.length})</title><style>body{font-family:Inter,Arial,sans-serif;margin:0;padding:20px;color:#111}</style></head><body>
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>PAG Moters – Dealer Documents (${ds.length})</title><style>body{font-family:Inter,Arial,sans-serif;margin:0;padding:20px;color:#111}
+/* ✨ POLISH LAYER: smooth motion, soft depth, premium hover states (layout & logic unchanged) */
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{transition:background-color .35s ease,color .35s ease}
+img{transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .4s ease}
+.product-card{will-change:transform;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease,border-color .35s ease !important;animation:pagFadeUp .5s cubic-bezier(.2,.7,.2,1) both}
+.product-card:nth-child(2){animation-delay:.04s}.product-card:nth-child(3){animation-delay:.08s}.product-card:nth-child(4){animation-delay:.12s}.product-card:nth-child(5){animation-delay:.16s}.product-card:nth-child(6){animation-delay:.2s}
+.product-card:hover{transform:translateY(-6px) !important;box-shadow:0 22px 46px rgba(16,185,129,.16),0 4px 12px rgba(0,0,0,.35) !important}
+.product-card:hover img{transform:scale(1.045)}
+.product-card:hover .prod-title{color:#86efac}
+button,.btn-add-cart,.btn-place-order,.btn-nav,.btn-login-main,.master-btn,.auth-btn-primary,.dsw-btn{transition:transform .18s ease,box-shadow .25s ease,filter .25s ease,background .25s ease,color .25s ease !important}
+button:active,.btn-add-cart:active,.btn-place-order:active,.master-btn:active,.dsw-btn:active{transform:scale(.97)}
+.btn-add-cart:hover,.btn-place-order:hover,.auth-btn-primary:hover,.dsw-btn:hover{box-shadow:0 10px 26px rgba(16,185,129,.22) !important;filter:brightness(1.06)}
+.btn-nav:hover{transform:translateY(-1px)}
+.main-header{backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px)}
+.nav-sub li{position:relative}
+.nav-sub li::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:linear-gradient(90deg,#10B981,#FBBF24);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.nav-sub li:hover::after,.nav-sub li.active::after{transform:scaleX(1)}
+.sidebar,.panel-head,.prof-box,.dl-row,.dsw-card{transition:box-shadow .35s ease,border-color .35s ease,transform .35s ease}
+.sidebar:hover,.prof-box:hover{box-shadow:0 14px 36px rgba(0,0,0,.35)}
+input:focus,select:focus,textarea:focus{outline:none !important;box-shadow:0 0 0 3px rgba(16,185,129,.22) !important;border-color:#10B981 !important}
+@keyframes pagFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pagPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.overlay .modal-track{animation:pagPop .3s cubic-bezier(.2,.7,.2,1) both}
+.overlay{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.toast-msg,#cartMini{animation:pagFadeUp .35s ease both}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
+</style></head><body>
     <h2 style="margin:0 0 6px">Dealer Documents · Total ${ds.length}</h2><div style="font-size:12px;color:#666;margin-bottom:16px">Generated ${new Date().toLocaleString('en-IN')} · Sensitive: is file ko safe jagah rakhein.</div>${cards || '<p>Abhi koi dealer nahi.</p>'}</body></html>`;
 }
 function masterDownloadDocsGallery() {
@@ -13841,6 +13883,19 @@ function renderPaySettingsAdmin() {
     </div>
     <button class="master-btn green" style="margin-top:8px" onclick="invPaySave()">UPI settings save karein</button>
     <small style="display:block;margin-top:6px;color:#64748b">Naya UPI ID turant checkout ke QR me aa jayega.</small></div>`;
+}
+
+// Every order that used points must have its redeem entry in the wallet (fills gaps from sync delays)
+function walletReconcileRedeems(phone) {
+  const k = cleanPhone(phone); if(!k) return;
+  const w = loadWallet(); const acc = walletFor(k, w);
+  let changed = false;
+  orders.forEach(o => {
+    if(cleanPhone(o.customerPhone) !== k || !(Number(o.redeemedPoints) > 0) || o.pointsRefunded) return;
+    const has = acc.entries.some(e => e.type === 'redeem' && e.orderId === o.id);
+    if(!has) { acc.entries.push({ type: 'redeem', orderId: o.id, points: Number(o.redeemedPoints), state: 'done', ts: Date.now(), note: 'Redeemed on ' + o.id + ' (restored)' }); changed = true; }
+  });
+  if(changed) saveWallet(w);
 }
 
 // SESSION RESTORE ON REFRESH
