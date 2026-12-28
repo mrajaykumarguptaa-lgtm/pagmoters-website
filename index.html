@@ -13065,7 +13065,7 @@ function renderInvoiceAdmin() {
   const c = invoiceCfg();
   const f = (id, label, val, ph) => `<label style="font-size:12px;font-weight:700;color:#475569">${label}<input id="inv_${id}" value="${esc(val || '')}" placeholder="${esc(ph || '')}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>`;
   const recent = orders.slice(0, 8).map(o => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(o.invoiceNo || invoiceNumberFor(o.id))}</b> <small>${esc(o.id)} · ${esc(o.customerName || '')}</small></div><div style="display:flex;gap:4px"><button class="master-btn green" onclick="downloadInvoice('${esc(o.id)}')">⬇</button><button class="master-btn" onclick="printInvoice('${esc(o.id)}')">🖨</button></div></div>`).join('') || '<small>Abhi koi order nahi.</small>';
-  box.innerHTML = `<div class="prof-box"><b>Shop details (bill par dikhenge)</b>
+  box.innerHTML = invAssetsStatusHtml() + `<div class="prof-box"><b>Shop details (bill par dikhenge)</b>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
       ${f('shopName', 'Shop / brand naam', c.shopName)}${f('tagline', 'Tagline', c.tagline)}
       ${f('address', 'Address', c.address)}${f('phone', 'Phone', c.phone, '9XXXXXXXXX')}
@@ -13896,6 +13896,23 @@ function walletReconcileRedeems(phone) {
     if(!has) { acc.entries.push({ type: 'redeem', orderId: o.id, points: Number(o.redeemedPoints), state: 'done', ts: Date.now(), note: 'Redeemed on ' + o.id + ' (restored)' }); changed = true; }
   });
   if(changed) saveWallet(w);
+}
+
+// ==========================================
+// 🧾 BILL ASSETS STATUS (Master): signature / stamp / logo on this device + push to cloud
+// Bills are made live from these settings, so once they reach a device, every bill (old and new) shows them.
+// ==========================================
+function invAssetsStatusHtml() {
+  const c = invoiceCfg();
+  const chip = (ok, label) => `<span style="display:inline-block;margin:2px 4px 2px 0;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:${ok ? '#dcfce7' : '#fee2e2'};color:${ok ? '#166534' : '#991b1b'}">${ok ? '✓' : '✗'} ${label}</span>`;
+  return `<div class="prof-box" style="border-color:#16a34a"><b>🖋️ Bill par kya dikh raha hai (is device par)</b><div style="margin-top:6px">${chip(!!c.signature, 'Signature')}${chip(!!c.stamp, 'Stamp')}${chip(!!c.logo, 'Logo')}</div>
+    <small style="display:block;color:#64748b">Customer ke device par bhi ye dikhne ke liye Cloud Sync ON hona chahiye. Naya bill aur purane bills dono isi se update hote hain.</small>
+    <button class="master-btn green" style="margin-top:8px" onclick="invPushAssets()">☁️ Bill settings abhi cloud par bhejein</button></div>`;
+}
+function invPushAssets() {
+  if(!isMaster()) return;
+  try { if(typeof pagSyncLocalChange === 'function') pagSyncLocalChange('pag_invoice_cfg'); } catch(e) {}
+  showToast('Bill settings cloud par bhej di gayi (Cloud Sync ON ho to).', 'success');
 }
 
 // SESSION RESTORE ON REFRESH
