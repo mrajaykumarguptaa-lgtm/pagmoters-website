@@ -14546,6 +14546,53 @@ function restoreUiState() {
 setInterval(saveUiState, 1000);
 window.addEventListener('beforeunload', saveUiState);
 
+// ==========================================
+// 🧾 BILLING LOGIN + CREATE buttons, right beside the customer Login button (header, mobile + PC)
+// ==========================================
+function openBswCreate() {
+  let o = document.getElementById('bswCreateModal');
+  if(!o) { o = document.createElement('div'); o.id = 'bswCreateModal'; o.className = 'overlay'; o.style.zIndex = '99994'; document.body.appendChild(o); }
+  o.innerHTML = `<div class="modal-track" style="max-width:400px;width:94%;max-height:92vh;overflow:auto;background:#10181F;color:#F8FAFC;border:1px solid rgba(251,191,36,.4);border-radius:18px;padding:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">🧾 Billing account banayein</h3><button type="button" class="btn-close" onclick="document.getElementById('bswCreateModal').style.display='none'">✕</button></div>
+    <p style="margin:0 0 10px;font-size:12px;color:#94A3B8">Mobile hi login ID hoga. Licence approve hone ke baad aap login kar sakenge. Licence ke liye "Buy" karein.</p>
+    <div style="display:grid;gap:8px">
+      <input id="bc2_name" placeholder="Aapka naam" style="padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#0B1217;color:#F8FAFC">
+      <input id="bc2_mob" placeholder="Mobile (login ID, 10 digit)" inputmode="numeric" maxlength="10" style="padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#0B1217;color:#F8FAFC">
+      <input id="bc2_pass" type="password" placeholder="Password banayein (min 4)" style="padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#0B1217;color:#F8FAFC">
+      <input id="bc2_pass2" type="password" placeholder="Password dobara" style="padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#0B1217;color:#F8FAFC">
+      <button type="button" onclick="bswCreateSubmit()" style="border:0;border-radius:12px;padding:12px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">Account banayein ›</button>
+      <button type="button" onclick="document.getElementById('bswCreateModal').style.display='none';openBillSwModal()" style="border:1px solid rgba(251,191,36,.5);border-radius:12px;padding:10px;font-weight:700;background:transparent;color:#FBBF24;cursor:pointer">Pehle Billing Software dekhein / Buy</button>
+      <div style="text-align:center;font-size:12px;color:#94A3B8">Account hai? <a href="javascript:void(0)" onclick="document.getElementById('bswCreateModal').style.display='none';openBswLogin()" style="color:#FBBF24;font-weight:700">Billing login</a></div>
+    </div></div>`;
+  o.style.display = 'flex';
+}
+function bswCreateSubmit() {
+  const name = (document.getElementById('bc2_name').value || '').trim();
+  const mob = cleanPhone(document.getElementById('bc2_mob').value || '');
+  const p1 = document.getElementById('bc2_pass').value || '', p2 = document.getElementById('bc2_pass2').value || '';
+  if(name.length < 2) return showToast('Naam daalein.', 'error');
+  if(!/^[6-9][0-9]{9}$/.test(mob)) return showToast('Sahi 10 digit mobile daalein.', 'error');
+  if(p1.length < 4) return showToast('Password kam se kam 4 character.', 'error');
+  if(p1 !== p2) return showToast('Dono password same nahi hain.', 'error');
+  const ex = bswAccounts().find(a => a.phone === mob);
+  if(ex) return showToast('Is mobile ka account pehle se hai. Login karein.', 'error');
+  bswEnsureAccount(mob, name, p1);
+  showToast('Account ban gaya. Licence approve hone par login kar sakte hain.', 'success');
+  document.getElementById('bswCreateModal').style.display = 'none';
+}
+function ensureBswHeaderButtons() {
+  const login = document.querySelector('#authHeaderContainer .btn-login-main') || document.querySelector('.btn-login-main');
+  if(!login || document.getElementById('bswHdrLogin')) return;
+  const mk = (id, text, fn, gold) => { const b = document.createElement('button'); b.id = id; b.type = 'button'; b.className = 'btn-nav'; b.textContent = text; b.onclick = fn;
+    b.style.cssText = 'border-radius:10px;font-weight:800;white-space:nowrap;' + (gold ? 'background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;border:0' : 'background:#0b1a16;color:#FBBF24;border:1px solid rgba(251,191,36,.5)'); return b; };
+  const bl = mk('bswHdrLogin', '🧾 Billing Login', openBswLogin, false);
+  const bc = mk('bswHdrCreate', '🧾 Billing Create', openBswCreate, true);
+  login.parentNode.insertBefore(bl, login.nextSibling);
+  login.parentNode.insertBefore(bc, bl.nextSibling);
+}
+setInterval(() => { try { ensureBswHeaderButtons(); } catch(e) {} }, 1200);
+document.addEventListener('DOMContentLoaded', ensureBswHeaderButtons);
+
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
   try { swapCartForUser(); } catch(e) {}
