@@ -3672,6 +3672,7 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
   <!-- 3. RIGHT SIDEBAR WIDGETS -->
   <aside class="right-sidebar">
       <div id="plusChatSideCard" class="widget-box" style="border:1px solid rgba(16,185,129,.4);border-radius:16px;padding:14px;margin-bottom:14px;background:#10181F"><div style="font-weight:800;color:#F8FAFC">💬 Plus Member Chat</div><div style="font-size:12px;color:#94A3B8;margin:4px 0 10px">Members ki chat — sab padh sakte hain</div><button type="button" onclick="openPlusChatModal()" style="width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;background:#10B981;color:#04130a;cursor:pointer">Chat kholein ›</button></div>
+      <div id="billSwSideCard" class="widget-box" style="border:1px solid rgba(251,191,36,.45);border-radius:16px;padding:14px;margin-bottom:14px;background:#10181F;display:none"><div style="font-weight:800;color:#F8FAFC">🧾 Billing Software</div><div id="billSwSideText" style="font-size:12px;color:#94A3B8;margin:4px 0 10px">Apne shop ke liye billing software</div><button type="button" onclick="openBillSwModal()" style="width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">Buy Billing Software ›</button></div>
       <div id="plusSideCard" class="widget-box" style="border:1px solid rgba(16,185,129,.4);border-radius:16px;padding:14px;margin-bottom:14px;background:#10181F"><div style="font-weight:800;color:#F8FAFC">⭐ PAG Plus</div><div style="font-size:12px;color:#94A3B8;margin:4px 0 10px">Member perks aur membership dekhein</div><button type="button" onclick="openPlusModal()" style="width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">Plus details ›</button></div>
     <div class="widget-box">
       <h4><span>💬</span> Need Urgent EV Part?</h4>
@@ -4100,6 +4101,7 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
       <button class="admin-tab-btn" id="btnTabMail" onclick="switchAdminTab('mail')">📧 Mail (Inbox / Send)</button>
       <button class="admin-tab-btn" id="btnTabMaster" onclick="switchAdminTab('master')" style="display:none;background:#fef3c7;border-color:#d97706;">👑 Master Control</button>
       <button class="admin-tab-btn" id="btnTabSecurity" onclick="switchAdminTab('security')" style="display:none;background:#fee2e2;border-color:#dc2626;">🔒 Login Security</button>
+      <button class="admin-tab-btn" id="btnTabBillSw" onclick="switchAdminTab('billsw')" style="display:none;background:#fef3c7;border-color:#b8912f;">🧾 Billing SW</button>
       <button class="admin-tab-btn" id="btnTabPoints" onclick="switchAdminTab('points')" style="display:none;background:#dcfce7;border-color:#16a34a;">⭐ Points</button>
       <button class="admin-tab-btn" id="btnTabInvoice" onclick="switchAdminTab('invoice')" style="display:none;background:#fef3c7;border-color:#b8912f;">🧾 Invoice</button>
       <button class="admin-tab-btn" id="btnTabAccess" onclick="switchAdminTab('access')" style="display:none;background:#fef9c3;border-color:#ca8a04;">👥 Access</button>
@@ -4117,6 +4119,12 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
         <span id="adminOrdersCountBadge">0 Orders</span>
       </div>
       <div id="adminMailboxContainer"></div>
+    </div>
+
+    <!-- 🧾 BILLING SOFTWARE (Master: sell control) -->
+    <div id="adminBillSwSection" class="mailbox-card" style="display:none;padding:14px;">
+      <div class="mailbox-header" style="background:#fff;padding:0 0 10px 0;"><span><b>🧾 Billing software — side card control</b></span></div>
+      <div id="adminBillSwBody"></div>
     </div>
 
     <!-- ⭐ POINTS (Master: bonus, deduct, refund) -->
@@ -12312,7 +12320,7 @@ function tabAllowed(tab) { if(isMaster()) return true; const tm = currentTeamMem
 function openAdminPortal(role = "Super Admin") {
   _openAdminPortalOld(role);
   const master = isMaster();
-  ['btnTabAccess','btnTabPlus','btnTabInvoice','btnTabPoints'].forEach(id => { const b = document.getElementById(id); if(b) b.style.display = master ? 'inline-block' : 'none'; });
+  ['btnTabAccess','btnTabPlus','btnTabInvoice','btnTabPoints','btnTabBillSw'].forEach(id => { const b = document.getElementById(id); if(b) b.style.display = master ? 'inline-block' : 'none'; });
   const tm = currentTeamMember();
   if(!master && tm && tm.access) {
     Object.keys(ACCESS_BTN).forEach(k => { const b = document.getElementById(ACCESS_BTN[k]); if(b && !['access','plus'].includes(k)) b.style.display = tm.access[k] !== false ? 'inline-block' : 'none'; });
@@ -12322,7 +12330,8 @@ function switchAdminTab(tab) {
   window._lastAdminTab = tab;
   if(!tabAllowed(tab)) { showToast('You do not have permission for this tab.', 'error'); return; }
   _switchAdminTabOld(tab);
-  const map = { dealers: 'adminDealersSection', access: 'adminAccessSection', plus: 'adminPlusSection', invoice: 'adminInvoiceSection', points: 'adminPointsSection' };
+  const map = { dealers: 'adminDealersSection', access: 'adminAccessSection', plus: 'adminPlusSection', invoice: 'adminInvoiceSection', points: 'adminPointsSection', billsw: 'adminBillSwSection' };
+  if(tab === 'billsw') renderBillSwAdmin();
   if(tab === 'invoice') renderInvoiceAdmin();
   if(tab === 'points') renderPointsAdmin();
   Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if(el) el.style.display = tab === k ? 'block' : 'none'; });
@@ -13915,6 +13924,71 @@ function invPushAssets() {
   showToast('Bill settings cloud par bhej di gayi (Cloud Sync ON ho to).', 'success');
 }
 
+// ==========================================
+// 🧾 BILLING SOFTWARE (sell card): Master controls on/off, title, price, features, buy link
+// ==========================================
+const BILLSW_KEY = 'pag_billsw_cfg';
+function billSwCfg() {
+  const def = { enabled: false, title: 'PAG Billing Software', price: '₹4,999 / year', tagline: 'Apni dukan ka bill, stock aur hisab ek jagah.',
+    features: ['GST invoice + serial number', 'Stock aur product management', 'Customer aur payment record', 'Mobile aur PC dono par chalega'],
+    buyLink: '', buyText: 'Buy Now', note: 'Buy karne ke liye Chat Bot se sampark karein.' };
+  try { return Object.assign(def, JSON.parse(localStorage.getItem(BILLSW_KEY)) || {}); } catch(e) { return def; }
+}
+function renderBillSwSide() {
+  const card = document.getElementById('billSwSideCard'); if(!card) return;
+  const c = billSwCfg();
+  card.style.display = c.enabled ? 'block' : 'none';
+  const t = document.getElementById('billSwSideText'); if(t) t.textContent = c.tagline;
+}
+function openBillSwModal() {
+  const c = billSwCfg(); if(!c.enabled) return;
+  let o = document.getElementById('billSwModal');
+  if(!o) { o = document.createElement('div'); o.id = 'billSwModal'; o.className = 'overlay'; o.style.zIndex = '99991'; document.body.appendChild(o); }
+  const feats = (c.features || []).map(f => `<li style="margin:4px 0">✓ ${esc(f)}</li>`).join('');
+  const link = (c.buyLink || '').trim();
+  o.innerHTML = `<div class="modal-track" style="max-width:460px;width:94%;background:#10181F;color:#F8FAFC;border:1px solid rgba(251,191,36,.4);border-radius:18px;padding:0">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.08)"><h3 style="margin:0">🧾 ${esc(c.title)}</h3><button type="button" class="btn-close" onclick="document.getElementById('billSwModal').style.display='none'">✕</button></div>
+    <div style="padding:16px 18px"><p style="margin:0 0 8px;color:#cbd5e1">${esc(c.tagline)}</p>
+      <div style="font-size:20px;font-weight:900;color:#FBBF24;margin-bottom:8px">${esc(c.price)}</div>
+      <ul style="margin:0 0 12px 4px;padding:0;list-style:none;font-size:13px;color:#e2e8f0">${feats}</ul>
+      ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;border-radius:12px;padding:12px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12">${esc(c.buyText || 'Buy Now')} ›</a>` : `<div style="text-align:center;border-radius:12px;padding:12px;font-weight:700;background:#16222B;color:#FBBF24">${esc(c.note)}</div>`}
+      <small style="display:block;margin-top:8px;color:#64748b;text-align:center">${esc(c.note)}</small></div></div>`;
+  o.style.display = 'flex';
+}
+function renderBillSwAdmin() {
+  const box = document.getElementById('adminBillSwBody'); if(!box || !isMaster()) return;
+  const c = billSwCfg();
+  box.innerHTML = `<div class="prof-box"><b>Side card dikhana hai?</b>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:700"><input id="bsw_on" type="checkbox" ${c.enabled ? 'checked' : ''} style="width:auto"> Customer portal ki side par "Buy Billing Software" card dikhayein</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+      <label style="font-size:12px;font-weight:700">Title<input id="bsw_title" value="${esc(c.title)}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>
+      <label style="font-size:12px;font-weight:700">Price (text)<input id="bsw_price" value="${esc(c.price)}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>
+      <label style="font-size:12px;font-weight:700;grid-column:1/-1">Tagline (side card par)<input id="bsw_tag" value="${esc(c.tagline)}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>
+      <label style="font-size:12px;font-weight:700;grid-column:1/-1">Features (ek line me ek)<textarea id="bsw_feat" rows="4" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400">${esc((c.features || []).join('\n'))}</textarea></label>
+      <label style="font-size:12px;font-weight:700">Buy link (optional, https://...)<input id="bsw_link" value="${esc(c.buyLink)}" placeholder="https://wa.me/91XXXXXXXXXX?text=Billing" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>
+      <label style="font-size:12px;font-weight:700">Button text<input id="bsw_btn" value="${esc(c.buyText)}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>
+      <label style="font-size:12px;font-weight:700;grid-column:1/-1">Note (link na ho to ye dikhega)<input id="bsw_note" value="${esc(c.note)}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>
+    </div>
+    <button class="master-btn green" style="margin-top:10px" onclick="saveBillSwAdmin()">Save karein</button>
+    <small style="display:block;margin-top:6px;color:#64748b">Link https:// se shuru hona chahiye. Save karte hi customer ki side par badlav dikhega.</small></div>`;
+}
+function saveBillSwAdmin() {
+  if(!isMaster()) return;
+  const link = (document.getElementById('bsw_link').value || '').trim();
+  if(link && !/^https:\/\//i.test(link)) return showToast('Buy link https:// se shuru hona chahiye.', 'error');
+  const cfg = {
+    enabled: !!document.getElementById('bsw_on').checked,
+    title: document.getElementById('bsw_title').value.trim() || 'PAG Billing Software',
+    price: document.getElementById('bsw_price').value.trim(),
+    tagline: document.getElementById('bsw_tag').value.trim(),
+    features: document.getElementById('bsw_feat').value.split('\n').map(x => x.trim()).filter(Boolean),
+    buyLink: link, buyText: document.getElementById('bsw_btn').value.trim() || 'Buy Now',
+    note: document.getElementById('bsw_note').value.trim()
+  };
+  try { localStorage.setItem(BILLSW_KEY, JSON.stringify(cfg)); } catch(e) { return showToast('Save nahi hua.', 'error'); }
+  showToast('Billing software settings save ho gayi.', 'success'); renderBillSwSide();
+}
+
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
   try { swapCartForUser(); } catch(e) {}
@@ -13929,7 +14003,7 @@ window.addEventListener('DOMContentLoaded', () => {
   ['mailViewModalOverlay','orderDetailsModalOverlay','masterEditOverlay','editProductModalOverlay'].forEach(id=>{ const el=document.getElementById(id); if(el && el.parentElement!==document.body) document.body.appendChild(el); });
   startReviewPopupTimer();
   setTimeout(checkNoticePopups, 2200);
-  renderPlusBox(); renderPlusChat();
+  renderPlusBox(); renderPlusChat(); renderBillSwSide();
   setInterval(renderPlusChat, 4000);
   try { confirmDeliveredPoints(); } catch(e) {}
   compactStoredOrders();
