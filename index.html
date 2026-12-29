@@ -14262,6 +14262,7 @@ function openBswDash() {
   d.style.display = 'block'; bswDashRender('new');
 }
 function bswDashRender(tab) {
+  window._bswTab = tab;
   const d = document.getElementById('bswDash'); if(!d) return;
   const me = localStorage.getItem(BSW_SESSION_KEY); const acc = bswAccounts().find(a => a.phone === me);
   if(!acc) return bswLogout();
@@ -14398,6 +14399,7 @@ function nbPickerHtml(q) {
 }
 function nbSearch(v) { const el = document.getElementById('nb_picker'); if(el) el.innerHTML = nbPickerHtml(v); }
 function bswDashRender(tab) {
+  window._bswTab = tab;
   const d = document.getElementById('bswDash'); if(!d) return;
   const me = localStorage.getItem(BSW_SESSION_KEY); const acc = bswAccounts().find(a => a.phone === me);
   if(!acc) return bswLogout();
@@ -14499,6 +14501,50 @@ function bswProdAddUi() {
   bswProdAdd({ name, price, rate: Number(document.getElementById('pd_rate').value) || 0, sku: document.getElementById('pd_sku').value.trim(), photo: _bswProdPhoto });
   _bswProdPhoto = ''; showToast('Product add ho gaya.', 'success'); bswDashRender('products');
 }
+
+// ==========================================
+// 🔁 SCREEN MEMORY (all screens): refresh brings back the exact screen you were on
+// (billing dashboard + its tab, billing popup/login, Plus, Plus chat, invoices, Master assistant, Master dealer view)
+// ==========================================
+function uiVis(id, disp) { const e = document.getElementById(id); return !!(e && e.style.display && e.style.display !== 'none' && (!disp || e.style.display === disp)); }
+function saveUiState() {
+  const st = {
+    portal: isOpenEl('adminPanelModal'), tab: window._lastAdminTab || 'orders', md: MD_PHONE || '',
+    mdOpen: isOpenEl('dealerDetailOverlay'), dd: isOpenEl('dealerDashOverlay'), ddTab: DD_TAB || 'orders',
+    bsw: uiVis('bswDash', 'block') ? (window._bswTab || 'new') : '', bswSess: localStorage.getItem(BSW_SESSION_KEY) || '',
+    billSw: uiVis('billSwModal'), bswLogin: uiVis('bswLoginModal'),
+    plus: uiVis('plusModal'), plusChat: uiVis('plusChatModal'), plusChatAll: !!window._pcAll,
+    inv: uiVis('invoicesOverlay'), bot: uiVis('masterBot')
+  };
+  try { localStorage.setItem(UI_KEY, JSON.stringify(st)); } catch(e) {}
+}
+function restoreUiState() {
+  if(localStorage.getItem('pag_master_backup')) showBackBar();
+  let st = {}; try { st = JSON.parse(localStorage.getItem(UI_KEY)) || {}; } catch(e) {}
+  if(currentUser) {
+    if(currentUser.isAdmin) {
+      if(st.portal) {
+        openAdminPortal(currentUser.role || 'Super Admin');
+        if(st.tab && tabAllowed(st.tab)) switchAdminTab(st.tab);
+        if(st.mdOpen && st.md && isMaster()) masterOpenDealer(st.md);
+      } else if(currentUser.role === 'Master Admin') enterMasterEditor();
+      else openAdminPortal(currentUser.role || 'Super Admin');
+    }
+    if(currentUser.isDealer && st.dd) { openDealerDash(); if(st.ddTab) renderDealerDash(st.ddTab); }
+  }
+  // billing app and popups
+  try {
+    if(st.bsw && st.bswSess && localStorage.getItem(BSW_SESSION_KEY) === st.bswSess) { openBswDash(); bswDashRender(st.bsw); }
+    if(st.billSw) openBillSwModal();
+    if(st.bswLogin) openBswLogin();
+    if(st.plus && currentUser && !currentUser.isAdmin) openPlusModal();
+    if(st.plusChat && currentUser && !currentUser.isAdmin) openPlusChatModal(st.plusChatAll);
+    if(st.inv && currentUser && !currentUser.isAdmin) openInvoicesModal();
+    if(st.bot && isMaster()) openMasterAssistant();
+  } catch(e) {}
+}
+setInterval(saveUiState, 1000);
+window.addEventListener('beforeunload', saveUiState);
 
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
