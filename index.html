@@ -4712,6 +4712,8 @@ const SYNC_LISTS = {
 };
 const SYNC_MAPS = { pag_login_guard: 'guard' };
 const SYNC_VALUES = {
+  pag_billsw_codes: { node: 'bswCodes' },
+  pag_billsw_orders: { node: 'bswOrders' },
   pag_billsw_cfg: { node: 'billSw' },
   pag_invoice_cfg: { node: 'invoiceCfg' },
   pag_pay_cfg: { node: 'payCfg' },
@@ -13931,7 +13933,7 @@ function invPushAssets() {
 // ==========================================
 const BILLSW_KEY = 'pag_billsw_cfg';
 function billSwCfg() {
-  const def = { enabled: false, title: 'PAG Billing Software', price: '₹4,999 / year', tagline: 'Apni dukan ka bill, stock aur hisab ek jagah.',
+  const def = { enabled: false, buyOn: true, priceNum: 4999, title: 'PAG Billing Software', price: '₹4,999 / year', tagline: 'Apni dukan ka bill, stock aur hisab ek jagah.',
     features: ['GST invoice + serial number', 'Stock aur product management', 'Customer aur payment record', 'Mobile aur PC dono par chalega'],
     buyLink: '', buyText: 'Buy Now', note: 'Buy karne ke liye Chat Bot se sampark karein.' };
   try { return Object.assign(def, JSON.parse(localStorage.getItem(BILLSW_KEY)) || {}); } catch(e) { return def; }
@@ -13989,6 +13991,163 @@ function saveBillSwAdmin() {
   };
   try { localStorage.setItem(BILLSW_KEY, JSON.stringify(cfg)); } catch(e) { return showToast('Save nahi hua.', 'error'); }
   showToast('Billing software settings save ho gayi.', 'success'); renderBillSwSide();
+}
+
+// ==========================================
+// 🧾 BILLING SOFTWARE SALES: buy inside the popup (code + UPI QR + UTR), Master controls price, codes, requests
+// ==========================================
+const BSW_CODES_KEY = 'pag_billsw_codes', BSW_ORDERS_KEY = 'pag_billsw_orders';
+function bswList(k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch(e) { return []; } }
+function bswSave(k, a) { try { localStorage.setItem(k, JSON.stringify(a)); } catch(e) { showToast('Storage bhar gaya.', 'error'); } }
+function bswPrice() { return Math.max(0, Number(billSwCfg().priceNum) || 0); }
+function bswCodeCheck(code) {
+  const c = String(code || '').trim().toUpperCase(); if(!c) return { ok: true, none: true };
+  const x = bswList(BSW_CODES_KEY).find(z => z.code === c);
+  if(!x) return { ok: false, msg: 'Code galat hai.' };
+  if(!x.active) return { ok: false, msg: 'Ye code band hai.' };
+  if(x.expires && Date.now() > new Date(x.expires).getTime() + 86400000) return { ok: false, msg: 'Code expire ho gaya.' };
+  if(x.maxUses && (Number(x.uses) || 0) >= Number(x.maxUses)) return { ok: false, msg: 'Code ki limit khatam ho gayi.' };
+  return { ok: true, code: x };
+}
+function bswFinal(code) {
+  const base = bswPrice(); const r = bswCodeCheck(code);
+  if(!r.ok) return { amount: base, disc: 0, ok: false, msg: r.msg };
+  if(r.none || !r.code) return { amount: base, disc: 0, ok: true, msg: '' };
+  const x = r.code; let d = x.type === 'pct' ? Math.round(base * (Number(x.value) || 0) / 100) : (Number(x.value) || 0);
+  d = Math.min(base, Math.max(0, d));
+  return { amount: base - d, disc: d, ok: true, msg: '🎟️ Code laga: ₹' + d + ' off' };
+}
+function bswCodeAdd() {
+  if(!isMaster()) return;
+  const code = (document.getElementById('bc_code').value || '').trim().toUpperCase();
+  const type = document.getElementById('bc_type').value;
+  const value = Number(document.getElementById('bc_value').value);
+  const maxUses = Number(document.getElementById('bc_max').value) || 0;
+  const expires = document.getElementById('bc_exp').value || '';
+  if(!/^[A-Z0-9]{4,20}$/.test(code)) return showToast('Code 4-20 letters/numbers ka ho (jaise PAG2026).', 'error');
+  if(!(value > 0)) return showToast('Discount value 0 se zyada daalein.', 'error');
+  if(type === 'pct' && value > 100) return showToast('Percent 100 se zyada nahi ho sakta.', 'error');
+  const list = bswList(BSW_CODES_KEY);
+  if(list.some(x => x.code === code)) return showToast('Ye code pehle se hai.', 'error');
+  list.push({ code, type, value, maxUses, expires, uses: 0, active: true, created: Date.now() });
+  bswSave(BSW_CODES_KEY, list); showToast('Code ban gaya: ' + code, 'success'); renderBillSwAdmin();
+}
+function bswCodeToggle(code) { if(!isMaster()) return; const l = bswList(BSW_CODES_KEY); const x = l.find(z => z.code === code); if(x) { x.active = !x.active; bswSave(BSW_CODES_KEY, l); renderBillSwAdmin(); } }
+function bswCodeDelete(code) { if(!isMaster()) return; if(!confirm('Code ' + code + ' delete karein?')) return; bswSave(BSW_CODES_KEY, bswList(BSW_CODES_KEY).filter(z => z.code !== code)); renderBillSwAdmin(); }
+function bswSubmit() {
+  const name = (document.getElementById('bsw_name').value || '').trim();
+  const mob = cleanPhone(document.getElementById('bsw_mob').value || '');
+  const code = (document.getElementById('bsw_code').value || '').trim().toUpperCase();
+  const utr = (document.getElementById('bsw_utr').value || '').trim();
+  const f = bswFinal(code);
+  if(name.length < 2) return showToast('Apna naam daalein.', 'error');
+  if(!/^[6-9][0-9]{9}$/.test(mob)) return showToast('Sahi 10 digit mobile daalein.', 'error');
+  if(!f.ok) return showToast(f.msg, 'error');
+  if(f.amount > 0 && utr.length < 6) return showToast('Payment ka UTR / reference number daalein.', 'error');
+  const orders = bswList(BSW_ORDERS_KEY);
+  if(orders.some(o => o.phone === mob && o.status === 'pending' && Date.now() - o.ts < 3600000)) return showToast('Aapki request pehle se pending hai. Master verify karega.', 'error');
+  const id = 'BSW-' + Date.now().toString(36).toUpperCase();
+  const codeOk = code && bswCodeCheck(code).code;
+  if(codeOk) { const l = bswList(BSW_CODES_KEY); const x = l.find(z => z.code === code); if(x) { x.uses = (Number(x.uses) || 0) + 1; bswSave(BSW_CODES_KEY, l); } }
+  orders.unshift({ id, name, phone: mob, amount: f.amount, base: bswPrice(), disc: f.disc, code: codeOk ? code : '', utr, status: f.amount === 0 ? 'paid' : 'pending', ts: Date.now() });
+  bswSave(BSW_ORDERS_KEY, orders);
+  showToast(f.amount === 0 ? 'Licence request mil gayi (free). Master confirm karega.' : 'Payment request bhej di. Master verify karke approve karega.', 'success');
+  const m = document.getElementById('billSwModal'); if(m) m.style.display = 'none';
+}
+function bswDecide(id, act) {
+  if(!isMaster()) return;
+  const orders = bswList(BSW_ORDERS_KEY); const o = orders.find(x => x.id === id); if(!o) return;
+  if(o.status !== 'pending' && o.status !== 'paid') return;
+  if(act === 'reject') {
+    if(o.code) { const l = bswList(BSW_CODES_KEY); const x = l.find(z => z.code === o.code); if(x && x.uses > 0) { x.uses--; bswSave(BSW_CODES_KEY, l); } }
+    o.status = 'rejected';
+  } else o.status = 'approved';
+  bswSave(BSW_ORDERS_KEY, orders);
+  addPopup({ id: 'bsw_' + id + '_' + Date.now(), target: 'customer:' + o.phone, title: act === 'reject' ? '🧾 Billing software request' : '🧾 Billing software licence', body: act === 'reject' ? 'Aapki payment verify nahi hui. Dobara try karein ya Chat Bot se poochein.' : 'Aapki billing software licence approve ho gayi hai. Setup ke liye Chat Bot se sampark karein.', action: null });
+  showToast(act === 'reject' ? 'Request reject.' : 'Licence approve.', 'success'); renderBillSwAdmin();
+}
+function bswQrRefresh() {
+  const box = document.getElementById('bswQr'); if(!box) return;
+  const f = bswFinal((document.getElementById('bsw_code') || {}).value || '');
+  const cfg = payCfg();
+  const key = f.amount + '|' + cfg.upi + '|' + f.ok;
+  if(box.dataset.key === key) return; box.dataset.key = key;
+  if(!f.ok) { box.innerHTML = `<small style="color:#fca5a5">${esc(f.msg)}</small>`; return; }
+  if(f.amount === 0) { box.innerHTML = '<div style="color:#86efac;font-weight:700">🎉 Ye code se free hai. Neeche Request bhejein.</div>'; return; }
+  let img = '';
+  try { const q = qrcode(0, 'M'); q.addData('upi://pay?pa=' + encodeURIComponent(cfg.upi) + '&pn=' + encodeURIComponent(cfg.payee) + '&am=' + f.amount.toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Billing software')); q.make(); img = q.createDataURL(5, 6); } catch(e) {}
+  box.innerHTML = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:12px;padding:8px;color:#111">${img ? `<img src="${img}" alt="UPI QR" style="width:130px;height:130px">` : ''}<div style="font-size:12px"><b>Pay: ₹${f.amount.toLocaleString('en-IN')}</b><br>UPI: ${esc(cfg.upi)}<br>${f.msg ? esc(f.msg) : ''}</div></div>`;
+}
+function bswBuyBlock() {
+  const c = billSwCfg(); if(!c.buyOn) return `<div style="text-align:center;padding:10px;border-radius:12px;background:#16222B;color:#94A3B8;font-size:13px">${esc(c.note)}</div>`;
+  return `<div style="display:grid;gap:8px;margin-top:6px">
+    <input id="bsw_name" placeholder="Aapka naam" value="${esc((currentUser && currentUser.name) || '')}" style="padding:9px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#0B1217;color:#F8FAFC">
+    <input id="bsw_mob" placeholder="Mobile (10 digit)" inputmode="numeric" maxlength="10" value="${esc((currentUser && currentUser.phone) || '')}" style="padding:9px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#0B1217;color:#F8FAFC">
+    <div style="display:flex;gap:6px"><input id="bsw_code" placeholder="Redeem code (agar hai)" style="flex:1;padding:9px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#0B1217;color:#F8FAFC;text-transform:uppercase"><button type="button" onclick="bswQrRefresh()" style="border:0;border-radius:10px;padding:0 14px;font-weight:700;background:#16222B;color:#FBBF24;cursor:pointer">Apply</button></div>
+    <div id="bswQr"></div>
+    <input id="bsw_utr" placeholder="Payment UTR / reference number" style="padding:9px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#0B1217;color:#F8FAFC">
+    <button type="button" onclick="bswSubmit()" style="border:0;border-radius:12px;padding:12px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">Buy / Request bhejein ›</button>
+  </div>`;
+}
+function openBillSwModal() {
+  const c = billSwCfg(); if(!c.enabled) return;
+  let o = document.getElementById('billSwModal');
+  if(!o) { o = document.createElement('div'); o.id = 'billSwModal'; o.className = 'overlay'; o.style.zIndex = '99991'; document.body.appendChild(o); }
+  const feats = (c.features || []).map(f => `<li style="margin:4px 0">✓ ${esc(f)}</li>`).join('');
+  const priceLine = c.priceNum ? '₹' + Number(c.priceNum).toLocaleString('en-IN') : esc(c.price);
+  o.innerHTML = `<div class="modal-track" style="max-width:480px;width:94%;max-height:92vh;overflow:auto;background:#10181F;color:#F8FAFC;border:1px solid rgba(251,191,36,.4);border-radius:18px;padding:0">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.08)"><h3 style="margin:0">🧾 ${esc(c.title)}</h3><button type="button" class="btn-close" onclick="document.getElementById('billSwModal').style.display='none'">✕</button></div>
+    <div style="padding:16px 18px"><p style="margin:0 0 8px;color:#cbd5e1">${esc(c.tagline)}</p>
+      <div style="font-size:20px;font-weight:900;color:#FBBF24;margin-bottom:8px">${priceLine}${c.priceNum ? ' <small style="font-size:12px;color:#94A3B8">(' + esc(c.price) + ')</small>' : ''}</div>
+      <ul style="margin:0 0 12px 4px;padding:0;list-style:none;font-size:13px;color:#e2e8f0">${feats}</ul>
+      ${bswBuyBlock()}</div></div>`;
+  o.style.display = 'flex';
+  if(c.buyOn) setTimeout(bswQrRefresh, 50);
+}
+function renderBillSwAdmin() {
+  const box = document.getElementById('adminBillSwBody'); if(!box || !isMaster()) return;
+  const c = billSwCfg();
+  const codes = bswList(BSW_CODES_KEY);
+  const orders = bswList(BSW_ORDERS_KEY);
+  const codeRows = codes.map(x => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b style="font-family:monospace">${esc(x.code)}</b> <small>${x.type === 'pct' ? x.value + '% off' : '₹' + x.value + ' off'} · used ${x.uses || 0}${x.maxUses ? '/' + x.maxUses : ''}${x.expires ? ' · till ' + esc(x.expires) : ''}</small></div><div style="display:flex;gap:4px"><button class="master-btn" onclick="bswCodeToggle('${esc(x.code)}')">${x.active ? 'Band karein' : 'Chalu karein'}</button><button class="master-btn red" onclick="bswCodeDelete('${esc(x.code)}')">Delete</button></div></div>`).join('') || '<small>Abhi koi code nahi.</small>';
+  const orderRows = orders.slice(0, 30).map(o => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(o.name)}</b> <small>${esc(o.phone)} · ₹${o.amount}${o.code ? ' · code ' + esc(o.code) : ''} · UTR ${esc(o.utr || '-')}</small><br><small>${new Date(o.ts).toLocaleString('en-IN')} · <b>${esc(o.status)}</b></small></div>${o.status === 'pending' || o.status === 'paid' ? `<div style="display:flex;gap:4px"><button class="master-btn green" onclick="bswDecide('${esc(o.id)}','approve')">Approve</button><button class="master-btn red" onclick="bswDecide('${esc(o.id)}','reject')">Reject</button></div>` : ''}</div>`).join('') || '<small>Abhi koi request nahi.</small>';
+  box.innerHTML = `<div class="prof-box"><b>Side card & buy settings</b>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:700"><input id="bsw_on" type="checkbox" ${c.enabled ? 'checked' : ''} style="width:auto"> Side par card dikhayein</label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:700"><input id="bsw_buyon" type="checkbox" ${c.buyOn ? 'checked' : ''} style="width:auto"> Popup me buy option chalu rakhein</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+      <label style="font-size:12px;font-weight:700">Title<input id="bsw_title" value="${esc(c.title)}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>
+      <label style="font-size:12px;font-weight:700">Price (number, ₹) — buy isi se hoga<input id="bsw_pnum" type="number" min="0" value="${Number(c.priceNum) || 0}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>
+      <label style="font-size:12px;font-weight:700">Price (label, jaise "₹4,999 / year")<input id="bsw_price" value="${esc(c.price)}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>
+      <label style="font-size:12px;font-weight:700">Tagline<input id="bsw_tag" value="${esc(c.tagline)}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>
+      <label style="font-size:12px;font-weight:700;grid-column:1/-1">Features (ek line me ek)<textarea id="bsw_feat" rows="3" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400">${esc((c.features || []).join('\n'))}</textarea></label>
+      <label style="font-size:12px;font-weight:700;grid-column:1/-1">Note (buy band ho to)<input id="bsw_note" value="${esc(c.note)}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>
+    </div>
+    <button class="master-btn green" style="margin-top:10px" onclick="saveBillSwAdmin()">Settings save karein</button></div>
+    <div class="prof-box" style="margin-top:12px"><b>🎟️ Redeem codes banayein</b>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:6px;margin-top:8px;font-size:12px">
+        <input id="bc_code" placeholder="CODE (jaise PAG2026)" style="padding:7px;border:1px solid var(--line);border-radius:8px;text-transform:uppercase">
+        <select id="bc_type" style="padding:7px;border:1px solid var(--line);border-radius:8px"><option value="pct">% off</option><option value="flat">₹ flat off</option></select>
+        <input id="bc_value" type="number" min="1" placeholder="Value" style="padding:7px;border:1px solid var(--line);border-radius:8px">
+        <input id="bc_max" type="number" min="0" placeholder="Max use (0=unlimited)" style="padding:7px;border:1px solid var(--line);border-radius:8px">
+        <input id="bc_exp" type="date" style="padding:7px;border:1px solid var(--line);border-radius:8px">
+      </div>
+      <button class="master-btn green" style="margin-top:8px" onclick="bswCodeAdd()">Code banayein</button>
+      <div style="margin-top:8px">${codeRows}</div></div>
+    <div class="prof-box" style="margin-top:12px"><b>📥 Buy requests (approve / reject)</b><div style="margin-top:6px">${orderRows}</div></div>`;
+}
+function saveBillSwAdmin() {
+  if(!isMaster()) return;
+  const cfg = billSwCfg();
+  cfg.enabled = !!document.getElementById('bsw_on').checked;
+  cfg.buyOn = !!document.getElementById('bsw_buyon').checked;
+  cfg.title = document.getElementById('bsw_title').value.trim() || 'PAG Billing Software';
+  cfg.priceNum = Math.max(0, Number(document.getElementById('bsw_pnum').value) || 0);
+  cfg.price = document.getElementById('bsw_price').value.trim();
+  cfg.tagline = document.getElementById('bsw_tag').value.trim();
+  cfg.features = document.getElementById('bsw_feat').value.split('\n').map(x => x.trim()).filter(Boolean);
+  cfg.note = document.getElementById('bsw_note').value.trim();
+  try { localStorage.setItem(BILLSW_KEY, JSON.stringify(cfg)); } catch(e) { return showToast('Save nahi hua.', 'error'); }
+  showToast('Billing software settings save ho gayi.', 'success'); renderBillSwSide(); renderBillSwAdmin();
 }
 
 // SESSION RESTORE ON REFRESH
