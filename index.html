@@ -13607,6 +13607,7 @@ function autoRefreshIdle() {
   const ae = document.activeElement;
   if(ae && ['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)) return false;
   const open = [...document.querySelectorAll('.overlay')].some(o => o.style.display === 'flex' && o.getBoundingClientRect().width > 0);
+  const bd = document.getElementById('bswDash'); if(bd && bd.style.display === 'block') return false;  // never reload in the middle of a bill
   // a popup left open for a long time must not block the refresh forever
   return !open || (Date.now() - window._lastUi > 60000);
 }
@@ -14360,6 +14361,7 @@ function bswBillHtml(b) {
   .foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px;gap:20px}.foot img{max-height:64px}
   .terms{font-size:11px;color:#64748b;margin-top:18px;border-top:1px dashed #cbd5e1;padding-top:10px}
   @media print{body{background:#fff}.wrap{box-shadow:none;margin:0;border-radius:0}}
+  @media (max-width:640px){.wrap{margin:0;border-radius:0}.hero{flex-direction:column;padding:20px}.hero h1{font-size:22px}.body{padding:16px}.meta{grid-template-columns:1fr}.totals{width:100%}table{font-size:12px}th,td{padding:7px}.foot{flex-direction:column;align-items:flex-start}}
   </style></head><body><div class="wrap">
   <div class="hero"><div>${pr.logo ? `<img src="${pr.logo}" style="height:46px;background:#fff;border-radius:8px;padding:4px;margin-bottom:8px">` : ''}<h1>${esc(pr.shopName || 'Shop')}</h1><div class="sub">${esc(pr.tagline || '')}<br>${esc(pr.address || '')}${pr.shopPhone ? '<br>📞 ' + esc(pr.shopPhone) : ''}${pr.email ? ' · ✉ ' + esc(pr.email) : ''}${gst}</div></div>
   <div style="text-align:right"><span class="badge">TAX INVOICE</span><div style="margin-top:12px;font-size:13px"><b>${esc(b.no)}</b><br>${esc(b.date)}</div></div></div>
@@ -14448,7 +14450,31 @@ function bswDashRender(tab) {
   } else {
     body = `<div class="bsw-row" style="display:block"><b>${esc(acc.name || '')}</b> · ${esc(me)}<br><small style="color:#94A3B8">Shop: ${esc(pr.shopName || '(profile me daalein)')} · Products: ${bswProdList().length}</small></div>`;
   }
-  d.innerHTML = `<style>.bsw-in{padding:10px 12px;border:1px solid rgba(251,191,36,.25);border-radius:10px;background:#0b1a16;color:#F8FAFC;font:inherit}.bsw-btn{border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer}.bsw-btn.ghost{background:#16222B;color:#FBBF24}.bsw-btn.red{background:#7f1d1d;color:#fecaca}.bsw-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#10181F;border:1px solid rgba(16,185,129,.25);border-radius:14px;padding:12px 14px}</style>
+  d.innerHTML = `<style>.bsw-in{padding:10px 12px;border:1px solid rgba(251,191,36,.25);border-radius:10px;background:#0b1a16;color:#F8FAFC;font:inherit}.bsw-btn{border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer}.bsw-btn.ghost{background:#16222B;color:#FBBF24}.bsw-btn.red{background:#7f1d1d;color:#fecaca}.bsw-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#10181F;border:1px solid rgba(16,185,129,.25);border-radius:14px;padding:12px 14px}
+/* 📱 MOBILE: billing dashboard, products, bills and the buy popup fit a phone screen */
+@media (max-width:700px){
+  #bswDash{-webkit-overflow-scrolling:touch}
+  #bswDash [style*="grid-template-columns"]{grid-template-columns:1fr !important}
+  #bswDash [style*="grid-template-columns:repeat"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  #bswDash .bsw-in{width:100% !important;box-sizing:border-box;font-size:16px}
+  #bswDash .bsw-btn{padding:12px 14px;font-size:14px}
+  #bswDash > div:first-child{flex-direction:column;align-items:stretch !important;padding:12px 14px !important}
+  #bswDash > div:first-child > div:last-child{display:grid !important;grid-template-columns:1fr 1fr;gap:6px !important}
+  #bswDash > div:first-child > div:last-child > button{width:100%}
+  #bswDash > div:last-child{padding:14px !important}
+  #bswDash .bsw-row{flex-direction:column;align-items:stretch}
+  #bswDash .bsw-row > div:last-child{display:grid !important;grid-template-columns:1fr 1fr;gap:6px !important}
+  #bswDash .bsw-row > div:last-child > button{width:100%}
+  #nb_items > div{grid-template-columns:1fr 1fr !important}
+  #nb_items > div > input[data-k=name]{grid-column:1/-1}
+  #nb_items > div > input[data-k=serial]{grid-column:1/-1}
+  #nb_items > div > button{justify-self:end}
+  #nb_picker{grid-template-columns:1fr 1fr !important}
+  #bswDash #nb_total{font-size:17px}
+  #billSwModal .modal-track,#bswLoginModal .modal-track{width:94% !important;max-height:92vh;overflow:auto}
+  #bswLoginModal input,#billSwModal input{font-size:16px}
+}
+</style>
   <div style="position:sticky;top:0;background:#0a1214;border-bottom:1px solid rgba(16,185,129,.3);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;z-index:2">
     <div><b style="font-size:18px">🧾 Billing Software</b> <small style="color:#94A3B8">· ${esc(acc.name || '')} · ${bills.length} bills · total ₹${tot.toLocaleString('en-IN')}</small></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="bsw-btn ghost" onclick="bswDashRender('new')">+ Naya bill</button><button class="bsw-btn ghost" onclick="bswDashRender('products')">Products</button><button class="bsw-btn ghost" onclick="bswDashRender('profile')">Profile</button><button class="bsw-btn ghost" onclick="bswDashRender('bills')">Saare bills (${bills.length})</button><button class="bsw-btn red" onclick="bswLogout()">Logout</button></div></div>
