@@ -14286,7 +14286,7 @@ function bswDashRender(tab) {
   }
   d.innerHTML = `<style>.bsw-in{padding:10px 12px;border:1px solid rgba(251,191,36,.25);border-radius:10px;background:#0b1a16;color:#F8FAFC;font:inherit}.bsw-btn{border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer}.bsw-btn.ghost{background:#16222B;color:#FBBF24}.bsw-btn.red{background:#7f1d1d;color:#fecaca}.bsw-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#10181F;border:1px solid rgba(16,185,129,.25);border-radius:14px;padding:12px 14px}</style>
   <div style="position:sticky;top:0;background:#0a1214;border-bottom:1px solid rgba(16,185,129,.3);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;z-index:2">
-    <div><b style="font-size:18px">🧾 Billing Software</b> <small style="color:#94A3B8">· ${esc(acc.name || '')} · ${bills.length} bills · total ₹${tot.toLocaleString('en-IN')}</small></div>
+    <div><b style="font-size:18px">🧾 Billing Software</b> <small style="color:#94A3B8">· ${esc(acc.name || '')} · ${bills.length} bills · total ₹${tot.toLocaleString('en-IN')}</small> <small style="color:#475569">· build 2026-12-29-r2</small></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="bsw-btn ghost" onclick="bswDashRender('new')">+ Naya bill</button><button class="bsw-btn ghost" onclick="bswDashRender('bills')">Saare bills (${bills.length})</button><button class="bsw-btn ghost" onclick="bswDashRender('acc')">Account</button><button class="bsw-btn red" onclick="bswLogout()">Logout</button></div></div>
   <div style="padding:22px">${body}</div>`;
   if(tab === 'new') setTimeout(() => { const el = document.getElementById('nb_disc'); if(el) el.oninput = nbRecalc; const p = document.getElementById('nb_pay'); if(p) p.onchange = nbRecalc; }, 40);
@@ -14478,7 +14478,7 @@ function bswDashRender(tab) {
 }
 </style>
   <div style="position:sticky;top:0;background:#0a1214;border-bottom:1px solid rgba(16,185,129,.3);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;z-index:2">
-    <div><b style="font-size:18px">🧾 Billing Software</b> <small style="color:#94A3B8">· ${esc(acc.name || '')} · ${bills.length} bills · total ₹${tot.toLocaleString('en-IN')}</small></div>
+    <div><b style="font-size:18px">🧾 Billing Software</b> <small style="color:#94A3B8">· ${esc(acc.name || '')} · ${bills.length} bills · total ₹${tot.toLocaleString('en-IN')}</small> <small style="color:#475569">· build 2026-12-29-r2</small></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="bsw-btn ghost" onclick="bswDashRender('new')">+ Naya bill</button><button class="bsw-btn ghost" onclick="bswDashRender('products')">Products</button><button class="bsw-btn ghost" onclick="bswDashRender('profile')">Profile</button><button class="bsw-btn ghost" onclick="bswDashRender('bills')">Saare bills (${bills.length})</button><button class="bsw-btn red" onclick="bswLogout()">Logout</button></div></div>
   <div style="padding:22px">${body}</div>`;
 }
