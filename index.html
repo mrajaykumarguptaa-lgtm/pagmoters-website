@@ -4712,6 +4712,7 @@ const SYNC_LISTS = {
 };
 const SYNC_MAPS = { pag_login_guard: 'guard' };
 const SYNC_VALUES = {
+  pag_billsw_cfg: { node: 'billSw' },
   pag_invoice_cfg: { node: 'invoiceCfg' },
   pag_pay_cfg: { node: 'payCfg' },
   pag_wallet_db: { node: 'wallet' },
@@ -13113,7 +13114,7 @@ function invSave() {
 // 🔄 AUTO REFRESH: screens update by themselves when data changes (this device or cloud)
 // Skips while you are typing, so nothing you type gets wiped.
 // ==========================================
-const LIVE_KEYS = ['pag_catalog_db','pag_orders_db','pag_users_db','pag_dealers_db','pag_members_db','pag_popups_db','pag_plus_chat_db','pag_plus_chat_blocks','pag_team_db','pag_wallet_db'];
+const LIVE_KEYS = ['pag_billsw_cfg','pag_catalog_db','pag_orders_db','pag_users_db','pag_dealers_db','pag_members_db','pag_popups_db','pag_plus_chat_db','pag_plus_chat_blocks','pag_team_db','pag_wallet_db'];
 let _liveFp = {};
 function liveHash(str) { let h = 5381; for(let i = 0; i < str.length; i += 3) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return h + ':' + str.length; }
 function liveVisible(id) { const e = document.getElementById(id); return !!(e && e.style.display && e.style.display !== 'none'); }
@@ -13138,6 +13139,7 @@ function liveRefresh(changed) {
   }
   if(has('pag_members_db') || has('pag_popups_db')) { if(typeof checkNoticePopups === 'function') checkNoticePopups(); }
   if(has('pag_wallet_db') && typeof renderWalletBar === 'function') renderWalletBar();
+  if(has('pag_billsw_cfg') && typeof renderBillSwSide === 'function') renderBillSwSide();
 }
 function liveTick() {
   const ae = document.activeElement;
