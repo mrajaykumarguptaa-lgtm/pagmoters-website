@@ -14825,6 +14825,69 @@ renderBillSwAdmin = function() {
     <div id="bswAdmBillsBox" style="margin-top:10px"></div></div>`);
 };
 
+// ==========================================
+// 📊 BILLS → EXCEL: tick the bills you want (or select all), download only those, or download all in one Excel (CSV)
+// ==========================================
+window._bswSel = window._bswSel || {};
+function bswCsvRows(bills) {
+  const head = ['Bill No','Invoice Date','Customer Name','Customer Mobile','Customer Address','Payment Mode','Bill Discount','Bill Subtotal','Bill GST','Bill Total','Item Name','Serial No','Qty','Unit Price','GST %','Item Amount','Edited'];
+  const lines = [head.join(',')];
+  bills.forEach(b => {
+    const items = (b.items && b.items.length) ? b.items : [{ name: '', serials: [], qty: '', price: '', rate: '' }];
+    items.forEach(it => {
+      const amt = (Number(it.qty) || 0) * (Number(it.price) || 0);
+      lines.push([b.no, b.dateIso || b.date, b.customerName, b.customerPhone, b.customerAddress, b.paymentMode, b.disc || 0, b.sub, b.tax, b.total,
+        it.name, (it.serials || []).filter(Boolean).join(' | '), it.qty, it.price, it.rate, amt, b.edited ? 'yes' : 'no'].map(bswCsvCell).join(','));
+    });
+  });
+  return lines;
+}
+function bswExportBills(list, fname) {
+  if(!list.length) return showToast('Export karne ke liye bill chunein.', 'error');
+  const lines = bswCsvRows(list);
+  downloadText((fname || 'PAG_Billing_Bills') + '_' + new Date().toISOString().slice(0, 10) + '.csv', '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  showToast(list.length + ' bill(s) Excel me download hue.', 'success');
+}
+function bswExportCsv(owner) {
+  const me = owner || localStorage.getItem(BSW_SESSION_KEY);
+  const bills = bswList(BSW_BILLS_KEY).filter(b => b.owner === me).sort((a, b) => a.ts - b.ts);
+  bswExportBills(bills, 'PAG_Billing_All_Bills');
+}
+function bswExportSelected() {
+  const me = localStorage.getItem(BSW_SESSION_KEY);
+  const ids = Object.keys(window._bswSel).filter(k => window._bswSel[k]);
+  const bills = bswList(BSW_BILLS_KEY).filter(b => b.owner === me && ids.includes(b.id)).sort((a, b) => a.ts - b.ts);
+  if(!bills.length) return showToast('Pehle kuch bills chunein.', 'error');
+  bswExportBills(bills, 'PAG_Billing_Selected_Bills');
+}
+function bswSelAll(on) {
+  const me = localStorage.getItem(BSW_SESSION_KEY);
+  window._bswSel = {};
+  if(on) bswList(BSW_BILLS_KEY).filter(b => b.owner === me).forEach(b => { window._bswSel[b.id] = true; });
+  bswBillsToolbar();
+}
+function bswBillsToolbar() {
+  const d = document.getElementById('bswDash'); if(!d || window._bswTab !== 'bills') return;
+  const rows = [...d.querySelectorAll('.bsw-row')].filter(r => r.querySelector('button[onclick*="bswDownloadBill"]'));
+  if(!rows.length) return;
+  rows.forEach(r => {
+    const m = r.querySelector('button[onclick*="bswDownloadBill"]').getAttribute('onclick').match(/bswDownloadBill\('([^']+)'\)/);
+    if(!m) return; const id = m[1];
+    let cb = r.querySelector('input.bsw-sel');
+    if(!cb) { cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'bsw-sel'; cb.style.cssText = 'width:22px;height:22px;margin-right:8px;flex:0 0 auto;accent-color:#FBBF24'; r.insertBefore(cb, r.firstChild); cb.onchange = () => { window._bswSel[id] = cb.checked; bswBillsToolbar(); }; }
+    cb.checked = !!window._bswSel[id];
+  });
+  const n = Object.keys(window._bswSel).filter(k => window._bswSel[k]).length;
+  let bar = d.querySelector('#bswSelBar');
+  if(!bar) { bar = document.createElement('div'); bar.id = 'bswSelBar'; bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center'; const first = rows[0].parentNode; first.parentNode.insertBefore(bar, first); }
+  bar.innerHTML = `<button class="bsw-btn ghost" onclick="bswSelAll(${n < rows.length})">${n < rows.length ? '☑ Select all' : '☐ Sab hatayein'}</button>
+    <button class="bsw-btn" onclick="bswExportSelected()">📊 Selected (${n}) Excel me</button>
+    <button class="bsw-btn" onclick="bswExportCsv()">📊 Sare bills Excel me</button>
+    <small style="color:#94A3B8">${n} selected</small>`;
+}
+const _bswDashRenderV3 = bswDashRender;
+bswDashRender = function(tab) { _bswDashRenderV3(tab); try { if(tab === 'bills') bswBillsToolbar(); } catch(e) {} };
+
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
   try { swapCartForUser(); } catch(e) {}
