@@ -13938,7 +13938,7 @@ function invPushAssets() {
 // ==========================================
 const BILLSW_KEY = 'pag_billsw_cfg';
 function billSwCfg() {
-  const def = { enabled: false, buyOn: true, priceNum: 4999, title: 'PAG Billing Software', price: '₹4,999 / year', tagline: 'Apni dukan ka bill, stock aur hisab ek jagah.',
+  const def = { enabled: false, buyOn: true, priceNum: 29, title: 'PAG Billing Software', price: '₹29 / 30 days', tagline: 'Apni dukan ka bill, stock aur hisab ek jagah.',
     features: ['GST invoice + serial number', 'Stock aur product management', 'Customer aur payment record', 'Mobile aur PC dono par chalega'],
     buyLink: '', buyText: 'Buy Now', note: 'Buy karne ke liye Chat Bot se sampark karein.' };
   try { return Object.assign(def, JSON.parse(localStorage.getItem(BILLSW_KEY)) || {}); } catch(e) { return def; }
@@ -14280,7 +14280,7 @@ function bswDashRender(tab) {
     setTimeout(() => { if(!document.getElementById('nb_items').children.length) nbAddRow(); nbRecalc(); }, 30);
   } else if(tab === 'bills') {
     body = `<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="bsw-btn" onclick="bswDownloadAll()">⬇ Sare bills ek file me</button></div>` +
-      (bills.length ? `<div style="display:grid;gap:8px">${bills.map(b => `<div class="bsw-row"><div><b>${esc(b.no)}</b> <small>${esc(b.date)} · ${esc(b.customerName || 'Walk-in')}</small><br><small style="color:#94A3B8">${(b.items || []).length} item · ₹${Number(b.total).toLocaleString('en-IN')} · ${esc(b.paymentMode || '')}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="bsw-btn ghost" onclick="bswPrintBill('${esc(b.id)}')">🖨 Print/PDF</button><button class="bsw-btn" onclick="bswDownloadBill('${esc(b.id)}')">⬇ Download</button><button class="bsw-btn red" onclick="bswDeleteBill('${esc(b.id)}')">🗑</button></div></div>`).join('')}</div>` : '<div style="color:#94A3B8">Abhi koi bill nahi. "Naya bill" se banayein.</div>');
+      (bills.length ? `<div style="display:grid;gap:8px">${bills.map(b => `<div class="bsw-row"><div><b>${esc(b.no)}</b> <small>${esc(b.date)} · ${esc(b.customerName || 'Walk-in')}</small><br><small style="color:#94A3B8">${(b.items || []).length} item · ₹${Number(b.total).toLocaleString('en-IN')} · ${esc(b.paymentMode || '')}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="bsw-btn ghost" onclick="bswEditOpen('${esc(b.id)}')">✏️ Edit</button><button class="bsw-btn ghost" onclick="bswPrintBill('${esc(b.id)}')">🖨 Print/PDF</button><button class="bsw-btn" onclick="bswDownloadBill('${esc(b.id)}')">⬇ Download</button><button class="bsw-btn red" onclick="bswDeleteBill('${esc(b.id)}')">🗑</button></div></div>`).join('')}</div>` : '<div style="color:#94A3B8">Abhi koi bill nahi. "Naya bill" se banayein.</div>');
   } else {
     body = `<div class="bsw-row" style="display:block"><b>${esc(acc.name || '')}</b> · ${esc(me)}<br><small style="color:#94A3B8">Shop: ${esc(sc.shopName || 'PAG Moters')} · Bill prefix: BILL-</small></div>`;
   }
@@ -14428,27 +14428,37 @@ function bswDashRender(tab) {
         <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label class="bsw-btn ghost" style="cursor:pointer">📷 Photo chunein<input type="file" accept="image/*" style="display:none" onchange="bswProdPhotoPick(event)"></label><span id="pd_photo_state" style="font-size:12px;color:#94A3B8">Photo nahi chuni</span><button class="bsw-btn" onclick="bswProdAddUi()">Product add karein ✓</button></div></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">${bswProdList().map(p => `<div class="bsw-row" style="display:block">${p.photo ? `<img src="${p.photo}" style="width:100%;height:120px;object-fit:cover;border-radius:10px">` : '<div style="height:120px;border-radius:10px;background:#16222B"></div>'}<b style="display:block;margin-top:6px">${esc(p.name)}</b><small style="color:#FBBF24">₹${Number(p.price).toLocaleString('en-IN')} · GST ${Number(p.rate) || 0}%${p.sku ? ' · ' + esc(p.sku) : ''}</small><div style="margin-top:6px"><button class="bsw-btn red" onclick="bswProdDel('${esc(p.id)}')">Delete</button></div></div>`).join('') || '<small style="color:#94A3B8">Abhi koi product nahi.</small>'}</div></div>`;
   } else if(tab === 'new') {
-    body = `<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:start">
-      <div style="display:grid;gap:10px">
+    window._nbStep = 1;
+    body = `<div id="nbWiz">
+      <div class="nb-steps">${['Product','Items & S/N','Customer','Review'].map((t, k) => `<button type="button" class="nb-pill" data-p="${k + 1}" onclick="nbPill(${k + 1})">${k + 1}. ${t}</button>`).join('')}</div>
+      <section class="nb-st" data-s="1">
         <b>1. Product chunein</b>
-        <input placeholder="🔍 Product search (naam / SKU)" class="bsw-in" oninput="nbSearch(this.value)">
-        <div id="nb_picker" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:360px;overflow:auto">${nbPickerHtml('')}</div>
-        <button class="bsw-btn ghost" onclick="nbAddRow()">+ Khaali item</button>
-      </div>
-      <div style="display:grid;gap:10px">
-        <b>2. Bill items (serial aur qty bharein)</b>
-        <div id="nb_items" style="display:grid;gap:6px"></div>
+        <input placeholder="🔍 Product search (naam / SKU)" class="bsw-in" oninput="nbSearch(this.value)" style="margin-top:8px">
+        <div id="nb_picker" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:360px;overflow:auto;margin-top:8px">${nbPickerHtml('')}</div>
+        <button class="bsw-btn ghost" style="margin-top:8px" onclick="nbAddRow()">+ Khaali item</button>
+      </section>
+      <section class="nb-st" data-s="2">
+        <b>2. Items (qty, price, GST, serial)</b>
+        <div id="nb_items" style="display:grid;gap:6px;margin-top:8px"></div>
+      </section>
+      <section class="nb-st" data-s="3">
         <b>3. Customer aur payment</b>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="nb_name" placeholder="Customer naam" class="bsw-in"><input id="nb_mob" placeholder="Customer mobile" class="bsw-in"><input id="nb_addr" placeholder="Customer address" class="bsw-in" style="grid-column:1/-1"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="nb_disc" type="number" min="0" placeholder="Discount ₹" class="bsw-in" style="width:130px"><select id="nb_pay" class="bsw-in" style="width:170px"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option><option>EMI</option></select></div>
-        <input id="nb_notes" placeholder="Notes (optional)" class="bsw-in">
-        <div id="nb_total" style="font-size:18px;font-weight:800;color:#FBBF24">Total: ₹0</div>
-        <button class="bsw-btn" onclick="nbSave()">Bill banayein, save & download ✓</button>
-      </div></div>`;
-    setTimeout(() => { const el = document.getElementById('nb_disc'); if(el) el.oninput = nbRecalc; }, 30);
-  } else if(tab === 'bills') {
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><input id="nb_name" placeholder="Customer naam" class="bsw-in"><input id="nb_mob" placeholder="Customer mobile" inputmode="numeric" class="bsw-in"><input id="nb_addr" placeholder="Customer address" class="bsw-in" style="grid-column:1/-1"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><label style="font-size:12px;color:#94A3B8">Invoice date<input id="nb_date" type="date" class="bsw-in" value="${new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}" style="display:block;margin-top:4px"></label><input id="nb_disc" type="number" min="0" placeholder="Discount ₹" class="bsw-in" style="width:130px"><select id="nb_pay" class="bsw-in" style="width:170px"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option><option>EMI</option></select></div>
+        <input id="nb_notes" placeholder="Notes (optional)" class="bsw-in" style="margin-top:8px">
+      </section>
+      <section class="nb-st" data-s="4">
+        <b>4. Review & save</b>
+        <div id="nb_review" class="bsw-row" style="display:block;margin-top:8px;font-size:13px;color:#cbd5e1"></div>
+        <div id="nb_total" style="font-size:18px;font-weight:800;color:#FBBF24;margin-top:8px">Total: ₹0</div>
+        <button class="bsw-btn" style="margin-top:10px;width:100%" onclick="nbSave()">Bill banayein, save & download ✓</button>
+      </section>
+      <div class="nb-nav"><button type="button" class="bsw-btn ghost" id="nbBack" onclick="nbGo(-1)">‹ Back</button><button type="button" class="bsw-btn" id="nbNext" onclick="nbGo(1)">Next ›</button></div>
+    </div>`;
+    setTimeout(() => { const el = document.getElementById('nb_disc'); if(el) el.oninput = nbRecalc; const p = document.getElementById('nb_pay'); if(p) p.onchange = nbRecalc; nbShow(); }, 30);
+} else if(tab === 'bills') {
     body = `<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="bsw-btn" onclick="bswDownloadAll()">⬇ Sare bills ek file me</button></div>` +
-      (bills.length ? `<div style="display:grid;gap:8px">${bills.map(b => `<div class="bsw-row"><div><b>${esc(b.no)}</b> <small>${esc(b.date)} · ${esc(b.customerName || 'Walk-in')}</small><br><small style="color:#94A3B8">${(b.items || []).length} item · ₹${Number(b.total).toLocaleString('en-IN')} · ${esc(b.paymentMode || '')}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="bsw-btn ghost" onclick="bswPrintBill('${esc(b.id)}')">🖨 Print/PDF</button><button class="bsw-btn" onclick="bswDownloadBill('${esc(b.id)}')">⬇ Download</button><button class="bsw-btn red" onclick="bswDeleteBill('${esc(b.id)}')">🗑</button></div></div>`).join('')}</div>` : '<div style="color:#94A3B8">Abhi koi bill nahi. "Naya bill" se banayein.</div>');
+      (bills.length ? `<div style="display:grid;gap:8px">${bills.map(b => `<div class="bsw-row"><div><b>${esc(b.no)}</b> <small>${esc(b.date)} · ${esc(b.customerName || 'Walk-in')}</small><br><small style="color:#94A3B8">${(b.items || []).length} item · ₹${Number(b.total).toLocaleString('en-IN')} · ${esc(b.paymentMode || '')}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="bsw-btn ghost" onclick="bswEditOpen('${esc(b.id)}')">✏️ Edit</button><button class="bsw-btn ghost" onclick="bswPrintBill('${esc(b.id)}')">🖨 Print/PDF</button><button class="bsw-btn" onclick="bswDownloadBill('${esc(b.id)}')">⬇ Download</button><button class="bsw-btn red" onclick="bswDeleteBill('${esc(b.id)}')">🗑</button></div></div>`).join('')}</div>` : '<div style="color:#94A3B8">Abhi koi bill nahi. "Naya bill" se banayein.</div>');
   } else {
     body = `<div class="bsw-row" style="display:block"><b>${esc(acc.name || '')}</b> · ${esc(me)}<br><small style="color:#94A3B8">Shop: ${esc(pr.shopName || '(profile me daalein)')} · Products: ${bswProdList().length}</small></div>`;
   }
@@ -14476,6 +14486,26 @@ function bswDashRender(tab) {
   #billSwModal .modal-track,#bswLoginModal .modal-track{width:94% !important;max-height:92vh;overflow:auto}
   #bswLoginModal input,#billSwModal input{font-size:16px}
 }
+
+/* 📱 new bill: steps on mobile, full layout on PC */
+#nbWiz .nb-steps,#nbWiz .nb-nav{display:none}
+#nbWiz{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:start}
+#nbWiz .nb-st[data-s="1"]{grid-column:1;grid-row:1 / span 4}
+#nbWiz .nb-st[data-s="2"],#nbWiz .nb-st[data-s="3"],#nbWiz .nb-st[data-s="4"]{grid-column:2}
+#nbWiz .nb-st{background:#10181F;border:1px solid rgba(251,191,36,.18);border-radius:14px;padding:14px}
+@media (max-width:700px){
+  #nbWiz{display:block}
+  #nbWiz .nb-st{display:none;padding:14px 12px;animation:nbIn .28s ease both}
+  #nbWiz .nb-st.on{display:block}
+  #nbWiz .nb-steps{display:grid !important;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+  #nbWiz .nb-pill{border:1px solid rgba(251,191,36,.3);background:#0b1a16;color:#94A3B8;border-radius:999px;padding:8px 4px;font-size:12px;font-weight:700}
+  #nbWiz .nb-pill.on{background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;border-color:transparent}
+  #nbWiz .nb-pill.done{color:#86efac;border-color:rgba(134,239,172,.5)}
+  #nbWiz .nb-nav{display:flex !important;justify-content:space-between;gap:10px;margin-top:14px;position:sticky;bottom:0;background:#060d10;padding:10px 0}
+  #nbWiz .nb-nav > button{flex:1}
+  #nbWiz [data-s="1"] #nb_picker{grid-template-columns:1fr 1fr !important}
+}
+@keyframes nbIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 </style>
   <div style="position:sticky;top:0;background:#0a1214;border-bottom:1px solid rgba(16,185,129,.3);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;z-index:2">
     <div><b style="font-size:18px">🧾 Billing Software</b> <small style="color:#94A3B8">· ${esc(acc.name || '')} · ${bills.length} bills · total ₹${tot.toLocaleString('en-IN')}</small> <small style="color:#475569">· build 2026-12-29-r2</small></div>
@@ -14592,6 +14622,208 @@ function ensureBswHeaderButtons() {
 }
 setInterval(() => { try { ensureBswHeaderButtons(); } catch(e) {} }, 1200);
 document.addEventListener('DOMContentLoaded', ensureBswHeaderButtons);
+
+// ==========================================
+// 📱 NEW BILL STEPS (mobile): Product → Items & S/N → Customer & payment → Review & save. Desktop shows all at once.
+// ==========================================
+function nbShow() {
+  const cur = window._nbStep || 1;
+  document.querySelectorAll('#nbWiz .nb-st').forEach(sec => sec.classList.toggle('on', Number(sec.dataset.s) === cur));
+  document.querySelectorAll('#nbWiz .nb-pill').forEach(p => { const k = Number(p.dataset.p); p.classList.toggle('on', k === cur); p.classList.toggle('done', k < cur); });
+  const b = document.getElementById('nbBack'); if(b) b.style.visibility = cur > 1 ? 'visible' : 'hidden';
+  const n = document.getElementById('nbNext'); if(n) n.style.display = cur < 4 ? '' : 'none';
+  if(cur === 4) nbReviewFill();
+}
+function nbValidate(step) {
+  const items = nbItems();
+  if(step === 1 && !items.length) { showToast('Pehle kam se kam ek product chunein.', 'error'); return false; }
+  if(step === 2) {
+    if(!items.length) { showToast('Items khaali hain.', 'error'); return false; }
+    const bad = items.find(it => !(it.price > 0) || !(it.qty > 0));
+    if(bad) { showToast('Har item ka price aur qty bharein: ' + bad.name, 'error'); return false; }
+  }
+  if(step === 3) {
+    const mob = cleanPhone((document.getElementById('nb_mob') || {}).value || '');
+    if(!/^[6-9][0-9]{9}$/.test(mob)) { showToast('Customer ka sahi 10 digit mobile daalein.', 'error'); return false; }
+    if(((document.getElementById('nb_name') || {}).value || '').trim().length < 2) { showToast('Customer ka naam daalein.', 'error'); return false; }
+  }
+  return true;
+}
+function nbGo(d) {
+  const cur = window._nbStep || 1;
+  if(d > 0 && !nbValidate(cur)) return;
+  window._nbStep = Math.min(4, Math.max(1, cur + d));
+  nbShow(); window.scrollTo && document.getElementById('bswDash') && (document.getElementById('bswDash').scrollTop = 0);
+}
+function nbPill(k) { const cur = window._nbStep || 1; if(k > cur) { for(let s = cur; s < k; s++) { if(!nbValidate(s)) return; } } window._nbStep = k; nbShow(); }
+function nbReviewFill() {
+  const box = document.getElementById('nb_review'); if(!box) return;
+  const items = nbItems(); const t = bswTotals(items, (document.getElementById('nb_disc') || {}).value);
+  const cust = ((document.getElementById('nb_name') || {}).value || '') + ' · ' + ((document.getElementById('nb_mob') || {}).value || '');
+  box.innerHTML = `<div><b>Customer:</b> ${esc(cust)}</div><div><b>Address:</b> ${esc((document.getElementById('nb_addr') || {}).value || '-')}</div><div><b>Payment:</b> ${esc((document.getElementById('nb_pay') || {}).value || 'Cash')}</div><div style="margin-top:6px"><b>Items:</b></div>` +
+    items.map(it => `<div style="margin-left:8px">• ${esc(it.name)} × ${it.qty} @ ₹${it.price}${it.serials.filter(Boolean).length ? ' · S/N ' + esc(it.serials.filter(Boolean).join(', ')) : ''}</div>`).join('') +
+    `<div style="margin-top:6px"><b>GST:</b> ₹${t.tax.toLocaleString('en-IN')} · <b>Discount:</b> ₹${t.disc.toLocaleString('en-IN')}</div>`;
+  nbRecalc();
+}
+
+// ==========================================
+// 🧾 BILLING v3: 1-day free trial, then ₹29 for 30 days (auto expire); bill edit; Excel (CSV) export;
+// invoice date (defaults to today); Master monitor of every dealer's billing
+// ==========================================
+const BSW_DAY = 86400000, BSW_TRIAL_DAYS = 1, BSW_PLAN_DAYS = 30;
+function bswAccounts() { return bswList(BSW_ACC_KEY); }
+function bswSaveAccounts(a) { bswSave(BSW_ACC_KEY, a); }
+function bswStatus(acc) {
+  if(!acc) return 'none';
+  const now = Date.now();
+  if(acc.blocked) return 'blocked';
+  if(acc.expiresAt) return now <= acc.expiresAt ? 'active' : 'expired';
+  if(acc.trialEnd && now <= acc.trialEnd) return 'trial';
+  return acc.licensed ? 'active' : (acc.trialEnd ? 'expired' : 'pending');
+}
+function bswEnsureAccount(phone, name, pass) {
+  const a = bswAccounts(); if(a.find(x => x.phone === phone)) return;
+  a.push({ phone, name, pass, licensed: false, created: Date.now(), trialEnd: Date.now() + BSW_TRIAL_DAYS * BSW_DAY });
+  bswSaveAccounts(a);
+}
+function bswSetLicence(phone, on) {
+  const a = bswAccounts(); const acc = a.find(x => x.phone === phone); if(!acc) return;
+  if(on) { acc.licensed = true; acc.expiresAt = Math.max(Date.now(), acc.expiresAt || 0) + BSW_PLAN_DAYS * BSW_DAY; }
+  else { acc.licensed = false; acc.expiresAt = 0; }
+  bswSaveAccounts(a);
+}
+function bswLogin() {
+  const mob = cleanPhone(document.getElementById('bl_mob').value || ''); const pw = document.getElementById('bl_pass').value || '';
+  const acc = bswAccounts().find(a => a.phone === mob);
+  if(!acc || acc.pass !== pw) return showToast('Mobile ya password galat hai.', 'error');
+  const st = bswStatus(acc);
+  if(st === 'blocked') return showToast('Ye account band hai. Support se sampark karein.', 'error');
+  if(st === 'expired') return showToast('Aapka plan khatam ho gaya hai. ₹29 me 30 din ke liye renew karein.', 'error');
+  if(st === 'pending') return showToast('Aapki licence abhi approve nahi hui. Master verify karega.', 'error');
+  try { localStorage.setItem(BSW_SESSION_KEY, mob); } catch(e) {}
+  const lm = document.getElementById('bswLoginModal'); if(lm) lm.style.display = 'none';
+  const bm = document.getElementById('billSwModal'); if(bm) bm.style.display = 'none';
+  openBswDash();
+}
+function bswDaysLeft(acc) { const end = acc.expiresAt || acc.trialEnd || 0; return Math.max(0, Math.ceil((end - Date.now()) / BSW_DAY)); }
+function bswBannerText(acc) {
+  const st = bswStatus(acc);
+  if(st === 'trial') { const h = Math.max(0, Math.ceil((acc.trialEnd - Date.now()) / 3600000)); return '🎁 Free trial: ' + h + ' ghante bache'; }
+  if(st === 'active') return '✅ Plan active: ' + bswDaysLeft(acc) + ' din bache (' + new Date(acc.expiresAt).toLocaleDateString('en-IN') + ' tak)';
+  if(st === 'expired') return '⛔ Plan khatam — ₹29 me 30 din ke liye renew karein';
+  if(st === 'blocked') return '⛔ Account band hai';
+  return '⏳ Licence approve pending';
+}
+function bswMyBills() { const me = localStorage.getItem(BSW_SESSION_KEY); return bswList(BSW_BILLS_KEY).filter(b => b.owner === me).sort((a, b) => b.ts - a.ts); }
+function bswNewBill(data) {
+  const me = localStorage.getItem(BSW_SESSION_KEY); if(!me) return null;
+  const all = bswList(BSW_BILLS_KEY); const mine = all.filter(b => b.owner === me);
+  const iso = data.dateIso || new Date().toLocaleDateString('en-CA');
+  const no = 'BILL-' + iso.replace(/-/g, '') + '-' + String(mine.length + 1).padStart(4, '0');
+  const t = bswTotals(data.items, data.discount);
+  const bill = Object.assign({ id: 'B' + Date.now().toString(36).toUpperCase(), owner: me, no, ts: Date.now(), profile: bswProfile(me), dateIso: iso,
+    date: new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) }, data, t);
+  all.push(bill); bswSave(BSW_BILLS_KEY, all); return bill;
+}
+function bswUpdateBill(id, data) {
+  const me = localStorage.getItem(BSW_SESSION_KEY); const all = bswList(BSW_BILLS_KEY);
+  const b = all.find(x => x.id === id && (x.owner === me || me === '__master__')); if(!b) return null;
+  const iso = data.dateIso || b.dateIso || new Date().toLocaleDateString('en-CA');
+  Object.assign(b, data, bswTotals(data.items, data.discount), { dateIso: iso, date: new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }), edited: Date.now() });
+  bswSave(BSW_BILLS_KEY, all); return b;
+}
+function bswEditOpen(id) {
+  const b = bswMyBills().find(x => x.id === id); if(!b) return showToast('Bill nahi mila.', 'error');
+  window._bswEditId = id; bswDashRender('new');
+  setTimeout(() => {
+    const v = (i, x) => { const el = document.getElementById(i); if(el) el.value = x || ''; };
+    v('nb_name', b.customerName); v('nb_mob', b.customerPhone); v('nb_addr', b.customerAddress); v('nb_disc', b.discount || ''); v('nb_pay', b.paymentMode); v('nb_notes', b.notes); v('nb_date', b.dateIso);
+    document.getElementById('nb_items').innerHTML = '';
+    (b.items || []).forEach(it => { nbAddRow({ name: it.name, price: it.price, rate: it.rate, photo: it.photo }); const row = document.querySelector('#nb_items > div:last-child'); if(row) { row.querySelector('[data-k=qty]').value = it.qty; row.querySelector('[data-k=serial]').value = (it.serials || []).filter(Boolean).join(', '); } });
+    window._nbStep = 1; nbShow(); nbRecalc();
+    showToast('Bill edit mode: badlav karke "Update" karein.', 'info');
+  }, 60);
+}
+function nbSave() {
+  const items = nbItems(); if(!items.length) return showToast('Kam se kam ek item daalein.', 'error');
+  const data = { customerName: (document.getElementById('nb_name').value || '').trim(), customerPhone: (document.getElementById('nb_mob').value || '').trim(),
+    customerAddress: (document.getElementById('nb_addr').value || '').trim(), items, discount: Number((document.getElementById('nb_disc') || {}).value) || 0,
+    paymentMode: (document.getElementById('nb_pay') || {}).value || 'Cash', notes: (document.getElementById('nb_notes') || {}).value || '',
+    dateIso: (document.getElementById('nb_date') || {}).value || '' };
+  let bill;
+  if(window._bswEditId) { bill = bswUpdateBill(window._bswEditId, data); window._bswEditId = null; if(bill) showToast('Bill update ho gaya: ' + bill.no, 'success'); }
+  else { bill = bswNewBill(data); if(bill) showToast('Bill save ho gaya: ' + bill.no, 'success'); }
+  if(!bill) return showToast('Pehle login karein.', 'error');
+  bswDownloadBill(bill.id); bswDashRender('bills');
+}
+function bswCsvCell(v) { const t = String(v == null ? '' : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
+function bswExportCsv(owner) {
+  const me = owner || localStorage.getItem(BSW_SESSION_KEY);
+  const bills = bswList(BSW_BILLS_KEY).filter(b => b.owner === me).sort((a, b) => a.ts - b.ts);
+  if(!bills.length) return showToast('Export karne ke liye bill nahi hai.', 'error');
+  const head = ['Bill No','Invoice Date','Customer Name','Customer Mobile','Customer Address','Payment Mode','Bill Discount','Bill Subtotal','Bill GST','Bill Total','Item Name','Serial No','Qty','Unit Price','GST %','Item Amount','Edited'];
+  const lines = [head.join(',')];
+  bills.forEach(b => {
+    const items = (b.items && b.items.length) ? b.items : [{ name: '', serials: [], qty: '', price: '', rate: '' }];
+    items.forEach(it => {
+      const amt = (Number(it.qty) || 0) * (Number(it.price) || 0);
+      lines.push([b.no, b.dateIso || b.date, b.customerName, b.customerPhone, b.customerAddress, b.paymentMode, b.disc || 0, b.sub, b.tax, b.total,
+        it.name, (it.serials || []).filter(Boolean).join(' | '), it.qty, it.price, it.rate, amt, b.edited ? 'yes' : 'no'].map(bswCsvCell).join(','));
+    });
+  });
+  downloadText('PAG_Billing_Bills_' + new Date().toISOString().slice(0, 10) + '.csv', '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  showToast(bills.length + ' bills Excel (CSV) me download hue.', 'success');
+}
+function bswDashBanner() {
+  const d = document.getElementById('bswDash'); if(!d) return;
+  const me = localStorage.getItem(BSW_SESSION_KEY); const acc = bswAccounts().find(a => a.phone === me);
+  if(!acc) return;
+  const st = bswStatus(acc);
+  if(st === 'expired' || st === 'blocked') { showToast('Plan khatam ho gaya. Dobara login ke liye renew karein.', 'error'); return bswLogout(); }
+  const hdr = d.querySelector('div:first-child'); if(!hdr || hdr.querySelector('.bsw-banner')) return;
+  const sp = document.createElement('div'); sp.className = 'bsw-banner'; sp.style.cssText = 'width:100%;font-size:12px;font-weight:700;color:#FBBF24;margin-top:4px';
+  sp.textContent = bswBannerText(acc); hdr.appendChild(sp);
+}
+const _bswDashRenderV2 = bswDashRender;
+bswDashRender = function(tab) { _bswDashRenderV2(tab); try { bswDashBanner(); } catch(e) {} };
+// Master monitor: every dealer, what they bill, their plan, and controls
+function bswAdmAct(phone, act) {
+  if(!isMaster()) return;
+  const a = bswAccounts(); const acc = a.find(x => x.phone === phone); if(!acc) return;
+  if(act === 'extend') { acc.licensed = true; acc.expiresAt = Math.max(Date.now(), acc.expiresAt || 0) + BSW_PLAN_DAYS * BSW_DAY; }
+  if(act === 'expire') { acc.expiresAt = Date.now() - 1000; acc.trialEnd = Date.now() - 1000; acc.licensed = false; }
+  if(act === 'block') acc.blocked = !acc.blocked;
+  bswSaveAccounts(a);
+  addPopup({ id: 'bswadm_' + phone + '_' + Date.now(), target: 'customer:' + phone, title: '🧾 Billing plan update', body: act === 'extend' ? 'Aapka billing plan 30 din ke liye badha gaya hai.' : act === 'expire' ? 'Aapka billing plan khatam kar diya gaya hai.' : 'Aapke billing account ki status badli gayi hai.', action: null });
+  showToast('Done.', 'success'); renderBillSwAdmin();
+}
+function bswAdmBills(phone) {
+  const box = document.getElementById('bswAdmBillsBox'); if(!box) return;
+  const bills = bswList(BSW_BILLS_KEY).filter(b => b.owner === phone).sort((x, y) => y.ts - x.ts);
+  box.innerHTML = `<div class="prof-box"><b>${esc(phone)} ke bills (${bills.length})</b> <button class="master-btn green" onclick="bswExportCsv('${esc(phone)}')">📊 Excel (CSV)</button>
+    <div style="margin-top:6px;max-height:260px;overflow:auto;font-size:12px">${bills.map(b => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(b.no)}</b> <small>${esc(b.date)} · ${esc(b.customerName || '')} · ₹${Number(b.total).toLocaleString('en-IN')}${b.edited ? ' · edited' : ''}</small><br><small>${(b.items || []).map(it => esc(it.name) + ' ×' + it.qty + (it.serials && it.serials.filter(Boolean).length ? ' [S/N ' + esc(it.serials.filter(Boolean).join(',')) + ']' : '')).join(' · ')}</small></div><button class="master-btn" onclick="bswDownloadBill('${esc(b.id)}')">⬇</button></div>`).join('') || '<small>Koi bill nahi.</small>'}</div></div>`;
+}
+const _renderBillSwAdminV2 = renderBillSwAdmin;
+renderBillSwAdmin = function() {
+  _renderBillSwAdminV2();
+  const body = document.getElementById('adminBillSwBody'); if(!body || !isMaster()) return;
+  const accs = bswAccounts(); const allBills = bswList(BSW_BILLS_KEY); const allProd = bswList(BSW_PROD_KEY); const profs = bswList(BSW_PROF_KEY);
+  const rows = accs.map(acc => {
+    const bills = allBills.filter(b => b.owner === acc.phone);
+    const total = bills.reduce((a, b) => a + (Number(b.total) || 0), 0);
+    const prods = allProd.filter(p => p.owner === acc.phone).length;
+    const shop = (profs.find(p => p.phone === acc.phone) || {}).shopName || '—';
+    const last = bills.length ? new Date(Math.max(...bills.map(b => b.ts))).toLocaleString('en-IN') : '—';
+    const st = bswStatus(acc);
+    const end = acc.expiresAt || acc.trialEnd;
+    const col = { trial: '#fef9c3', active: '#dcfce7', expired: '#fee2e2', blocked: '#e5e7eb', pending: '#e0e7ff' }[st] || '#eee';
+    return `<tr><td><b>${esc(acc.name || '')}</b><br><small>${esc(acc.phone)}</small></td><td>${esc(shop)}</td><td><span style="padding:2px 8px;border-radius:999px;background:${col};font-size:11px;font-weight:700">${esc(st)}</span><br><small>${end ? new Date(end).toLocaleDateString('en-IN') : '—'}</small></td><td>${bills.length}</td><td>₹${total.toLocaleString('en-IN')}</td><td>${prods}</td><td><small>${esc(last)}</small></td>
+      <td style="white-space:nowrap"><button class="master-btn green" onclick="bswAdmAct('${esc(acc.phone)}','extend')">+30 din</button> <button class="master-btn" onclick="bswAdmAct('${esc(acc.phone)}','expire')">Expire</button> <button class="master-btn red" onclick="bswAdmAct('${esc(acc.phone)}','block')">${acc.blocked ? 'Unblock' : 'Block'}</button> <button class="master-btn" onclick="bswAdmBills('${esc(acc.phone)}')">Bills</button></td></tr>`;
+  }).join('') || '<tr><td colspan="8">Abhi koi billing account nahi.</td></tr>';
+  body.insertAdjacentHTML('beforeend', `<div class="prof-box" style="margin-top:12px"><b>👁 Sare dealers ka billing monitor</b> <small style="color:#64748b">(${accs.length} accounts · ${allBills.length} bills)</small>
+    <div class="users-table-wrap" style="margin-top:8px;overflow:auto"><table class="users-table"><thead><tr><th>Dealer</th><th>Shop</th><th>Plan</th><th>Bills</th><th>Total billed</th><th>Products</th><th>Last bill</th><th>Control</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div id="bswAdmBillsBox" style="margin-top:10px"></div></div>`);
+};
 
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
