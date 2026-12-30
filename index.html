@@ -15211,6 +15211,124 @@ function pdfCropApply(i) {
   document.getElementById('pdfCrop').style.display = 'none'; pdfRenderList(); showToast('Crop lag gaya ✓', 'success');
 }
 
+// ==========================================
+// 🗜️ PHOTO & PDF COMPRESSOR (customer portal): choose a target in KB or MB; photos are compressed to fit it.
+// Output: one compressed PDF, or each compressed photo.
+// ==========================================
+window._cmp = window._cmp || { files: [], target: 200, unit: 'KB', out: 'pdf' };
+function cmpTargetBytes() { const n = Number(window._cmp.target) || 0; return Math.round(n * (window._cmp.unit === 'MB' ? 1048576 : 1024)); }
+function cmpDataBytes(dataUrl) { const b = dataUrl.split(',')[1] || ''; const pad = b.endsWith('==') ? 2 : b.endsWith('=') ? 1 : 0; return Math.floor(b.length * 3 / 4) - pad; }
+function cmpFmt(bytes) { return bytes >= 1048576 ? (bytes / 1048576).toFixed(2) + ' MB' : Math.round(bytes / 1024) + ' KB'; }
+function cmpPick(e) {
+  const files = Array.from(e.target.files || []).filter(f => /^image\//.test(f.type)); if(!files.length) { showToast('Sirf photo (image) chunein. PDF compress ke liye photos se PDF banayein.', 'error'); return; }
+  Promise.all(files.map(f => new Promise(res => { const r = new FileReader(); r.onload = ev => res({ name: f.name, src: ev.target.result, orig: f.size }); r.readAsDataURL(f); }))).then(list => { window._cmp.files = window._cmp.files.concat(list); e.target.value = ''; cmpList(); });
+}
+// binary search the JPEG quality (and step the size down if needed) so one image fits the budget
+async function cmpOne(src, budget) {
+  const im = await pdfLoadImg(src);
+  let fallback = null;
+  for(const sc of [1, 0.8, 0.6, 0.45, 0.3, 0.2]) {
+    const w = Math.max(64, Math.round(im.width * sc)), h = Math.max(64, Math.round(im.height * sc));
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+    let lo = 0.05, hi = 0.95, found = null;
+    for(let it = 0; it < 9; it++) {
+      const q = (lo + hi) / 2; const d = c.toDataURL('image/jpeg', q); const sz = cmpDataBytes(d);
+      if(sz <= budget) { found = { d, sz, q, w, h }; lo = q; } else hi = q;
+    }
+    if(found) return found;
+    const low = { d: c.toDataURL('image/jpeg', 0.05), w, h }; low.sz = cmpDataBytes(low.d); fallback = low;
+    if(sc === 0.2) return Object.assign({ ok: false }, fallback, { q: 0.05 });
+  }
+  return fallback;
+}
+async function cmpRun() {
+  const files = window._cmp.files; if(!files.length) return showToast('Pehle photo chunein.', 'error');
+  const target = cmpTargetBytes(); if(!(target > 0)) return showToast('Target size daalein.', 'error');
+  showToast('Compress ho raha hai...', 'info');
+  const n = files.length;
+  // PDF: leave room for the PDF structure; photos: each one gets the full target
+  let budget = window._cmp.out === 'pdf' ? Math.max(8000, Math.floor((target - n * 1500) / n * 0.96)) : Math.floor(target * 0.97);
+  let results = [];
+  for(let pass = 0; pass < 2; pass++) {
+    results = [];
+    for(const f of files) results.push(Object.assign({ name: f.name, orig: f.orig }, await cmpOne(f.src, budget)));
+    if(window._cmp.out !== 'pdf') break;
+    const total = results.reduce((a, r) => a + r.sz, 0) + n * 1500;
+    if(total <= target || pass === 1) break;
+    budget = Math.max(4000, Math.floor(budget * target / total * 0.95));
+  }
+  window._cmp.results = results; window._cmp.target_b = target;
+  cmpList();
+}
+function cmpPdfBytes(results) {
+  const PW = 595.28, PH = 841.89, M = 24;
+  const pages = results.map(r => {
+    const bytes = (() => { const b = r.d.split(',')[1]; const bin = atob(b); const u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; })();
+    const sc = Math.min((PW - 2 * M) / r.w, (PH - 2 * M) / r.h); const dw = r.w * sc, dh = r.h * sc;
+    return { imgs: [{ jpg: bytes, w: r.w, h: r.h, dw, dh, x: (PW - dw) / 2, y: (PH - dh) / 2 }] };
+  });
+  return pdfWrite(pages);
+}
+function cmpDownload() {
+  const res = window._cmp.results; if(!res || !res.length) return showToast('Pehle Compress karein.', 'error');
+  if(window._cmp.out === 'pdf') {
+    const bytes = cmpPdfBytes(res);
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'PAG_Compressed_' + new Date().toISOString().slice(0, 10) + '.pdf';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    showToast('Compressed PDF: ' + cmpFmt(bytes.length), 'success');
+  } else {
+    res.forEach((r, i) => { const a = document.createElement('a'); a.href = r.d; a.download = 'compressed_' + (i + 1) + '_' + r.name.replace(/\.[^.]+$/, '') + '.jpg'; document.body.appendChild(a); a.click(); a.remove(); });
+    showToast(res.length + ' compressed photo download hui.', 'success');
+  }
+}
+function cmpList() {
+  const box = document.getElementById('cmpList'); if(!box) return;
+  const files = window._cmp.files; const res = window._cmp.results || [];
+  const t = cmpTargetBytes();
+  box.innerHTML = files.length ? files.map((f, i) => {
+    const r = res[i];
+    return `<div style="display:grid;grid-template-columns:70px 1fr;gap:10px;background:#10181F;border:1px solid rgba(251,191,36,.18);border-radius:12px;padding:8px;align-items:center">
+      <img src="${f.src}" style="width:70px;height:70px;object-fit:cover;border-radius:8px">
+      <div style="min-width:0;font-size:12px"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</b>
+        <div>Asli: <b>${cmpFmt(f.orig)}</b>${r ? ` → Compressed: <b style="color:${r.sz <= t / (window._cmp.out === 'pdf' ? 1 : 1) ? '#86efac' : '#fca5a5'}">${cmpFmt(r.sz)}</b> · ${r.w}×${r.h}` : ''}</div>
+        <button class="pdf-b red" style="margin-top:4px" onclick="window._cmp.files.splice(${i},1);window._cmp.results=null;cmpList()">✕ hatayein</button></div></div>`;
+  }).join('') : '<div style="color:#94A3B8;font-size:13px">Abhi koi photo nahi. Photos chunein.</div>';
+  const sum = document.getElementById('cmpSum');
+  if(sum) {
+    if(res.length) {
+      const total = res.reduce((a, r) => a + r.sz, 0) + (window._cmp.out === 'pdf' ? res.length * 1500 : 0);
+      const ok = total <= t;
+      sum.innerHTML = `<b>Target: ${cmpFmt(t)}</b> · ${window._cmp.out === 'pdf' ? 'PDF' : 'photo-wise'} total: <b style="color:${ok ? '#86efac' : '#fca5a5'}">${cmpFmt(total)}</b><br><small>${ok ? '✓ target ke andar' : '⚠ target se thoda upar: ye sabse kam possible size hai (photo ki quality/size ki had). Target badha kar try karein.'}</small>`;
+    } else sum.innerHTML = '<small style="color:#94A3B8">Target daal kar "Compress karein" dabayein.</small>';
+  }
+}
+function cmpOpen() {
+  let o = document.getElementById('cmpTool');
+  if(!o) { o = document.createElement('div'); o.id = 'cmpTool'; o.className = 'overlay'; o.style.zIndex = '99989'; document.body.appendChild(o); }
+  const t = window._cmp;
+  o.innerHTML = `<style>.pdf-b{border:1px solid rgba(251,191,36,.4);background:#16222B;color:#FBBF24;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;cursor:pointer}.pdf-b.red{color:#fca5a5;border-color:rgba(248,113,113,.5)}.pdf-in{padding:8px;border:1px solid rgba(251,191,36,.25);border-radius:8px;background:#0b1a16;color:#F8FAFC;font:inherit}</style>
+    <div class="modal-track" style="max-width:640px;width:95%;max-height:94vh;display:flex;flex-direction:column;background:#0a1214;color:#F8FAFC;border:1px solid rgba(251,191,36,.35);border-radius:18px;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)"><b style="font-size:17px">🗜️ Photo & PDF Compressor</b><button type="button" class="btn-close" onclick="document.getElementById('cmpTool').style.display='none'">✕</button></div>
+      <div style="padding:14px 16px;overflow:auto;display:grid;gap:12px">
+        <label class="pdf-b" style="display:block;text-align:center;padding:12px;font-size:14px">📷 Photos chunein (kitni bhi)<input type="file" accept="image/*" multiple style="display:none" onchange="cmpPick(event)"></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end">
+          <label style="font-size:12px;color:#94A3B8">Target size<div style="display:flex;gap:6px;margin-top:4px"><input id="cmpTarget" type="number" min="1" value="${t.target}" class="pdf-in" style="flex:1;min-width:0" oninput="window._cmp.target=this.value"><select id="cmpUnit" class="pdf-in" onchange="window._cmp.unit=this.value"><option ${t.unit === 'KB' ? 'selected' : ''}>KB</option><option ${t.unit === 'MB' ? 'selected' : ''}>MB</option></select></div></label>
+          <label style="font-size:12px;color:#94A3B8">Output<select class="pdf-in" style="width:100%;margin-top:4px" onchange="window._cmp.out=this.value;window._cmp.results=null;cmpList()"><option value="pdf" ${t.out === 'pdf' ? 'selected' : ''}>Ek hi PDF (sab photos)</option><option value="photos" ${t.out === 'photos' ? 'selected' : ''}>Har photo alag (JPG)</option></select></label>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${['100 KB','200 KB','500 KB','1 MB','2 MB'].map(p => `<button class="pdf-b" onclick="(function(){const v=parseFloat('${p}');const u=/MB/.test('${p}')?'MB':'KB';window._cmp.target=v;window._cmp.unit=u;document.getElementById('cmpTarget').value=v;document.getElementById('cmpUnit').value=u;})()">${p}</button>`).join('')}</div>
+        <div id="cmpSum" style="font-size:13px;background:#10181F;border-radius:10px;padding:10px"></div>
+        <div id="cmpList" style="display:grid;gap:8px"></div>
+        <div style="display:flex;gap:8px"><button type="button" onclick="cmpRun()" style="flex:1;border:0;border-radius:12px;padding:12px;font-weight:800;background:#16222B;color:#FBBF24;cursor:pointer;border:1px solid rgba(251,191,36,.5)">🗜 Compress karein</button><button type="button" onclick="cmpDownload()" style="flex:1;border:0;border-radius:12px;padding:12px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">⬇ Download</button></div>
+      </div></div>`;
+  o.style.display = 'flex'; cmpList();
+}
+(function cmpFab() {
+  const b = document.createElement('button'); b.id = 'cmpFab'; b.type = 'button'; b.textContent = '🗜 Compressor';
+  b.style.cssText = 'position:fixed;left:16px;bottom:128px;z-index:99978;border:0;border-radius:999px;padding:10px 15px;font-weight:800;background:#10B981;color:#04130a;cursor:pointer;box-shadow:0 10px 26px rgba(16,185,129,.3)';
+  b.onclick = cmpOpen; document.body.appendChild(b);
+})();
+
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
   try { swapCartForUser(); } catch(e) {}
