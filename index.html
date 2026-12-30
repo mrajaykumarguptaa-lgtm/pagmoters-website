@@ -14888,6 +14888,190 @@ function bswBillsToolbar() {
 const _bswDashRenderV3 = bswDashRender;
 bswDashRender = function(tab) { _bswDashRenderV3(tab); try { if(tab === 'bills') bswBillsToolbar(); } catch(e) {} };
 
+// ==========================================
+// 📄 PHOTO → PDF (customer shopping portal): any number of photos, front/back on one page, crop, 5 auto filters + original.
+// The PDF is built in the browser (no external library).
+// ==========================================
+window._pdf = window._pdf || { photos: [], layout: 'single', filter: 'orig' };
+const PDF_FILTERS = [['orig','Original'],['gray','Grayscale'],['bw','Black & White (scan)'],['bright','Bright'],['contrast','High contrast'],['sharp','Sharp text']];
+function pdfLoadImg(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
+function pdfApplyFilter(ctx, w, h, f) {
+  if(f === 'orig') return;
+  const id = ctx.getImageData(0, 0, w, h), d = id.data;
+  if(f === 'gray' || f === 'bw') {
+    let sum = 0, n = 0;
+    for(let i = 0; i < d.length; i += 4) { const y = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; d[i] = d[i + 1] = d[i + 2] = y; sum += y; n++; }
+    if(f === 'bw') { const t = sum / n; for(let i = 0; i < d.length; i += 4) { const v = d[i] > t ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = v; } }
+  } else if(f === 'bright') {
+    for(let i = 0; i < d.length; i += 4) { d[i] = Math.min(255, d[i] + 40); d[i + 1] = Math.min(255, d[i + 1] + 40); d[i + 2] = Math.min(255, d[i + 2] + 40); }
+  } else if(f === 'contrast') {
+    for(let i = 0; i < d.length; i += 4) for(let k = 0; k < 3; k++) d[i + k] = Math.max(0, Math.min(255, (d[i + k] - 128) * 1.45 + 128));
+  } else if(f === 'sharp') {
+    const src = new Uint8ClampedArray(d);
+    for(let y = 1; y < h - 1; y++) for(let x = 1; x < w - 1; x++) for(let k = 0; k < 3; k++) {
+      const i = (y * w + x) * 4 + k;
+      const v = 5 * src[i] - src[i - 4] - src[i + 4] - src[i - w * 4] - src[i + w * 4];
+      d[i] = Math.max(0, Math.min(255, v));
+    }
+  }
+  ctx.putImageData(id, 0, 0);
+}
+async function pdfRender(p, forPreview) {
+  const im = await pdfLoadImg(p.src);
+  const rot = (p.rot || 0) % 360; const swap = rot === 90 || rot === 270;
+  const W = swap ? im.height : im.width, H = swap ? im.width : im.height;
+  const base = document.createElement('canvas'); base.width = W; base.height = H;
+  const bc = base.getContext('2d'); bc.translate(W / 2, H / 2); bc.rotate(rot * Math.PI / 180); bc.drawImage(im, -im.width / 2, -im.height / 2);
+  let out = base;
+  if(p.crop) {
+    const cx = Math.round(p.crop.x * W), cy = Math.round(p.crop.y * H), cw = Math.max(1, Math.round(p.crop.w * W)), ch = Math.max(1, Math.round(p.crop.h * H));
+    out = document.createElement('canvas'); out.width = cw; out.height = ch; out.getContext('2d').drawImage(base, cx, cy, cw, ch, 0, 0, cw, ch);
+  }
+  const f = p.filter || 'orig';
+  const oc = out.getContext('2d'); pdfApplyFilter(oc, out.width, out.height, f);
+  if(forPreview) return out;
+  return out;
+}
+function pdfJpegBytes(canvas) {
+  const b64 = canvas.toDataURL('image/jpeg', 0.9).split(',')[1];
+  const bin = atob(b64); const u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u;
+}
+// minimal PDF writer: each page holds one or more JPEG images
+function pdfWrite(pages) {
+  const enc = new TextEncoder(); const parts = []; let len = 0; const offs = {};
+  const push = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); len += u.length; };
+  const objs = []; let nid = 3;
+  const kids = []; const pageDefs = [];
+  pages.forEach(pg => { const pid = nid++; const cid = nid++; const imgIds = pg.imgs.map(() => nid++); kids.push(pid + ' 0 R'); pageDefs.push({ pid, cid, imgIds, pg }); });
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const obj = (id, fn) => { offs[id] = len; push(id + ' 0 obj\n'); fn(); push('\nendobj\n'); };
+  obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => push('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + pages.length + ' >>'));
+  pageDefs.forEach(pd => {
+    const xo = pd.imgs ? pd.pg.imgs.map((im, j) => '/Im' + (j + 1) + ' ' + pd.imgIds[j] + ' 0 R').join(' ') : pd.pg.imgs.map((im, j) => '/Im' + (j + 1) + ' ' + pd.imgIds[j] + ' 0 R').join(' ');
+    obj(pd.pid, () => push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << ' + xo + ' >> >> /Contents ' + pd.cid + ' 0 R >>'));
+    const ops = pd.pg.imgs.map((im, j) => 'q ' + im.dw.toFixed(2) + ' 0 0 ' + im.dh.toFixed(2) + ' ' + im.x.toFixed(2) + ' ' + im.y.toFixed(2) + ' cm /Im' + (j + 1) + ' Do Q').join('\n');
+    obj(pd.cid, () => push('<< /Length ' + ops.length + ' >>\nstream\n' + ops + '\nendstream'));
+    pd.pg.imgs.forEach((im, j) => { obj(pd.imgIds[j], () => { push('<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.jpg.length + ' >>\nstream\n'); push(im.jpg); push('\nendstream'); }); });
+  });
+  const total = nid; const xref = len;
+  push('xref\n0 ' + total + '\n0000000000 65535 f \n');
+  for(let i = 1; i < total; i++) push(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+  push('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  const out = new Uint8Array(len); let o = 0; parts.forEach(p => { out.set(p, o); o += p.length; }); return out;
+}
+async function pdfBuild(photos, layout) {
+  const M = 28, PW = 595.28, PH = 841.89, GAP = 14;
+  const rendered = [];
+  for(const p of photos) rendered.push({ canvas: await pdfRender(p), name: p.name });
+  const pages = [];
+  if(layout === 'pair') {
+    for(let i = 0; i < rendered.length; i += 2) {
+      const group = rendered.slice(i, i + 2); const boxH = (PH - 2 * M - GAP) / 2; const imgs = [];
+      group.forEach((g, k) => {
+        const bw = PW - 2 * M, bh = boxH; const sc = Math.min(bw / g.canvas.width, bh / g.canvas.height);
+        const dw = g.canvas.width * sc, dh = g.canvas.height * sc;
+        const top = k === 0 ? PH - M - bh : M;
+        imgs.push({ jpg: pdfJpegBytes(g.canvas), w: g.canvas.width, h: g.canvas.height, dw, dh, x: (PW - dw) / 2, y: top + (bh - dh) / 2 });
+      });
+      pages.push({ imgs });
+    }
+  } else {
+    rendered.forEach(g => {
+      const bw = PW - 2 * M, bh = PH - 2 * M; const sc = Math.min(bw / g.canvas.width, bh / g.canvas.height);
+      const dw = g.canvas.width * sc, dh = g.canvas.height * sc;
+      pages.push({ imgs: [{ jpg: pdfJpegBytes(g.canvas), w: g.canvas.width, h: g.canvas.height, dw, dh, x: (PW - dw) / 2, y: (PH - dh) / 2 }] });
+    });
+  }
+  return pdfWrite(pages);
+}
+async function pdfDownload() {
+  const ph = window._pdf.photos; if(!ph.length) return showToast('Pehle photo chunein.', 'error');
+  showToast('PDF ban raha hai...', 'info');
+  try {
+    const bytes = await pdfBuild(ph, window._pdf.layout);
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'PAG_Photos_' + new Date().toISOString().slice(0, 10) + '.pdf';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    showToast('PDF download ho gaya (' + ph.length + ' photo).', 'success');
+  } catch(e) { showToast('PDF nahi bana: ' + e.message, 'error'); }
+}
+function pdfUpload(e) {
+  const files = Array.from(e.target.files || []); if(!files.length) return;
+  Promise.all(files.map(f => new Promise(res => { const r = new FileReader(); r.onload = ev => res({ src: ev.target.result, name: f.name, rot: 0, crop: null, filter: window._pdf.filter }); r.readAsDataURL(f); }))).then(list => { window._pdf.photos = window._pdf.photos.concat(list); e.target.value = ''; pdfRenderList(); });
+}
+function pdfMove(i, d) { const a = window._pdf.photos; const j = i + d; if(j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; pdfRenderList(); }
+function pdfRemove(i) { window._pdf.photos.splice(i, 1); pdfRenderList(); }
+function pdfRot(i) { const p = window._pdf.photos[i]; p.rot = ((p.rot || 0) + 90) % 360; pdfRenderList(); }
+function pdfSetFilter(i, f) { window._pdf.photos[i].filter = f; pdfRenderList(); }
+function pdfFilterAll(f) { window._pdf.filter = f; window._pdf.photos.forEach(p => { p.filter = f; }); pdfRenderList(); }
+function pdfRenderList() {
+  const box = document.getElementById('pdfList'); if(!box) return;
+  const ph = window._pdf.photos;
+  box.innerHTML = ph.length ? ph.map((p, i) => `<div style="display:grid;grid-template-columns:84px 1fr;gap:10px;background:#10181F;border:1px solid rgba(251,191,36,.18);border-radius:12px;padding:8px;align-items:center">
+      <div style="position:relative"><img src="${p.src}" style="width:84px;height:84px;object-fit:cover;border-radius:8px;transform:rotate(${p.rot || 0}deg)"><span style="position:absolute;left:2px;top:2px;background:#0f172a;color:#fff;font-size:10px;padding:0 5px;border-radius:5px">${i + 1}</span></div>
+      <div style="min-width:0"><div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px"><button class="pdf-b" onclick="pdfMove(${i},-1)">↑</button><button class="pdf-b" onclick="pdfMove(${i},1)">↓</button><button class="pdf-b" onclick="pdfRot(${i})">⟳</button><button class="pdf-b" onclick="pdfCropOpen(${i})">✂ Crop</button><button class="pdf-b red" onclick="pdfRemove(${i})">✕</button></div>
+        <select class="pdf-in" style="margin-top:6px;width:100%" onchange="pdfSetFilter(${i},this.value)">${PDF_FILTERS.map(([v, l]) => `<option value="${v}" ${p.filter === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div>`).join('')
+    : '<div style="color:#94A3B8;font-size:13px">Abhi koi photo nahi. Upar se photos chunein (kitni bhi).</div>';
+  const cnt = document.getElementById('pdfCount'); if(cnt) cnt.textContent = ph.length + ' photo · ' + (window._pdf.layout === 'pair' ? Math.ceil(ph.length / 2) : ph.length) + ' page';
+  const fa = document.getElementById('pdfFilterAll'); if(fa) fa.value = window._pdf.filter;
+}
+function pdfOpen() {
+  let o = document.getElementById('pdfTool');
+  if(!o) {
+    o = document.createElement('div'); o.id = 'pdfTool'; o.className = 'overlay'; o.style.zIndex = '99985';
+    o.innerHTML = `<style>.pdf-b{border:1px solid rgba(251,191,36,.4);background:#16222B;color:#FBBF24;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;cursor:pointer}.pdf-b.red{color:#fca5a5;border-color:rgba(248,113,113,.5)}.pdf-in{padding:7px;border:1px solid rgba(251,191,36,.25);border-radius:8px;background:#0b1a16;color:#F8FAFC;font:inherit}</style>
+    <div class="modal-track" style="max-width:640px;width:95%;max-height:94vh;display:flex;flex-direction:column;background:#0a1214;color:#F8FAFC;border:1px solid rgba(251,191,36,.35);border-radius:18px;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)"><b style="font-size:17px">📄 Photo → PDF</b><button type="button" class="btn-close" onclick="document.getElementById('pdfTool').style.display='none'">✕</button></div>
+      <div style="padding:14px 16px;overflow:auto;display:grid;gap:12px">
+        <label class="pdf-b" style="display:block;text-align:center;padding:12px;font-size:14px">📷 Photos chunein (kitni bhi)<input type="file" accept="image/*" multiple style="display:none" onchange="pdfUpload(event)"></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end">
+          <label style="font-size:12px;color:#94A3B8">Page layout<select class="pdf-in" style="width:100%;margin-top:4px" onchange="window._pdf.layout=this.value;pdfRenderList()"><option value="single">1 photo = 1 page</option><option value="pair">Front + Back: 2 photo ek page par (Aadhaar)</option></select></label>
+          <label style="font-size:12px;color:#94A3B8">Sab photos par filter<select id="pdfFilterAll" class="pdf-in" style="width:100%;margin-top:4px" onchange="pdfFilterAll(this.value)">${PDF_FILTERS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label>
+        </div>
+        <div id="pdfCount" style="font-size:12px;color:#FBBF24;font-weight:700"></div>
+        <div id="pdfList" style="display:grid;gap:8px"></div>
+        <button type="button" onclick="pdfDownload()" style="border:0;border-radius:12px;padding:13px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">⬇ PDF download karein</button>
+      </div></div>`;
+    document.body.appendChild(o);
+  }
+  o.style.display = 'flex'; pdfRenderList();
+}
+// crop: drag a rectangle on the photo, then apply
+function pdfCropOpen(i) {
+  const p = window._pdf.photos[i]; if(!p) return;
+  let o = document.getElementById('pdfCrop');
+  if(!o) { o = document.createElement('div'); o.id = 'pdfCrop'; o.className = 'overlay'; o.style.zIndex = '99986'; document.body.appendChild(o); }
+  o.innerHTML = `<div class="modal-track" style="max-width:560px;width:95%;background:#0a1214;color:#F8FAFC;border:1px solid rgba(251,191,36,.35);border-radius:18px;padding:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>✂ Crop: ${esc(p.name)}</b><button type="button" class="btn-close" onclick="document.getElementById('pdfCrop').style.display='none'">✕</button></div>
+    <p style="font-size:12px;color:#94A3B8;margin:0 0 6px">Photo par drag karke wo hissa chuniye jo rakhna hai.</p>
+    <div id="pcWrap" style="position:relative;display:inline-block;max-width:100%;touch-action:none;user-select:none"><img id="pcImg" src="${p.src}" style="max-width:100%;max-height:60vh;display:block;transform:rotate(${p.rot || 0}deg)"><div id="pcBox" style="position:absolute;border:2px dashed #FBBF24;background:rgba(251,191,36,.12);display:none"></div></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pdf-b" onclick="pdfCropApply(${i})">✔ Crop lagayein</button><button class="pdf-b" onclick="pdfCropReset(${i})">Pura photo (reset)</button><button class="pdf-b red" onclick="document.getElementById('pdfCrop').style.display='none'">Cancel</button></div></div>`;
+  o.style.display = 'flex';
+  const img = document.getElementById('pcImg'), box = document.getElementById('pcBox'); let sx, sy, drag = false, rect = null;
+  const pos = e => { const r = img.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return { x: Math.min(Math.max(t.clientX - r.left, 0), r.width), y: Math.min(Math.max(t.clientY - r.top, 0), r.height), w: r.width, h: r.height }; };
+  const down = e => { drag = true; const q = pos(e); sx = q.x; sy = q.y; box.style.display = 'block'; e.preventDefault(); };
+  const move = e => { if(!drag) return; const q = pos(e); const x = Math.min(sx, q.x), y = Math.min(sy, q.y), w = Math.abs(q.x - sx), h = Math.abs(q.y - sy); box.style.left = x + 'px'; box.style.top = y + 'px'; box.style.width = w + 'px'; box.style.height = h + 'px'; rect = { x: x / q.w, y: y / q.h, w: w / q.w, h: h / q.h }; e.preventDefault(); };
+  const up = () => { drag = false; };
+  const wrap = document.getElementById('pcWrap');
+  wrap.addEventListener('mousedown', down); wrap.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+  wrap.addEventListener('touchstart', down, { passive: false }); wrap.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', up);
+  window._pdfCropRect = () => rect;
+}
+function pdfCropApply(i) {
+  const r = window._pdfCropRect && window._pdfCropRect();
+  if(!r || r.w < 0.05 || r.h < 0.05) return showToast('Pehle photo par crop area drag karein.', 'error');
+  window._pdf.photos[i].crop = { x: r.x, y: r.y, w: r.w, h: r.h };
+  document.getElementById('pdfCrop').style.display = 'none'; pdfRenderList(); showToast('Crop lag gaya.', 'success');
+}
+function pdfCropReset(i) { window._pdf.photos[i].crop = null; document.getElementById('pdfCrop').style.display = 'none'; pdfRenderList(); }
+(function pdfFab() {
+  const b = document.createElement('button'); b.id = 'pdfFab'; b.type = 'button'; b.textContent = '📄 Photo → PDF';
+  b.style.cssText = 'position:fixed;left:16px;bottom:72px;z-index:99979;border:0;border-radius:999px;padding:10px 15px;font-weight:800;background:#FBBF24;color:#080E12;cursor:pointer;box-shadow:0 10px 26px rgba(251,191,36,.3)';
+  b.onclick = pdfOpen; document.body.appendChild(b);
+})();
+
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
   try { swapCartForUser(); } catch(e) {}
