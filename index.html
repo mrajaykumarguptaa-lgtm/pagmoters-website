@@ -15011,7 +15011,7 @@ function pdfRenderList() {
   box.innerHTML = ph.length ? ph.map((p, i) => `<div style="display:grid;grid-template-columns:84px 1fr;gap:10px;background:#10181F;border:1px solid rgba(251,191,36,.18);border-radius:12px;padding:8px;align-items:center">
       <div style="position:relative"><img src="${p.src}" style="width:84px;height:84px;object-fit:cover;border-radius:8px;transform:rotate(${p.rot || 0}deg)"><span style="position:absolute;left:2px;top:2px;background:#0f172a;color:#fff;font-size:10px;padding:0 5px;border-radius:5px">${i + 1}</span></div>
       <div style="min-width:0"><div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</div>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px"><button class="pdf-b" onclick="pdfMove(${i},-1)">↑</button><button class="pdf-b" onclick="pdfMove(${i},1)">↓</button><button class="pdf-b" onclick="pdfRot(${i})">⟳</button><button class="pdf-b" onclick="pdfCropOpen(${i})">✂ Crop</button><button class="pdf-b red" onclick="pdfRemove(${i})">✕</button></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="pdf-b" style="background:#FBBF24;color:#080E12;padding:7px 12px" onclick="pdfCropOpen(${i})">✂ Crop</button><button class="pdf-b" onclick="pdfMove(${i},-1)">↑</button><button class="pdf-b" onclick="pdfMove(${i},1)">↓</button><button class="pdf-b" onclick="pdfRot(${i})">⟳</button><button class="pdf-b red" onclick="pdfRemove(${i})">✕</button></div>
         <select class="pdf-in" style="margin-top:6px;width:100%" onchange="pdfSetFilter(${i},this.value)">${PDF_FILTERS.map(([v, l]) => `<option value="${v}" ${p.filter === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div>`).join('')
     : '<div style="color:#94A3B8;font-size:13px">Abhi koi photo nahi. Upar se photos chunein (kitni bhi).</div>';
   const cnt = document.getElementById('pdfCount'); if(cnt) cnt.textContent = ph.length + ' photo · ' + (window._pdf.layout === 'pair' ? Math.ceil(ph.length / 2) : ph.length) + ' page';
@@ -15032,7 +15032,7 @@ function pdfOpen() {
         </div>
         <div id="pdfCount" style="font-size:12px;color:#FBBF24;font-weight:700"></div>
         <div id="pdfList" style="display:grid;gap:8px"></div>
-        <button type="button" onclick="pdfDownload()" style="border:0;border-radius:12px;padding:13px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">⬇ PDF download karein</button>
+        <button type="button" onclick="pdfPreviewOpen()" style="border:0;border-radius:12px;padding:13px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">🔄 PDF convert karein (preview)</button>
       </div></div>`;
     document.body.appendChild(o);
   }
@@ -15071,6 +15071,52 @@ function pdfCropReset(i) { window._pdf.photos[i].crop = null; document.getElemen
   b.style.cssText = 'position:fixed;left:16px;bottom:72px;z-index:99979;border:0;border-radius:999px;padding:10px 15px;font-weight:800;background:#FBBF24;color:#080E12;cursor:pointer;box-shadow:0 10px 26px rgba(251,191,36,.3)';
   b.onclick = pdfOpen; document.body.appendChild(b);
 })();
+
+// ==========================================
+// 📄 PDF PREVIEW: "Convert" shows every page first. Each photo has its own filter here. Then Download PDF.
+// ==========================================
+function pdfPageGroups() {
+  const ph = window._pdf.photos; const groups = [];
+  if(window._pdf.layout === 'pair') for(let i = 0; i < ph.length; i += 2) groups.push(ph.slice(i, i + 2).map((p, k) => ({ idx: i + k, p })));
+  else ph.forEach((p, i) => groups.push([{ idx: i, p }]));
+  return groups;
+}
+async function pdfPreviewOpen() {
+  if(!window._pdf.photos.length) return showToast('Pehle photo chunein.', 'error');
+  let o = document.getElementById('pdfPreview');
+  if(!o) { o = document.createElement('div'); o.id = 'pdfPreview'; o.className = 'overlay'; o.style.zIndex = '99987'; document.body.appendChild(o); }
+  o.innerHTML = `<div class="modal-track" style="max-width:760px;width:96%;max-height:94vh;display:flex;flex-direction:column;background:#0a1214;color:#F8FAFC;border:1px solid rgba(251,191,36,.35);border-radius:18px;overflow:hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)"><b style="font-size:16px">👁 PDF preview — ${window._pdf.photos.length} photo · ${pdfPageGroups().length} page</b><button type="button" class="btn-close" onclick="document.getElementById('pdfPreview').style.display='none'">✕</button></div>
+    <div style="padding:12px 16px;font-size:12px;color:#94A3B8">Har photo ka filter yahin badlein. Ek hi PDF banegi, pages neeche ke order me.</div>
+    <div id="pvPages" style="overflow:auto;padding:0 16px 12px;display:grid;gap:14px"></div>
+    <div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)"><button class="pdf-b" style="flex:1;padding:12px" onclick="document.getElementById('pdfPreview').style.display='none'">‹ Edit karein</button><button onclick="pdfDownload()" style="flex:2;border:0;border-radius:12px;padding:12px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">⬇ PDF download karein</button></div></div>`;
+  o.style.display = 'flex';
+  await pdfPreviewRender();
+}
+async function pdfPreviewRender() {
+  const box = document.getElementById('pvPages'); if(!box) return;
+  const groups = pdfPageGroups();
+  box.innerHTML = '';
+  for(let g = 0; g < groups.length; g++) {
+    const page = document.createElement('div');
+    page.style.cssText = 'background:#fff;border-radius:10px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);color:#111';
+    page.innerHTML = `<div style="font-size:12px;font-weight:700;margin-bottom:8px;color:#334155">Page ${g + 1}${groups[g].length > 1 ? ' · Front / Back' : ''}</div>`;
+    const inner = document.createElement('div'); inner.style.cssText = 'display:grid;gap:10px;justify-items:center';
+    for(const it of groups[g]) {
+      const cell = document.createElement('div'); cell.style.cssText = 'display:grid;gap:6px;justify-items:center;width:100%';
+      const cv = await pdfRender(it.p); const c = document.createElement('canvas');
+      const sc = Math.min(1, 300 / cv.width, 260 / cv.height); c.width = Math.round(cv.width * sc); c.height = Math.round(cv.height * sc);
+      c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); c.style.cssText = 'border-radius:6px;border:1px solid #cbd5e1;max-width:100%';
+      cell.appendChild(c);
+      const sel = document.createElement('select'); sel.style.cssText = 'padding:7px;border:1px solid #94a3b8;border-radius:8px;font:inherit;font-size:13px;width:100%;max-width:300px';
+      sel.innerHTML = PDF_FILTERS.map(([v, l]) => `<option value="${v}" ${it.p.filter === v ? 'selected' : ''}>${l}</option>`).join('');
+      sel.onchange = () => { it.p.filter = sel.value; pdfPreviewRender(); };
+      const lbl = document.createElement('div'); lbl.style.cssText = 'font-size:11px;color:#475569'; lbl.textContent = '#' + (it.idx + 1) + ' · ' + it.p.name;
+      cell.appendChild(lbl); cell.appendChild(sel); inner.appendChild(cell);
+    }
+    page.appendChild(inner); box.appendChild(page);
+  }
+}
 
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
