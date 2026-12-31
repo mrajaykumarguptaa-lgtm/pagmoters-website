@@ -14500,10 +14500,17 @@ function bswDashRender(tab) {
 
 /* 📱 new bill: steps on mobile, full layout on PC */
 #nbWiz .nb-steps,#nbWiz .nb-nav{display:none}
-#nbWiz{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:start}
-#nbWiz .nb-st[data-s="1"]{grid-column:1;grid-row:1 / span 4}
-#nbWiz .nb-st[data-s="2"],#nbWiz .nb-st[data-s="3"],#nbWiz .nb-st[data-s="4"]{grid-column:2}
-#nbWiz .nb-st{background:#10181F;border:1px solid rgba(251,191,36,.18);border-radius:14px;padding:14px}
+#nbWiz{display:block;max-width:820px;margin:0 auto}
+#nbWiz .nb-st{display:none;background:#10181F;border:1px solid rgba(251,191,36,.18);border-radius:14px;padding:18px;min-height:60vh}
+#nbWiz .nb-st.on{display:block;animation:nbIn .28s ease both}
+#nbWiz .nb-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+#nbWiz .nb-pill{border:1px solid rgba(251,191,36,.3);background:#0b1a16;color:#94A3B8;border-radius:999px;padding:9px 6px;font-size:13px;font-weight:700;cursor:pointer}
+#nbWiz .nb-pill.on{background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;border-color:transparent}
+#nbWiz .nb-pill.done{color:#86efac;border-color:rgba(134,239,172,.5)}
+#nbWiz .nb-nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+#nbWiz .nb-nav > button{flex:1;max-width:260px}
+#nbWiz .nb-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#bswDash.bsw-wiz > div[style*="sticky"] + div{padding-top:10px}
 @media (max-width:700px){
   #nbWiz{display:block}
   #nbWiz .nb-st{display:none;padding:14px 12px;animation:nbIn .28s ease both}
@@ -14880,31 +14887,74 @@ function bswSelAll(on) {
   if(on) bswList(BSW_BILLS_KEY).filter(b => b.owner === me).forEach(b => { window._bswSel[b.id] = true; });
   bswBillsToolbar();
 }
+// ==========================================
+// 🗓️ BILLS FILTER: All bills (default), current month, previous month, any month, or ANY date range (from - to)
+// ==========================================
+window._bswFilter = { mode: 'all', month: '', from: '', to: '' };
+function bswBillDate(b) { return b.dateIso || new Date(b.ts).toLocaleDateString('en-CA'); }
+function bswMonthKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function bswBillMatches(b) {
+  const f = window._bswFilter; const d = bswBillDate(b); const now = new Date();
+  if(f.mode === 'all') return true;
+  if(f.mode === 'current') return d.slice(0, 7) === bswMonthKey(now);
+  if(f.mode === 'previous') return d.slice(0, 7) === bswMonthKey(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+  if(f.mode === 'month') return !f.month || d.slice(0, 7) === f.month;
+  if(f.mode === 'range') { if(f.from && d < f.from) return false; if(f.to && d > f.to) return false; return true; }
+  return true;
+}
+function bswFilterLabel() {
+  const f = window._bswFilter;
+  if(f.mode === 'all') return 'sare';
+  if(f.mode === 'current') return 'current-month';
+  if(f.mode === 'previous') return 'pichla-month';
+  if(f.mode === 'month') return f.month || 'month';
+  return (f.from || 'start') + '_se_' + (f.to || 'end');
+}
+function bswFilterSet(mode, a, b2) {
+  const f = window._bswFilter; f.mode = mode;
+  if(mode === 'month') f.month = a || f.month || '';
+  if(mode === 'range') { f.from = a !== undefined ? a : f.from; f.to = b2 !== undefined ? b2 : f.to; }
+  window._bswSel = {}; bswBillsToolbar();
+}
+function bswExportFiltered() {
+  const me = localStorage.getItem(BSW_SESSION_KEY);
+  const list = bswList(BSW_BILLS_KEY).filter(b => b.owner === me && bswBillMatches(b)).sort((x, y) => bswBillDate(x) < bswBillDate(y) ? -1 : 1);
+  if(!list.length) return showToast('Is filter me koi bill nahi.', 'error');
+  bswExportBills(list, 'PAG_Billing_' + bswFilterLabel());
+}
 function bswBillsToolbar() {
   const d = document.getElementById('bswDash'); if(!d || window._bswTab !== 'bills') return;
   const rows = [...d.querySelectorAll('.bsw-row')].filter(r => r.querySelector('button[onclick*="bswDownloadBill"]'));
-  if(!rows.length) return;
+  if(!rows.length && !d.querySelector('#bswSelBar')) return;
+  const me = localStorage.getItem(BSW_SESSION_KEY);
+  const allMine = bswList(BSW_BILLS_KEY).filter(b => b.owner === me);
+  const shown = allMine.filter(bswBillMatches);
+  const f = window._bswFilter;
   rows.forEach(r => {
     const m = r.querySelector('button[onclick*="bswDownloadBill"]').getAttribute('onclick').match(/bswDownloadBill\('([^']+)'\)/);
-    if(!m) return; const id = m[1];
+    if(!m) return; const id = m[1]; const bl = allMine.find(x => x.id === id);
+    r.style.display = (!bl || bswBillMatches(bl)) ? '' : 'none';
     let cb = r.querySelector('input.bsw-sel');
     if(!cb) { cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'bsw-sel'; cb.style.cssText = 'width:22px;height:22px;margin-right:8px;flex:0 0 auto;accent-color:#FBBF24'; r.insertBefore(cb, r.firstChild); cb.onchange = () => { window._bswSel[id] = cb.checked; bswBillsToolbar(); }; }
     cb.checked = !!window._bswSel[id];
   });
-  const n = Object.keys(window._bswSel).filter(k => window._bswSel[k]).length;
+  const n = Object.keys(window._bswSel || {}).filter(k => window._bswSel[k]).length;
+  const tot = shown.reduce((a, b) => a + (Number(b.total) || 0), 0);
   let bar = d.querySelector('#bswSelBar');
-  if(!bar) { bar = document.createElement('div'); bar.id = 'bswSelBar'; bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center'; const first = rows[0].parentNode; first.parentNode.insertBefore(bar, first); }
-  const f = window._bswFilter; const mNow = bswFilterMonth();
-  bar.innerHTML = `<div style="width:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:end;background:#10181F;border:1px solid rgba(251,191,36,.25);border-radius:12px;padding:10px">
-      <label style="font-size:12px;color:#94A3B8">Month filter<select class="bsw-in" style="display:block;margin-top:4px" onchange="bswFilterSet(this.value==='custom'?'custom':this.value,document.getElementById('bswMonthPick')&&document.getElementById('bswMonthPick').value)"><option value="current" ${f.mode === 'current' ? 'selected' : ''}>Current month</option><option value="previous" ${f.mode === 'previous' ? 'selected' : ''}>Pahla month</option><option value="custom" ${f.mode === 'custom' ? 'selected' : ''}>Custom month</option></select></label>
-      <label style="font-size:12px;color:#94A3B8">Custom month<input id="bswMonthPick" type="month" class="bsw-in" style="display:block;margin-top:4px" value="${f.month || ''}" onchange="bswFilterSet('custom',this.value)"></label>
-      <small style="color:#FBBF24;font-weight:700">Dikh raha: ${mNow}</small></div>
-    <div style="width:100%;display:flex;gap:8px;flex-wrap:wrap"><button class="bsw-btn ghost" onclick="bswSelAll(${n < rows.length})">${n < rows.length ? '☑ Select all' : '☐ Sab hatayein'}</button>
-    <button class="bsw-btn" onclick="bswExportSelected()">📊 Selected (${n}) Excel me</button>
-    <button class="bsw-btn" onclick="bswExportFiltered()">📊 ${mNow} ke bills Excel me</button>
-    <small style="color:#94A3B8;align-self:center">${n} selected</small></div>`;
-  rows.forEach(r => { const m = r.querySelector('button[onclick*="bswDownloadBill"]').getAttribute('onclick').match(/bswDownloadBill\('([^']+)'\)/); const bl = m && bswList(BSW_BILLS_KEY).find(x => x.id === m[1]); r.style.display = (!bl || String(bl.dateIso || '').slice(0, 7) === mNow) ? '' : 'none'; });
+  if(!bar) { bar = document.createElement('div'); bar.id = 'bswSelBar'; bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center'; const first = rows.length ? rows[0].parentNode : d.querySelector('.bsw-row') && d.querySelector('.bsw-row').parentNode; if(first) first.parentNode.insertBefore(bar, first); else return; }
+  const inp = 'class="bsw-in" style="display:block;margin-top:4px"';
+  bar.innerHTML = `<div style="width:100%;display:grid;gap:8px;background:#10181F;border:1px solid rgba(251,191,36,.25);border-radius:12px;padding:10px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+        <label style="font-size:12px;color:#94A3B8">Filter<select ${inp} onchange="bswFilterSet(this.value)"><option value="all" ${f.mode === 'all' ? 'selected' : ''}>Sare bills</option><option value="current" ${f.mode === 'current' ? 'selected' : ''}>Current month</option><option value="previous" ${f.mode === 'previous' ? 'selected' : ''}>Pichla month</option><option value="month" ${f.mode === 'month' ? 'selected' : ''}>Koi bhi month</option><option value="range" ${f.mode === 'range' ? 'selected' : ''}>Date se date tak</option></select></label>
+        ${f.mode === 'month' ? `<label style="font-size:12px;color:#94A3B8">Month<input type="month" ${inp} value="${esc(f.month)}" onchange="bswFilterSet('month',this.value)"></label>` : ''}
+        ${f.mode === 'range' ? `<label style="font-size:12px;color:#94A3B8">Se (from)<input type="date" ${inp} value="${esc(f.from)}" onchange="bswFilterSet('range',this.value,window._bswFilter.to)"></label><label style="font-size:12px;color:#94A3B8">Tak (to)<input type="date" ${inp} value="${esc(f.to)}" onchange="bswFilterSet('range',window._bswFilter.from,this.value)"></label>` : ''}
+        <small style="color:#FBBF24;font-weight:700;align-self:center">${shown.length} bill · ₹${tot.toLocaleString('en-IN')}</small>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bsw-btn ghost" onclick="bswSelAll(${n < rows.length})">${n < rows.length ? '☑ Select all' : '☐ Sab hatayein'}</button>
+      <button class="bsw-btn" onclick="bswExportSelected()">📊 Selected (${n}) Excel me</button>
+      <button class="bsw-btn" onclick="bswExportFiltered()">📊 Is filter ke ${shown.length} bills Excel me</button></div></div>`;
 }
+
 const _bswDashRenderV3 = bswDashRender;
 bswDashRender = function(tab) { _bswDashRenderV3(tab); try { if(tab === 'bills') bswBillsToolbar(); } catch(e) {} };
 
@@ -15407,7 +15457,7 @@ bswDashRender = function(tab) {
   _bswDashRenderV4(tab);
   const d = document.getElementById('bswDash'); if(d) d.classList.toggle('bsw-wiz', tab === 'new');
 };
-window._bswFilter = window._bswFilter || { mode: 'current', month: '' };
+
 function bswMonthOf(d) { const dt = new Date(); return d; }
 function bswFilterMonth() {
   const f = window._bswFilter; const now = new Date();
@@ -15416,13 +15466,6 @@ function bswFilterMonth() {
   return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
 }
 function bswBillInFilter(b) { return String(b.dateIso || '').slice(0, 7) === bswFilterMonth(); }
-function bswFilterSet(mode, month) { window._bswFilter = { mode, month: month || window._bswFilter.month || '' }; window._bswSel = {}; bswBillsToolbar(); }
-function bswExportFiltered() {
-  const me = localStorage.getItem(BSW_SESSION_KEY); const m = bswFilterMonth();
-  const list = bswList(BSW_BILLS_KEY).filter(b => b.owner === me && String(b.dateIso || '').slice(0, 7) === m).sort((a, b) => a.ts - b.ts);
-  if(!list.length) return showToast('Is month (' + m + ') me koi bill nahi.', 'error');
-  bswExportBills(list, 'PAG_Billing_' + m);
-}
 
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
