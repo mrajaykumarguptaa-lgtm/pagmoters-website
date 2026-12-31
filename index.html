@@ -15341,7 +15341,7 @@ function cmpOpen() {
   let o = document.getElementById('cmpTool');
   if(!o) { o = document.createElement('div'); o.id = 'cmpTool'; o.className = 'overlay'; o.style.zIndex = '99989'; document.body.appendChild(o); }
   const t = window._cmp;
-  o.innerHTML = `<style>.pdf-b{border:1px solid rgba(251,191,36,.4);background:#16222B;color:#FBBF24;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;cursor:pointer}.pdf-b.red{color:#fca5a5;border-color:rgba(248,113,113,.5)}.pdf-in{padding:8px;border:1px solid rgba(251,191,36,.25);border-radius:8px;background:#0b1a16;color:#F8FAFC;font:inherit}
+  o.innerHTML = `<style>.pdf-b{border:1px solid rgba(251,191,36,.4);background:#16222B;color:#FBBF24;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;cursor:pointer}.pdf-b.red{color:#fca5a5;border-color:rgba(248,113,113,.5)}.pdf-in{padding:8px;border:1px solid rgba(251,191,36,.25);border-radius:8px;background:#0b1a16;color:#F8FAFC;font:inherit}</style>
     <div class="modal-track" style="max-width:640px;width:95%;max-height:94vh;display:flex;flex-direction:column;background:#0a1214;color:#F8FAFC;border:1px solid rgba(251,191,36,.35);border-radius:18px;overflow:hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)"><b style="font-size:17px">🗜️ Photo & PDF Compressor</b><button type="button" class="btn-close" onclick="document.getElementById('cmpTool').style.display='none'">✕</button></div>
       <div style="padding:14px 16px;overflow:auto;display:grid;gap:12px">
