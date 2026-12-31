@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<style>/* 📱 full-page steps for the new bill (mobile) */
+#nbWiz .nb-top{display:none}
+@media (max-width:700px){
+  #bswDash.bsw-wiz > div[style*="sticky"]{display:none !important}
+  #bswDash.bsw-wiz > div:last-child{padding:12px !important}
+  #bswDash.bsw-wiz #nbWiz .nb-top{display:flex !important;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:#0a1214;padding:10px 0;margin-bottom:8px;z-index:3;border-bottom:1px solid rgba(251,191,36,.25)}
+  #bswDash.bsw-wiz #nbWiz .nb-st.on{min-height:70vh}
+  #bswDash.bsw-wiz #nbWiz .nb-nav{bottom:8px}
+}
+</style>
 <script>
 //---------------------------------------------------------------------
 //
@@ -14430,6 +14440,7 @@ function bswDashRender(tab) {
   } else if(tab === 'new') {
     window._nbStep = 1;
     body = `<div id="nbWiz">
+      <div class="nb-top"><button type="button" class="bsw-btn ghost" onclick="bswDashRender('bills')" style="padding:8px 12px">‹ Bills</button><b id="nbTitle" style="font-size:15px">Step 1 of 4</b><span style="width:60px"></span></div>
       <div class="nb-steps">${['Product','Items & S/N','Customer','Review'].map((t, k) => `<button type="button" class="nb-pill" data-p="${k + 1}" onclick="nbPill(${k + 1})">${k + 1}. ${t}</button>`).join('')}</div>
       <section class="nb-st" data-s="1">
         <b>1. Product chunein</b>
@@ -14628,6 +14639,9 @@ document.addEventListener('DOMContentLoaded', ensureBswHeaderButtons);
 // ==========================================
 function nbShow() {
   const cur = window._nbStep || 1;
+  const names = ['Product chunein', 'Items & serial', 'Customer & payment', 'Review & save'];
+  const tt = document.getElementById('nbTitle'); if(tt) tt.textContent = 'Step ' + cur + ' of 4 · ' + names[cur - 1];
+  const dd = document.getElementById('bswDash'); if(dd) window.scrollTo && (dd.scrollTop = 0);
   document.querySelectorAll('#nbWiz .nb-st').forEach(sec => sec.classList.toggle('on', Number(sec.dataset.s) === cur));
   document.querySelectorAll('#nbWiz .nb-pill').forEach(p => { const k = Number(p.dataset.p); p.classList.toggle('on', k === cur); p.classList.toggle('done', k < cur); });
   const b = document.getElementById('nbBack'); if(b) b.style.visibility = cur > 1 ? 'visible' : 'hidden';
@@ -14880,10 +14894,16 @@ function bswBillsToolbar() {
   const n = Object.keys(window._bswSel).filter(k => window._bswSel[k]).length;
   let bar = d.querySelector('#bswSelBar');
   if(!bar) { bar = document.createElement('div'); bar.id = 'bswSelBar'; bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center'; const first = rows[0].parentNode; first.parentNode.insertBefore(bar, first); }
-  bar.innerHTML = `<button class="bsw-btn ghost" onclick="bswSelAll(${n < rows.length})">${n < rows.length ? '☑ Select all' : '☐ Sab hatayein'}</button>
+  const f = window._bswFilter; const mNow = bswFilterMonth();
+  bar.innerHTML = `<div style="width:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:end;background:#10181F;border:1px solid rgba(251,191,36,.25);border-radius:12px;padding:10px">
+      <label style="font-size:12px;color:#94A3B8">Month filter<select class="bsw-in" style="display:block;margin-top:4px" onchange="bswFilterSet(this.value==='custom'?'custom':this.value,document.getElementById('bswMonthPick')&&document.getElementById('bswMonthPick').value)"><option value="current" ${f.mode === 'current' ? 'selected' : ''}>Current month</option><option value="previous" ${f.mode === 'previous' ? 'selected' : ''}>Pahla month</option><option value="custom" ${f.mode === 'custom' ? 'selected' : ''}>Custom month</option></select></label>
+      <label style="font-size:12px;color:#94A3B8">Custom month<input id="bswMonthPick" type="month" class="bsw-in" style="display:block;margin-top:4px" value="${f.month || ''}" onchange="bswFilterSet('custom',this.value)"></label>
+      <small style="color:#FBBF24;font-weight:700">Dikh raha: ${mNow}</small></div>
+    <div style="width:100%;display:flex;gap:8px;flex-wrap:wrap"><button class="bsw-btn ghost" onclick="bswSelAll(${n < rows.length})">${n < rows.length ? '☑ Select all' : '☐ Sab hatayein'}</button>
     <button class="bsw-btn" onclick="bswExportSelected()">📊 Selected (${n}) Excel me</button>
-    <button class="bsw-btn" onclick="bswExportCsv()">📊 Sare bills Excel me</button>
-    <small style="color:#94A3B8">${n} selected</small>`;
+    <button class="bsw-btn" onclick="bswExportFiltered()">📊 ${mNow} ke bills Excel me</button>
+    <small style="color:#94A3B8;align-self:center">${n} selected</small></div>`;
+  rows.forEach(r => { const m = r.querySelector('button[onclick*="bswDownloadBill"]').getAttribute('onclick').match(/bswDownloadBill\('([^']+)'\)/); const bl = m && bswList(BSW_BILLS_KEY).find(x => x.id === m[1]); r.style.display = (!bl || String(bl.dateIso || '').slice(0, 7) === mNow) ? '' : 'none'; });
 }
 const _bswDashRenderV3 = bswDashRender;
 bswDashRender = function(tab) { _bswDashRenderV3(tab); try { if(tab === 'bills') bswBillsToolbar(); } catch(e) {} };
@@ -15220,8 +15240,12 @@ function cmpTargetBytes() { const n = Number(window._cmp.target) || 0; return Ma
 function cmpDataBytes(dataUrl) { const b = dataUrl.split(',')[1] || ''; const pad = b.endsWith('==') ? 2 : b.endsWith('=') ? 1 : 0; return Math.floor(b.length * 3 / 4) - pad; }
 function cmpFmt(bytes) { return bytes >= 1048576 ? (bytes / 1048576).toFixed(2) + ' MB' : Math.round(bytes / 1024) + ' KB'; }
 function cmpPick(e) {
-  const files = Array.from(e.target.files || []).filter(f => /^image\//.test(f.type)); if(!files.length) { showToast('Sirf photo (image) chunein. PDF compress ke liye photos se PDF banayein.', 'error'); return; }
-  Promise.all(files.map(f => new Promise(res => { const r = new FileReader(); r.onload = ev => res({ name: f.name, src: ev.target.result, orig: f.size }); r.readAsDataURL(f); }))).then(list => { window._cmp.files = window._cmp.files.concat(list); e.target.value = ''; cmpList(); });
+  const all = Array.from(e.target.files || []); const files = all.filter(f => /^image\//.test(f.type) || /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+  if(!files.length) { showToast('Photo (JPG/PNG) ya PDF file chunein.', 'error'); return; }
+  Promise.all(files.map(async f => {
+    if(/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) { const th = await cmpPdfThumb(f); return { name: f.name, kind: 'pdf', file: f, src: th.src, pages: th.pages, orig: f.size }; }
+    return new Promise(res => { const r = new FileReader(); r.onload = ev => res({ name: f.name, kind: 'img', src: ev.target.result, orig: f.size }); r.readAsDataURL(f); });
+  })).then(list => { window._cmp.files = window._cmp.files.concat(list); e.target.value = ''; cmpList(); });
 }
 // binary search the JPEG quality (and step the size down if needed) so one image fits the budget
 async function cmpOne(src, budget) {
@@ -15241,23 +15265,33 @@ async function cmpOne(src, budget) {
   }
   return fallback;
 }
+async function cmpExpand() {
+  // every upload becomes a list of images: a photo is one image, a PDF gives one image per page
+  const out = [];
+  for(const f of window._cmp.files) {
+    if(f.kind === 'pdf') { const doc = await cmpPdfOpen(f.file); for(let n = 1; n <= doc.numPages; n++) { const c = await cmpPdfPage(doc, n); out.push({ name: f.name + ' p' + n, src: c.toDataURL('image/jpeg', 0.95), orig: 0 }); } }
+    else out.push({ name: f.name, src: f.src, orig: f.orig });
+  }
+  return out;
+}
 async function cmpRun() {
-  const files = window._cmp.files; if(!files.length) return showToast('Pehle photo chunein.', 'error');
+  const files = window._cmp.files; if(!files.length) return showToast('Pehle photo ya PDF chunein.', 'error');
   const target = cmpTargetBytes(); if(!(target > 0)) return showToast('Target size daalein.', 'error');
   showToast('Compress ho raha hai...', 'info');
   const n = files.length;
   // PDF: leave room for the PDF structure; photos: each one gets the full target
-  let budget = window._cmp.out === 'pdf' ? Math.max(8000, Math.floor((target - n * 1500) / n * 0.96)) : Math.floor(target * 0.97);
+  const imgs = await cmpExpand(); const n2 = imgs.length;
+  let budget = window._cmp.out === 'pdf' ? Math.max(8000, Math.floor((target - n2 * 1500) / n2 * 0.96)) : Math.floor(target * 0.97);
   let results = [];
   for(let pass = 0; pass < 2; pass++) {
     results = [];
-    for(const f of files) results.push(Object.assign({ name: f.name, orig: f.orig }, await cmpOne(f.src, budget)));
+    for(const f of imgs) results.push(Object.assign({ name: f.name, orig: f.orig }, await cmpOne(f.src, budget)));
     if(window._cmp.out !== 'pdf') break;
-    const total = results.reduce((a, r) => a + r.sz, 0) + n * 1500;
+    const total = results.reduce((a, r) => a + r.sz, 0) + n2 * 1500;
     if(total <= target || pass === 1) break;
     budget = Math.max(4000, Math.floor(budget * target / total * 0.95));
   }
-  window._cmp.results = results; window._cmp.target_b = target;
+  window._cmp.results = results; window._cmp.target_b = target; window._cmp.nImgs = n2;
   cmpList();
 }
 function cmpPdfBytes(results) {
@@ -15289,15 +15323,15 @@ function cmpList() {
   box.innerHTML = files.length ? files.map((f, i) => {
     const r = res[i];
     return `<div style="display:grid;grid-template-columns:70px 1fr;gap:10px;background:#10181F;border:1px solid rgba(251,191,36,.18);border-radius:12px;padding:8px;align-items:center">
-      <img src="${f.src}" style="width:70px;height:70px;object-fit:cover;border-radius:8px">
+      ${f.kind === 'pdf' ? (f.src ? `<img src="${f.src}" style="width:70px;height:70px;object-fit:contain;border-radius:8px;background:#fff">` : '<div style="width:70px;height:70px;border-radius:8px;background:#7f1d1d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">PDF</div>') : `<img src="${f.src}" style="width:70px;height:70px;object-fit:cover;border-radius:8px">`}
       <div style="min-width:0;font-size:12px"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</b>
-        <div>Asli: <b>${cmpFmt(f.orig)}</b>${r ? ` → Compressed: <b style="color:${r.sz <= t / (window._cmp.out === 'pdf' ? 1 : 1) ? '#86efac' : '#fca5a5'}">${cmpFmt(r.sz)}</b> · ${r.w}×${r.h}` : ''}</div>
+        <div>${f.kind === 'pdf' ? `PDF · <b>${f.pages} page</b> · ` : ''}Asli: <b>${cmpFmt(f.orig)}</b>${r ? ` → Compressed: <b style="color:${r.sz <= t / (window._cmp.out === 'pdf' ? 1 : 1) ? '#86efac' : '#fca5a5'}">${cmpFmt(r.sz)}</b> · ${r.w}×${r.h}` : ''}</div>
         <button class="pdf-b red" style="margin-top:4px" onclick="window._cmp.files.splice(${i},1);window._cmp.results=null;cmpList()">✕ hatayein</button></div></div>`;
   }).join('') : '<div style="color:#94A3B8;font-size:13px">Abhi koi photo nahi. Photos chunein.</div>';
   const sum = document.getElementById('cmpSum');
   if(sum) {
     if(res.length) {
-      const total = res.reduce((a, r) => a + r.sz, 0) + (window._cmp.out === 'pdf' ? res.length * 1500 : 0);
+      const total = res.reduce((a, r) => a + r.sz, 0) + (window._cmp.out === 'pdf' ? (window._cmp.nImgs || res.length) * 1500 : 0);
       const ok = total <= t;
       sum.innerHTML = `<b>Target: ${cmpFmt(t)}</b> · ${window._cmp.out === 'pdf' ? 'PDF' : 'photo-wise'} total: <b style="color:${ok ? '#86efac' : '#fca5a5'}">${cmpFmt(total)}</b><br><small>${ok ? '✓ target ke andar' : '⚠ target se thoda upar: ye sabse kam possible size hai (photo ki quality/size ki had). Target badha kar try karein.'}</small>`;
     } else sum.innerHTML = '<small style="color:#94A3B8">Target daal kar "Compress karein" dabayein.</small>';
@@ -15307,11 +15341,11 @@ function cmpOpen() {
   let o = document.getElementById('cmpTool');
   if(!o) { o = document.createElement('div'); o.id = 'cmpTool'; o.className = 'overlay'; o.style.zIndex = '99989'; document.body.appendChild(o); }
   const t = window._cmp;
-  o.innerHTML = `<style>.pdf-b{border:1px solid rgba(251,191,36,.4);background:#16222B;color:#FBBF24;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;cursor:pointer}.pdf-b.red{color:#fca5a5;border-color:rgba(248,113,113,.5)}.pdf-in{padding:8px;border:1px solid rgba(251,191,36,.25);border-radius:8px;background:#0b1a16;color:#F8FAFC;font:inherit}</style>
+  o.innerHTML = `<style>.pdf-b{border:1px solid rgba(251,191,36,.4);background:#16222B;color:#FBBF24;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;cursor:pointer}.pdf-b.red{color:#fca5a5;border-color:rgba(248,113,113,.5)}.pdf-in{padding:8px;border:1px solid rgba(251,191,36,.25);border-radius:8px;background:#0b1a16;color:#F8FAFC;font:inherit}
     <div class="modal-track" style="max-width:640px;width:95%;max-height:94vh;display:flex;flex-direction:column;background:#0a1214;color:#F8FAFC;border:1px solid rgba(251,191,36,.35);border-radius:18px;overflow:hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)"><b style="font-size:17px">🗜️ Photo & PDF Compressor</b><button type="button" class="btn-close" onclick="document.getElementById('cmpTool').style.display='none'">✕</button></div>
       <div style="padding:14px 16px;overflow:auto;display:grid;gap:12px">
-        <label class="pdf-b" style="display:block;text-align:center;padding:12px;font-size:14px">📷 Photos chunein (kitni bhi)<input type="file" accept="image/*" multiple style="display:none" onchange="cmpPick(event)"></label>
+        <label class="pdf-b" style="display:block;text-align:center;padding:12px;font-size:14px">📷 Photos ya PDF chunein (kitni bhi)<input type="file" accept="image/*,application/pdf,.pdf" multiple style="display:none" onchange="cmpPick(event)"></label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end">
           <label style="font-size:12px;color:#94A3B8">Target size<div style="display:flex;gap:6px;margin-top:4px"><input id="cmpTarget" type="number" min="1" value="${t.target}" class="pdf-in" style="flex:1;min-width:0" oninput="window._cmp.target=this.value"><select id="cmpUnit" class="pdf-in" onchange="window._cmp.unit=this.value"><option ${t.unit === 'KB' ? 'selected' : ''}>KB</option><option ${t.unit === 'MB' ? 'selected' : ''}>MB</option></select></div></label>
           <label style="font-size:12px;color:#94A3B8">Output<select class="pdf-in" style="width:100%;margin-top:4px" onchange="window._cmp.out=this.value;window._cmp.results=null;cmpList()"><option value="pdf" ${t.out === 'pdf' ? 'selected' : ''}>Ek hi PDF (sab photos)</option><option value="photos" ${t.out === 'photos' ? 'selected' : ''}>Har photo alag (JPG)</option></select></label>
@@ -15328,6 +15362,67 @@ function cmpOpen() {
   b.style.cssText = 'position:fixed;left:16px;bottom:128px;z-index:99978;border:0;border-radius:999px;padding:10px 15px;font-weight:800;background:#10B981;color:#04130a;cursor:pointer;box-shadow:0 10px 26px rgba(16,185,129,.3)';
   b.onclick = cmpOpen; document.body.appendChild(b);
 })();
+
+// ==========================================
+// 📕 PDF COMPRESS: an uploaded PDF is opened (pdf.js loads from the CDN only when needed), each page is
+// rendered and its picture is compressed to the target, then a smaller PDF is built.
+// ==========================================
+window._pdfjs = window._pdfjs || null;
+function pdfjsLoad() {
+  if(window._pdfjs) return Promise.resolve(window._pdfjs);
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; window._pdfjs = window.pdfjsLib; res(window._pdfjs); } catch(e) { rej(e); } };
+    s.onerror = () => rej(new Error('pdf.js load nahi hua (internet check karein)'));
+    document.head.appendChild(s);
+  });
+}
+async function cmpPdfOpen(file) {
+  const lib = await pdfjsLoad();
+  const data = new Uint8Array(await file.arrayBuffer());
+  const doc = await lib.getDocument({ data }).promise;
+  return doc;
+}
+// render one page to a canvas at a sensible size (about 1500px on the long side)
+async function cmpPdfPage(doc, n) {
+  const page = await doc.getPage(n);
+  const v1 = page.getViewport({ scale: 1 });
+  const scale = Math.min(2, 1500 / Math.max(v1.width, v1.height));
+  const vp = page.getViewport({ scale });
+  const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+  await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  return c;
+}
+async function cmpPdfThumb(file) {
+  try { const doc = await cmpPdfOpen(file); const c = await cmpPdfPage(doc, 1); const t = document.createElement('canvas'); const sc = Math.min(70 / c.width, 70 / c.height); t.width = Math.round(c.width * sc); t.height = Math.round(c.height * sc); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return { src: t.toDataURL('image/jpeg', 0.8), pages: doc.numPages }; }
+  catch(e) { return { src: '', pages: '?' }; }
+}
+
+// ==========================================
+// 📱 mobile new bill: every step is a full page; month filter for Excel + bills list
+// ==========================================
+const _bswDashRenderV4 = bswDashRender;
+bswDashRender = function(tab) {
+  _bswDashRenderV4(tab);
+  const d = document.getElementById('bswDash'); if(d) d.classList.toggle('bsw-wiz', tab === 'new');
+};
+window._bswFilter = window._bswFilter || { mode: 'current', month: '' };
+function bswMonthOf(d) { const dt = new Date(); return d; }
+function bswFilterMonth() {
+  const f = window._bswFilter; const now = new Date();
+  if(f.mode === 'previous') { const p = new Date(now.getFullYear(), now.getMonth() - 1, 1); return p.getFullYear() + '-' + String(p.getMonth() + 1).padStart(2, '0'); }
+  if(f.mode === 'custom' && f.month) return f.month;
+  return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+}
+function bswBillInFilter(b) { return String(b.dateIso || '').slice(0, 7) === bswFilterMonth(); }
+function bswFilterSet(mode, month) { window._bswFilter = { mode, month: month || window._bswFilter.month || '' }; window._bswSel = {}; bswBillsToolbar(); }
+function bswExportFiltered() {
+  const me = localStorage.getItem(BSW_SESSION_KEY); const m = bswFilterMonth();
+  const list = bswList(BSW_BILLS_KEY).filter(b => b.owner === me && String(b.dateIso || '').slice(0, 7) === m).sort((a, b) => a.ts - b.ts);
+  if(!list.length) return showToast('Is month (' + m + ') me koi bill nahi.', 'error');
+  bswExportBills(list, 'PAG_Billing_' + m);
+}
 
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
