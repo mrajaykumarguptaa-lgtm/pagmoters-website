@@ -3751,6 +3751,44 @@ html body #myOrdersModalOverlay a.bot-link,html body .overlay a.bot-link{display
 html[data-theme="dark"] body #myOrdersModalOverlay a.bot-link,html[data-theme="dark"] body .overlay a.bot-link{background:#0f1b2d !important;color:#93c5fd !important;-webkit-text-fill-color:#93c5fd !important;border-color:#26324a !important}
 html body #myOrdersModalOverlay button[style*="background"],html body .overlay button[style*="background"]{color:#fff !important;-webkit-text-fill-color:#fff !important;font-weight:800 !important}
 </style>
+<style>
+/* ✨ ULTRA PREMIUM skin for the PDF Tools hub (logic unchanged) */
+@keyframes hubIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes hubSheen{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes hubAura{0%,100%{opacity:.55}50%{opacity:.9}}
+#hubPdf{background:radial-gradient(1000px 560px at 8% -12%,rgba(16,185,129,.26),transparent 60%),radial-gradient(880px 520px at 108% 108%,rgba(251,191,36,.20),transparent 60%),radial-gradient(600px 400px at 50% 50%,rgba(99,102,241,.06),transparent 70%),linear-gradient(180deg,#03100d,#020708) !important}
+#hubPdf::before{content:"";position:fixed;inset:-20%;background:conic-gradient(from 90deg,transparent,rgba(251,191,36,.05),transparent,rgba(16,185,129,.06),transparent);animation:hubAura 12s linear infinite;pointer-events:none;z-index:0}
+#hubPdf > *{position:relative;z-index:1}
+#hubPdf > div:first-child{background:linear-gradient(90deg,rgba(6,22,18,.82),rgba(14,18,10,.74)) !important;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid transparent !important;border-image:linear-gradient(90deg,rgba(251,191,36,.7),rgba(16,185,129,.6),rgba(251,191,36,.25)) 1 !important;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+#hubPdf button[onclick^="hubTool"]{animation:hubIn .55s cubic-bezier(.2,.7,.2,1) both;position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(20,38,44,.92),rgba(6,14,16,.96)) !important;border:1px solid rgba(16,185,129,.22) !important;border-radius:24px !important;box-shadow:0 14px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04) !important}
+#hubPdf button[onclick^="hubTool"]::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(251,191,36,.12),transparent 70%);transform:translateX(-120%);transition:transform .8s ease;pointer-events:none}
+#hubPdf button[onclick^="hubTool"]:hover::before{transform:translateX(120%)}
+#hubPdf button[onclick^="hubTool"]:hover{border-color:rgba(251,191,36,.6) !important;box-shadow:0 22px 50px rgba(0,0,0,.5),0 0 34px rgba(251,191,36,.14) !important}
+#hubPdf button[onclick^="hubTool"] > div:first-child{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,rgba(251,191,36,.18),rgba(16,185,129,.12));border:1px solid rgba(251,191,36,.3);font-size:28px;box-shadow:0 8px 22px rgba(251,191,36,.12)}
+#hubPdf button[onclick^="hubTool"] > div:nth-child(2){font-size:16px !important;background:linear-gradient(90deg,#FFF3C4,#FBBF24 50%,#6EE7B7);-webkit-background-clip:text;background-clip:text;color:transparent !important}
+#hubPdf button[onclick^="hubTool"] > div:nth-child(3){color:#A7F3D0 !important}
+#hubPdf button[onclick^="hubTool"]:nth-child(2){animation-delay:.04s}#hubPdf button[onclick^="hubTool"]:nth-child(3){animation-delay:.08s}#hubPdf button[onclick^="hubTool"]:nth-child(4){animation-delay:.12s}#hubPdf button[onclick^="hubTool"]:nth-child(5){animation-delay:.16s}#hubPdf button[onclick^="hubTool"]:nth-child(6){animation-delay:.2s}#hubPdf button[onclick^="hubTool"]:nth-child(7){animation-delay:.24s}#hubPdf button[onclick^="hubTool"]:nth-child(8){animation-delay:.28s}#hubPdf button[onclick^="hubTool"]:nth-child(9){animation-delay:.32s}#hubPdf button[onclick^="hubTool"]:nth-child(10){animation-delay:.36s}#hubPdf button[onclick^="hubTool"]:nth-child(11){animation-delay:.4s}#hubPdf button[onclick^="hubTool"]:nth-child(12){animation-delay:.44s}
+#hubPdf button{transition:transform .2s ease,box-shadow .25s ease,filter .25s ease}
+#hubPdf button:active{transform:scale(.96)}
+#hubPdf button[onclick^="hub"]:not([onclick^="hubTool"]):not([onclick="hubClose()"]),#hubPdf button[onclick^="hubRun"],#hubPdf button[onclick^="hubRun"] *{}
+#hubPdf button[onclick^="hubRun"],#hubPdf button[onclick^="hubRun"]{position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(251,191,36,.32) !important;letter-spacing:.3px}
+#hubPdf button[onclick^="hubRun"]::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:0;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-150%);animation:hubSheen 3.8s ease-in-out infinite;pointer-events:none}
+#hubPdf button[onclick^="hubRun"]:hover{transform:translateY(-2px);box-shadow:0 20px 44px rgba(251,191,36,.42) !important}
+#hubPdf button[onclick="hubHome()"],#hubPdf button[onclick="hubClose()"]{background:rgba(255,255,255,.05) !important;border:1px solid rgba(251,191,36,.45) !important;color:#FDE68A !important;border-radius:12px !important;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#hubPdf button[onclick="hubHome()"]:hover,#hubPdf button[onclick="hubClose()"]:hover{background:rgba(251,191,36,.12) !important}
+#hubPdf input,#hubPdf select,#hubPdf textarea{background:rgba(2,12,10,.78) !important;color:#F8FAFC !important;border:1px solid rgba(16,185,129,.35) !important;border-radius:14px !important;transition:border-color .2s,box-shadow .2s}
+#hubPdf input:focus,#hubPdf select:focus,#hubPdf textarea:focus{outline:none !important;border-color:#FBBF24 !important;box-shadow:0 0 0 3px rgba(251,191,36,.18),0 0 24px rgba(251,191,36,.12) !important}
+#hubPdf label[style*="dashed"]{position:relative;background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(251,191,36,.06)) !important;border:2px dashed rgba(16,185,129,.55) !important;border-radius:20px !important;transition:border-color .25s,box-shadow .25s,transform .25s}
+#hubPdf label[style*="dashed"]:hover{border-color:#FBBF24 !important;box-shadow:0 0 34px rgba(251,191,36,.18);transform:translateY(-2px)}
+#hubBody > div{background:linear-gradient(160deg,rgba(18,34,40,.92),rgba(6,14,16,.96)) !important;border:1px solid rgba(251,191,36,.28) !important;border-radius:26px !important;box-shadow:0 26px 60px rgba(0,0,0,.5),0 0 0 1px rgba(16,185,129,.07) inset !important;animation:hubIn .5s cubic-bezier(.2,.7,.2,1) both}
+#sgPad{border:1px solid rgba(251,191,36,.4);box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.5)}
+#edPages > div > div{border:1px solid rgba(251,191,36,.3)}
+#hubPdf #hubMsg{font-weight:700;text-shadow:0 0 14px rgba(16,185,129,.35)}
+#hubPdf input[type=range]{accent-color:#FBBF24}
+#hubPdf ::-webkit-scrollbar{width:9px}#hubPdf ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#FBBF24,#10B981);border-radius:9px}
+@media (max-width:700px){#hubPdf button[onclick^="hubTool"] > div:first-child{width:48px;height:48px;font-size:24px}}
+@media (prefers-reduced-motion: reduce){#hubPdf *,#hubPdf::before{animation:none !important;transition:none !important}}
+</style>
 </head>
 <body>
 
