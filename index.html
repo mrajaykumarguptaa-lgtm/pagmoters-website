@@ -15904,7 +15904,7 @@ const HUB_TOOLS = [
   { id: 'word2pdf', icon: '📝', name: 'Word To PDF', desc: 'Word (.docx) file PDF me (Print → Save as PDF).' },
   { id: 'pdf2xls', icon: '📊', name: 'PDF To Excel', desc: 'PDF ka text table me Excel file me.' },
   { id: 'xls2pdf', icon: '📗', name: 'Excel To PDF', desc: 'Excel (.xlsx) sheet PDF me (Print → Save as PDF).' },
-  { id: 'pdf2word', icon: '📄', name: 'PDF To Word', desc: 'PDF ka text Word file me.' },
+  { id: 'pdf2word', icon: '📄', name: 'PDF To Word', desc: 'PDF jaisa hi Word: photo, watermark, emoji same; text edit karein.' },
   { id: 'html2pdf', icon: '🌐', name: 'HTML To PDF', desc: 'HTML code ya .html file PDF me.' },
   { id: 'compress', icon: '🗜️', name: 'PDF Compressor', desc: 'PDF / photo ko target KB/MB me chhota karein.', open: 'cmpOpen' },
   { id: 'photo2pdf', icon: '🖼️', name: 'Photo To PDF', desc: 'Kitni bhi photos ek PDF me (crop, filter, layout).', open: 'pdfOpen' },
@@ -16151,6 +16151,111 @@ document.addEventListener('change', async e => {
   b.style.cssText = 'position:fixed;left:16px;bottom:184px;z-index:99977;border:0;border-radius:999px;padding:10px 15px;font-weight:900;background:linear-gradient(120deg,#FDE68A,#FBBF24,#F59E0B);color:#04130a;cursor:pointer;box-shadow:0 12px 30px rgba(251,191,36,.45)';
   b.onclick = hubOpen; document.body.appendChild(b);
 })();
+
+// ==========================================
+// 📝 PDF → WORD (layout kept): every page is placed as a picture in the Word file (photos, watermark,
+// emoji, colours all stay exactly as they are), and the text is put back on top as editable text boxes.
+// ==========================================
+const HUB_CRC_T = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++) { let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function hubCrc32(u8) { let c = 0xFFFFFFFF; for(let i = 0; i < u8.length; i++) c = HUB_CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function hubZip(files) {
+  // store-only zip (no compression), enough for Word
+  const enc = new TextEncoder(); const locals = []; const centrals = []; let off = 0;
+  files.forEach(f => {
+    const name = enc.encode(f.name); const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data; const crc = hubCrc32(data);
+    const lh = new Uint8Array(30 + name.length); const dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0, true); dv.setUint16(8, 0, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0x21, true);
+    dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true); dv.setUint16(26, name.length, true); dv.setUint16(28, 0, true); lh.set(name, 30);
+    locals.push(lh, data);
+    const ch = new Uint8Array(46 + name.length); const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0, true); cv.setUint16(10, 0, true); cv.setUint16(12, 0, true); cv.setUint16(14, 0x21, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, name.length, true); cv.setUint32(42, off, true); ch.set(name, 46);
+    centrals.push(ch); off += lh.length + data.length;
+  });
+  const cdSize = centrals.reduce((a, b) => a + b.length, 0);
+  const end = new Uint8Array(22); const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, cdSize, true); ev.setUint32(16, off, true);
+  const all = [...locals, ...centrals, end]; const total = all.reduce((a, b) => a + b.length, 0); const out = new Uint8Array(total); let p = 0;
+  all.forEach(b => { out.set(b, p); p += b.length; }); return out;
+}
+const HUB_EMU = 12700;
+function hubEsc(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c])); }
+function hubDocxBuild(pages) {
+  const NS = 'xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" mc:Ignorable="wps"';
+  let id = 1; const rels = []; const media = []; let body = '';
+  pages.forEach((pg, pi) => {
+    const W = Math.round(pg.w * HUB_EMU), H = Math.round(pg.h * HUB_EMU);
+    const rid = 'rIdImg' + pi; rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/page${pi + 1}.jpg"/>`);
+    media.push({ name: 'word/media/page' + (pi + 1) + '.jpg', data: Uint8Array.from(atob(pg.bg.split(',')[1]), c => c.charCodeAt(0)) });
+    const anchorPos = (x, y) => `<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${Math.round(x * HUB_EMU)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${Math.round(y * HUB_EMU)}</wp:posOffset></wp:positionV>`;
+    let runs = `<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${id}" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1">${anchorPos(0, 0)}<wp:extent cx="${W}" cy="${H}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${id}" name="Page ${pi + 1}"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="page${pi + 1}.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${W}" cy="${H}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
+    id++;
+    pg.lines.forEach(L => {
+      const bw = Math.max(8, Math.round(L.w * HUB_EMU)), bh = Math.max(8, Math.round(L.h * HUB_EMU));
+      const sz = Math.max(8, Math.round(L.fs * 2)); // half-points
+      const color = (L.color || '000000');
+      const tb = `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:color w:val="${color}"/><w:sz w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${hubEsc(L.text)}</w:t></w:r></w:p>`;
+      runs += `<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${id}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">${anchorPos(L.x, L.y)}<wp:extent cx="${bw}" cy="${bh}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${id + 100000}" name="Text ${id}"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${bw}" cy="${bh}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr><wps:txbx><w:txbxContent>${tb}</w:txbxContent></wps:txbx><wps:bodyPr rot="0" vert="horz" wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></wps:bodyPr></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice><mc:Fallback><w:t xml:space="preserve">${hubEsc(L.text)}</w:t></mc:Fallback></mc:AlternateContent></w:r>`;
+      id++;
+    });
+    const sect = pi === pages.length - 1 ? `<w:sectPr><w:pgSz w:w="${Math.round(pg.w * 20)}" w:h="${Math.round(pg.h * 20)}"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>` : '';
+    body += `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>${pi < pages.length - 1 ? '' : ''}</w:pPr>${runs}</w:p>`;
+    if(pi < pages.length - 1) body += `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
+    if(sect) body += '';
+  });
+  const last = pages[pages.length - 1];
+  const sectFinal = `<w:sectPr><w:pgSz w:w="${Math.round(last.w * 20)}" w:h="${Math.round(last.h * 20)}"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}${sectFinal}</w:body></w:document>`;
+  const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${rels.join('')}</Relationships>`;
+  const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>`;
+  return hubZip([{ name: '[Content_Types].xml', data: ct }, { name: '_rels/.rels', data: rootRels }, { name: 'word/document.xml', data: doc }, { name: 'word/_rels/document.xml.rels', data: docRels }, { name: 'word/styles.xml', data: styles }, ...media.map(m => ({ name: m.name, data: m.data }))]);
+}
+const HUB_EMOJI = /\p{Extended_Pictographic}|\p{Emoji_Presentation}/u;
+async function hubPdfToDocxPages(file) {
+  const lib = await pdfjsLoad(); const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const pages = [];
+  for(let n = 1; n <= doc.numPages; n++) {
+    const page = await doc.getPage(n); const vp1 = page.getViewport({ scale: 1 });
+    const tc = await page.getTextContent();
+    const sc = 2; const vp = page.getViewport({ scale: sc });
+    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const g = c.getContext('2d');
+    // text items: positions in PDF points (top-left origin)
+    const items = tc.items.filter(i => i.str && i.str.length).map(i => {
+      const [x, y] = vp1.convertToViewportPoint(i.transform[4], i.transform[5]);
+      const fs = Math.max(4, Math.abs(i.transform[3]) || i.height || 10);
+      return { str: i.str, x, y, w: i.width || i.str.length * fs * 0.5, fs, emoji: HUB_EMOJI.test(i.str), hasText: i.str.trim().length > 0 };
+    });
+    await page.render({ canvasContext: g, viewport: vp }).promise;
+    // remove the original text from the picture (only real text; emoji/symbols stay in the picture)
+    items.filter(i => i.hasText && !i.emoji).forEach(i => {
+      g.fillStyle = '#ffffff';
+      g.fillRect((i.x - 0.6) * sc, (i.y - i.fs * 0.95) * sc, (i.w + 1.5) * sc, (i.fs * 1.2) * sc);
+    });
+    // group items on the same line into editable lines
+    const sorted = items.filter(i => i.hasText && !i.emoji).sort((a, b) => Math.abs(a.y - b.y) > 2 ? a.y - b.y : a.x - b.x);
+    const lines = [];
+    sorted.forEach(it => {
+      const L = lines.find(l => Math.abs(l.y - it.y) <= 2 && it.x - (l.x + l.w) < it.fs * 1.5 && it.x >= l.x - 2);
+      if(L) { const gap = it.x - (L.x + L.w); L.text += (gap > it.fs * 0.2 ? ' ' : '') + it.str; L.w = it.x + it.w - L.x; L.fs = Math.max(L.fs, it.fs); }
+      else lines.push({ x: it.x, y: it.y, w: it.w, fs: it.fs, text: it.str, h: it.fs * 1.25 });
+    });
+    pages.push({ w: vp1.width, h: vp1.height, bg: c.toDataURL('image/jpeg', 0.92), lines: lines.map(L => ({ x: L.x, y: L.y - L.fs * 0.95, w: L.w + 4, h: L.h, fs: L.fs, text: L.text })) });
+  }
+  return pages;
+}
+async function hubRunPdf2Word() {
+  const f = hubFiles()[0]; if(!f) return window._hubMsg('Pehle PDF chunein.');
+  window._hubMsg('Word layout bana raha hai (photo, watermark, emoji sab same)...');
+  try {
+    const pages = await hubPdfToDocxPages(f);
+    const bytes = hubDocxBuild(pages);
+    hubDownload(f.name.replace(/\.pdf$/i, '') + '.docx', bytes, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    window._hubMsg('✅ Word file download ho gayi: ' + pages.length + ' page. Har page ka asli look background me hai, aur text editable hai.');
+  } catch(e) { window._hubMsg('❌ ' + e.message); }
+}
 
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
