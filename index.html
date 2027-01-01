@@ -3621,6 +3621,36 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
 #bswDash .bsw-sel{accent-color:#FBBF24 !important}
 @media (max-width:700px){#bswDash .bu-title{font-size:16px}#bswDash .bsw-btn{padding:12px 14px !important}}
 </style>
+<style>
+/* 🛒 side cart for the new bill */
+#nbWiz{display:grid !important;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;max-width:1180px !important}
+#nbMain{min-width:0;grid-column:1;grid-row:1}
+#nbCart{grid-column:2;grid-row:1}
+#nbCart{position:sticky;top:96px;background:linear-gradient(160deg,rgba(18,34,40,.94),rgba(6,14,16,.96));border:1px solid rgba(251,191,36,.3);border-radius:22px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.45);max-height:calc(100vh - 120px);display:flex;flex-direction:column;overflow:hidden}
+#nbCart .nbc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+#nbCart .nbc-head b{font-size:16px;color:#FDE68A}
+#nbCart .nbc-count{font-size:11px;color:#6EE7B7;font-weight:700}
+#nbCart .nbc-list{flex:1;overflow:auto;display:grid;gap:8px;padding:10px 0;min-height:60px}
+#nbCart .nbc-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(2,12,10,.6);border:1px solid rgba(16,185,129,.2);border-radius:14px;padding:9px 10px;animation:buIn .35s ease both}
+#nbCart .nbc-info{min-width:0}
+#nbCart .nbc-info b{display:block;font-size:13px;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+#nbCart .nbc-info small{color:#94A3B8;font-size:11px}
+#nbCart .nbc-qty{display:flex;align-items:center;gap:6px}
+#nbCart .nbc-qty button{width:28px;height:28px;border-radius:9px;border:1px solid rgba(251,191,36,.45);background:linear-gradient(180deg,rgba(251,191,36,.2),rgba(251,191,36,.05));color:#FDE68A;font-weight:900;cursor:pointer;transition:transform .15s}
+#nbCart .nbc-qty button:active{transform:scale(.9)}
+#nbCart .nbc-qty span{min-width:22px;text-align:center;font-weight:900;color:#6EE7B7;font-size:15px}
+#nbCart .nbc-empty{text-align:center;color:#94A3B8;padding:26px 8px;font-size:13px;line-height:1.6}
+#nbCart .nbc-foot{border-top:1px solid rgba(255,255,255,.08);padding-top:10px;display:grid;gap:5px;font-size:13px;color:#CBD5E1}
+#nbCart .nbc-foot div{display:flex;justify-content:space-between}
+#nbCart .nbc-grand{font-size:16px;font-weight:900;color:#FBBF24 !important;margin-top:4px}
+#nbCart .nbc-grand b{background:linear-gradient(90deg,#FDE68A,#6EE7B7);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (max-width:820px){
+  #nbWiz{grid-template-columns:1fr !important}
+  #nbMain,#nbCart{grid-column:1;grid-row:auto}
+  #nbCart{position:relative;top:0;max-height:none;order:-1;margin-bottom:8px}
+  #nbCart .nbc-list{max-height:170px}
+}
+</style>
 </head>
 <body>
 
@@ -14490,7 +14520,7 @@ function nbItems() {
 }
 function nbPickerHtml(q) {
   const list = bswProdList().filter(p => !q || (p.name + ' ' + (p.sku || '')).toLowerCase().includes(q.toLowerCase()));
-  return list.length ? list.map(p => `<div onclick="nbAddRow(bswProdList().find(x=>x.id==='${esc(p.id)}'))" style="cursor:pointer;background:#10181F;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px">${p.photo ? `<img src="${p.photo}" style="width:100%;height:110px;object-fit:cover;border-radius:10px">` : '<div style="height:110px;border-radius:10px;background:#16222B;display:flex;align-items:center;justify-content:center;color:#64748b">no photo</div>'}<b style="font-size:13px">${esc(p.name)}</b><small style="color:#FBBF24">₹${Number(p.price).toLocaleString('en-IN')} · GST ${Number(p.rate) || 0}%</small><small style="color:#64748b">+ bill me add</small></div>`).join('') : '<small style="color:#94A3B8">Koi product nahi. "Products" tab me add karein.</small>';
+  return list.length ? list.map(p => `<div onclick="nbPick(this,'${esc(p.id)}')" style="cursor:pointer;background:#10181F;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px">${p.photo ? `<img src="${p.photo}" style="width:100%;height:110px;object-fit:cover;border-radius:10px">` : '<div style="height:110px;border-radius:10px;background:#16222B;display:flex;align-items:center;justify-content:center;color:#64748b">no photo</div>'}<b style="font-size:13px">${esc(p.name)}</b><small style="color:#FBBF24">₹${Number(p.price).toLocaleString('en-IN')} · GST ${Number(p.rate) || 0}%</small><small style="color:#64748b">+ bill me add</small></div>`).join('') : '<small style="color:#94A3B8">Koi product nahi. "Products" tab me add karein.</small>';
 }
 function nbSearch(v) { const el = document.getElementById('nb_picker'); if(el) el.innerHTML = nbPickerHtml(v); }
 function bswDashRender(tab) {
@@ -14524,7 +14554,7 @@ function bswDashRender(tab) {
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">${bswProdList().map(p => `<div class="bsw-row" style="display:block">${p.photo ? `<img src="${p.photo}" style="width:100%;height:120px;object-fit:cover;border-radius:10px">` : '<div style="height:120px;border-radius:10px;background:#16222B"></div>'}<b style="display:block;margin-top:6px">${esc(p.name)}</b><small style="color:#FBBF24">₹${Number(p.price).toLocaleString('en-IN')} · GST ${Number(p.rate) || 0}%${p.sku ? ' · ' + esc(p.sku) : ''}</small><div style="margin-top:6px"><button class="bsw-btn red" onclick="bswProdDel('${esc(p.id)}')">Delete</button></div></div>`).join('') || '<small style="color:#94A3B8">Abhi koi product nahi.</small>'}</div></div>`;
   } else if(tab === 'new') {
     window._nbStep = 1;
-    body = `<div id="nbWiz">
+    body = `<div id="nbWiz"><aside id="nbCart"></aside><div id="nbMain">
       <div class="nb-top"><button type="button" class="bsw-btn ghost" onclick="bswDashRender('bills')" style="padding:8px 12px">‹ Bills</button><b id="nbTitle" style="font-size:15px">Step 1 of 4</b><span style="width:60px"></span></div>
       <div class="nb-steps">${['Product','Items & S/N','Customer','Review'].map((t, k) => `<button type="button" class="nb-pill" data-p="${k + 1}" onclick="nbPill(${k + 1})">${k + 1}. ${t}</button>`).join('')}</div>
       <section class="nb-st" data-s="1">
@@ -14550,7 +14580,7 @@ function bswDashRender(tab) {
         <button class="bsw-btn" style="margin-top:10px;width:100%" onclick="nbSave()">Bill banayein, save & download ✓</button>
       </section>
       <div class="nb-nav"><button type="button" class="bsw-btn ghost" id="nbBack" onclick="nbGo(-1)">‹ Back</button><button type="button" class="bsw-btn" id="nbNext" onclick="nbGo(1)">Next ›</button></div>
-    </div>`;
+    </div></div>`;
     setTimeout(() => { const el = document.getElementById('nb_disc'); if(el) el.oninput = nbRecalc; const p = document.getElementById('nb_pay'); if(p) p.onchange = nbRecalc; nbShow(); }, 30);
 } else if(tab === 'bills') {
     body = `<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="bsw-btn" onclick="bswDownloadAll()">⬇ Sare bills ek file me</button></div>` +
@@ -15551,6 +15581,82 @@ function bswFilterMonth() {
   return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
 }
 function bswBillInFilter(b) { return String(b.dateIso || '').slice(0, 7) === bswFilterMonth(); }
+
+// ==========================================
+// 🛒 SIDE CART + MERGE: a picked product flies into the cart; the same product again adds 1 to its qty (one line on the bill)
+// ==========================================
+function nbPick(el, id) {
+  const prod = bswProdList().find(x => x.id === id); if(!prod) return;
+  nbFly(el);
+  nbAddRow(prod);
+}
+function nbFly(el) {
+  try {
+    const cart = document.getElementById('nbCart'); if(!el || !cart) return;
+    const a = el.getBoundingClientRect(); const b = cart.getBoundingClientRect();
+    const dot = document.createElement('div');
+    dot.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;width:64px;height:64px;border-radius:14px;overflow:hidden;border:2px solid #FBBF24;box-shadow:0 10px 30px rgba(251,191,36,.45);left:' + (a.left + a.width / 2 - 32) + 'px;top:' + (a.top + a.height / 2 - 32) + 'px;background:#0b1a16';
+    const im = el.querySelector('img'); if(im) { const c = document.createElement('img'); c.src = im.src; c.style.cssText = 'width:100%;height:100%;object-fit:cover'; dot.appendChild(c); }
+    document.body.appendChild(dot);
+    const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + 40) - (a.top + a.height / 2);
+    const anim = dot.animate([
+      { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
+      { transform: 'translate(' + (dx * 0.55) + 'px,' + (dy * 0.35 - 90) + 'px) scale(.8) rotate(-12deg)', opacity: 1, offset: 0.45 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.2) rotate(8deg)', opacity: 0.2 }
+    ], { duration: 700, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    anim.onfinish = () => { dot.remove(); cart.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.035)' }, { transform: 'scale(1)' }], { duration: 380 }); };
+  } catch(e) {}
+}
+function nbCartRender() {
+  const box = document.getElementById('nbCart'); if(!box) return;
+  const items = nbItems();
+  const units = items.reduce((a, it) => a + (Number(it.qty) || 0), 0);
+  const t = bswTotals(items, (document.getElementById('nb_disc') || {}).value);
+  const rows = items.length ? items.map(it => {
+    const pid = it.pid || '';
+    const sn = it.serials.filter(Boolean).length;
+    return `<div class="nbc-row"><div class="nbc-info"><b>${esc(it.name)}</b><small>₹${Number(it.price).toLocaleString('en-IN')} · GST ${it.rate}%${sn ? ' · S/N ' + sn : ''}</small></div>
+      <div class="nbc-qty"><button type="button" onclick="nbQtyStep('${esc(pid)}',-1)">−</button><span>${it.qty}</span><button type="button" onclick="nbQtyStep('${esc(pid)}',1)">+</button></div></div>`;
+  }).join('') : '<div class="nbc-empty">🛒 Cart khaali hai.<br><small>Product par tap karein, wo yahin aayega.</small></div>';
+  box.innerHTML = `<div class="nbc-head"><b>🛒 Cart</b><span class="nbc-count">${units} unit${units === 1 ? '' : 's'} · ${items.length} product</span></div>
+    <div class="nbc-list">${rows}</div>
+    <div class="nbc-foot"><div><span>Subtotal</span><b>₹${t.sub.toLocaleString('en-IN')}</b></div><div><span>GST</span><b>₹${t.tax.toLocaleString('en-IN')}</b></div><div class="nbc-grand"><span>Total</span><b>₹${t.total.toLocaleString('en-IN')}</b></div></div>`;
+}
+function nbQtyStep(pid, d) {
+  const row = [...document.querySelectorAll('#nb_items > div')].find(r => r.dataset.pid === String(pid)); if(!row) return;
+  const q = row.querySelector('[data-k=qty]'); const nv = (Number(q.value) || 0) + d;
+  if(nv <= 0) { row.remove(); } else q.value = nv;
+  nbRecalc();
+}
+function nbAddRow(prod) {
+  const box = document.getElementById('nb_items'); if(!box) return;
+  if(prod) {
+    const ex = [...box.children].find(r => r.dataset.pid === String(prod.id));
+    if(ex) { const q = ex.querySelector('[data-k=qty]'); q.value = (Number(q.value) || 0) + 1; nbRecalc(); ex.animate([{ background: 'rgba(251,191,36,.35)' }, { background: '#10181F' }], { duration: 600 }); return ex; }
+  }
+  const row = document.createElement('div');
+  if(prod) row.dataset.pid = String(prod.id);
+  row.style.cssText = 'display:grid;grid-template-columns:auto 2fr 1fr 1fr 1fr 2fr auto;gap:6px;align-items:center;background:#10181F;border:1px solid rgba(251,191,36,.18);border-radius:12px;padding:6px';
+  const photo = prod && prod.photo ? `<img src="${prod.photo}" data-k="photo" style="width:44px;height:44px;object-fit:cover;border-radius:8px">` : `<input type="hidden" data-k="photo" value="">`;
+  row.innerHTML = `${photo}<input class="bsw-in" placeholder="Item naam" data-k="name" value="${esc(prod ? prod.name : '')}"><input class="bsw-in" type="number" min="1" value="1" data-k="qty"><input class="bsw-in" type="number" min="0" placeholder="Price ₹" data-k="price" value="${prod ? Number(prod.price) : ''}"><input class="bsw-in" type="number" min="0" value="${prod ? Number(prod.rate) || 0 : 18}" data-k="rate" title="GST %"><input class="bsw-in" placeholder="Serial no (comma se)" data-k="serial" value=""><button class="bsw-btn red" onclick="this.parentNode.remove();nbRecalc()">×</button>`;
+  row.querySelectorAll('input').forEach(x => x.addEventListener('input', nbRecalc));
+  box.appendChild(row); nbRecalc();
+  return row;
+}
+function nbItems() {
+  return [...document.querySelectorAll('#nb_items > div')].map(r => {
+    const g = k => { const el = r.querySelector('[data-k="' + k + '"]'); return el ? el.value : ''; };
+    const qty = Number(g('qty')) || 0;
+    const serials = g('serial').split(',').map(x => x.trim());
+    const img = r.querySelector('[data-k="photo"]'); const photo = img && img.tagName === 'IMG' ? img.src : (img ? img.value : '');
+    return { pid: r.dataset.pid || '', name: g('name').trim(), qty, price: Number(g('price')) || 0, rate: Number(g('rate')) || 0, photo: photo || '', serials: Array.from({ length: qty }, (_, i) => serials[i] || '') };
+  }).filter(x => x.name);
+}
+function nbRecalc() {
+  const t = bswTotals(nbItems(), (document.getElementById('nb_disc') || {}).value);
+  const el = document.getElementById('nb_total'); if(el) el.textContent = 'Total: ₹' + t.total.toLocaleString('en-IN') + ' (GST ₹' + t.tax.toLocaleString('en-IN') + ')';
+  try { nbCartRender(); } catch(e) {}
+}
 
 // SESSION RESTORE ON REFRESH
 window.addEventListener('DOMContentLoaded', () => {
