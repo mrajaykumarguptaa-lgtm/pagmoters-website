@@ -13369,20 +13369,27 @@ function liveRefresh(changed) {
   if(has('pag_wallet_db') && typeof renderWalletBar === 'function') renderWalletBar();
   if(has('pag_billsw_cfg') && typeof renderBillSwSide === 'function') renderBillSwSide();
 }
+function liveCanon(v) {
+  if(!v) return '';
+  try { const sortDeep = x => Array.isArray(x) ? x.map(sortDeep) : (x && typeof x === 'object') ? Object.keys(x).sort().reduce((a, k) => { a[k] = sortDeep(x[k]); return a; }, {}) : x; return JSON.stringify(sortDeep(JSON.parse(v))); }
+  catch(e) { return String(v).replace(/\s+/g, ' ').trim(); }
+}
 function liveTick() {
   const ae = document.activeElement;
   if(ae && ['INPUT','TEXTAREA','SELECT'].includes(ae.tagName) && ae.closest && ae.closest('.overlay, #adminPanelModal, .modal-track, #dealerDashOverlay, #adminDealersSection, #adminPlusSection')) return;
   const changed = [];
+  const booting = !window._liveBootAt || (Date.now() - window._liveBootAt < 20000);
+  if(!window._liveBootAt) window._liveBootAt = Date.now();
   LIVE_KEYS.forEach(k => {
-    const v = localStorage.getItem(k) || '';
+    const v = liveCanon(localStorage.getItem(k) || '');
     const fp = liveHash(v);
-    if(_liveFp[k] !== undefined && _liveFp[k] !== fp) changed.push(k);
+    if(!booting && _liveFp[k] !== undefined && _liveFp[k] !== fp) changed.push(k);
     _liveFp[k] = fp;
   });
   window._liveChangedPending = changed;
   if(changed.length) { try { liveRefresh(changed); } catch(e) {} }
 }
-LIVE_KEYS.forEach(k => { _liveFp[k] = liveHash(localStorage.getItem(k) || ''); });
+LIVE_KEYS.forEach(k => { _liveFp[k] = liveHash(liveCanon(localStorage.getItem(k) || '')); });
 setInterval(() => liveTick(), 3000);
 window.addEventListener('storage', e => { if(e.key && LIVE_KEYS.includes(e.key)) { try { liveRefresh([e.key]); } catch(err) {} } });
 
@@ -15802,14 +15809,14 @@ function nbRecalc() {
         const light = lum(bg.r, bg.g, bg.b) > 0.45;
         const want = light ? '#0f172a' : '#f8fafc';
         if(el.dataset.cfix !== want) { el.style.setProperty('color', want, 'important'); el.dataset.cfix = want; }
-      } else if(el.dataset.cfix) { el.style.removeProperty('color'); delete el.dataset.cfix; }
+      }
     }
   }
   let t = null;
   const run = () => { clearTimeout(t); t = setTimeout(() => { try { fix(document.body); } catch(e) {} }, 700); };
   window.addEventListener('load', run); document.addEventListener('DOMContentLoaded', run);
-  new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true });
-  new MutationObserver(run).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(() => { document.querySelectorAll('[data-cfix]').forEach(e => { e.style.removeProperty('color'); delete e.dataset.cfix; }); run(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.pagAutoContrast = run;
 })();
 
