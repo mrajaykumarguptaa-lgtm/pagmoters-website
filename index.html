@@ -3693,6 +3693,12 @@ input:focus,select:focus,textarea:focus{outline:none !important;border-color:#FB
 ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#FBBF24,#10B981);border-radius:9px}
 @media (prefers-reduced-motion: reduce){.product-card,.product-card img{animation:none !important;transition:none !important}}
 </style>
+<style>
+/* 🔍 order tracking text: black in light mode, white in dark mode */
+html[data-theme="light"] .tracker-status-box,html[data-theme="light"] .tracker-status-box *:not(.timeline-dot):not(.code-num){color:#000 !important}
+html[data-theme="dark"] .tracker-status-box,html[data-theme="dark"] .tracker-status-box *:not(.timeline-dot):not(.code-num){color:#fff !important}
+html[data-theme="light"] .tracker-status-box small[style*="d97706"]{color:#b45309 !important}
+</style>
 </head>
 <body>
 
@@ -14485,7 +14491,7 @@ function nbSave() {
 const BSW_PROF_KEY = 'pag_bsw_profile', BSW_PROD_KEY = 'pag_bsw_products';
 function bswProfile(phone) {
   const all = bswList(BSW_PROF_KEY); const p = all.find(x => x.phone === phone) || {};
-  return Object.assign({ phone, shopName: '', tagline: '', address: '', shopPhone: '', email: '', gstin: '', signatory: 'Authorised Signatory', footer: 'Thank you for your business!', terms: 'Goods once sold will not be taken back.', logo: '', signature: '', stamp: '' }, p);
+  return Object.assign({ phone, shopName: '', tagline: '', address: '', shopPhone: '', email: '', gstin: '', signatory: 'Authorised Signatory', footer: 'Thank you for your business!', terms: 'Goods once sold will not be taken back.', logo: '', signature: '', stamp: '', showPhotos: true }, p);
 }
 function bswProfileSave(fields) {
   const me = localStorage.getItem(BSW_SESSION_KEY); if(!me) return;
@@ -14509,7 +14515,7 @@ function bswBillHtml(b) {
   const rows = (b.items || []).map((it, i) => {
     const amt = (Number(it.qty) || 0) * (Number(it.price) || 0);
     const serials = (it.serials || []).filter(Boolean);
-    return `<tr><td>${i + 1}</td><td style="display:flex;gap:10px;align-items:center">${it.photo ? `<img src="${it.photo}" style="width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0">` : ''}<div><b>${esc(it.name)}</b>${serials.length ? `<br><small style="font-family:monospace;color:#475569">S/N: ${serials.map(esc).join(', ')}</small>` : ''}</div></td><td style="text-align:center">${Number(it.qty)}</td><td style="text-align:right">₹${Number(it.price).toLocaleString('en-IN')}</td><td style="text-align:center">${Number(it.rate) || 0}%</td><td style="text-align:right;font-weight:700">₹${amt.toLocaleString('en-IN')}</td></tr>`;
+    return `<tr><td>${i + 1}</td><td style="display:flex;gap:10px;align-items:center">${it.photo && pr.showPhotos !== false ? `<img src="${it.photo}" style="width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0">` : ''}<div><b>${esc(it.name)}</b>${serials.length ? `<br><small style="font-family:monospace;color:#475569">S/N: ${serials.map(esc).join(', ')}</small>` : ''}</div></td><td style="text-align:center">${Number(it.qty)}</td><td style="text-align:right">₹${Number(it.price).toLocaleString('en-IN')}</td><td style="text-align:center">${Number(it.rate) || 0}%</td><td style="text-align:right;font-weight:700">₹${amt.toLocaleString('en-IN')}</td></tr>`;
   }).join('');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(b.no)}</title><style>
   body{margin:0;background:#eef2f7;font-family:Inter,Arial,sans-serif;color:#0f172a}
@@ -14583,6 +14589,7 @@ function bswDashRender(tab) {
         <div class="bsw-row" style="display:block"><b>Brand logo</b><br>${pr.logo ? `<img src="${pr.logo}" style="max-height:60px;background:#fff;border-radius:6px;padding:4px">` : '<small>Not yet</small>'}<br><label class="bsw-btn ghost" style="cursor:pointer;margin-top:6px;display:inline-block">📎 Upload<input type="file" accept="image/*" style="display:none" onchange="bswProfPick('logo',event)"></label></div>
         <div class="bsw-row" style="display:block"><b>Signature</b><br>${pr.signature ? `<img src="${pr.signature}" style="max-height:60px;background:#fff;border-radius:6px;padding:4px">` : '<small>Not yet</small>'}<br><label class="bsw-btn ghost" style="cursor:pointer;margin-top:6px;display:inline-block">📎 Upload<input type="file" accept="image/*" style="display:none" onchange="bswProfPick('signature',event)"></label></div>
         <div class="bsw-row" style="display:block"><b>Stamp</b><br>${pr.stamp ? `<img src="${pr.stamp}" style="max-height:60px;background:#fff;border-radius:6px;padding:4px">` : '<small>Not yet</small>'}<br><label class="bsw-btn ghost" style="cursor:pointer;margin-top:6px;display:inline-block">📎 Upload<input type="file" accept="image/*" style="display:none" onchange="bswProfPick('stamp',event)"></label></div></div>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:700;color:#F8FAFC"><input id="pf_photos" type="checkbox" ${pr.showPhotos !== false ? 'checked' : ''} style="width:20px;height:20px;accent-color:#FBBF24"> Show product photos on bill</label>
       <div><button class="bsw-btn" onclick="bswProfSaveUi()">Save profile ✓</button></div></div>`;
   } else if(tab === 'products') {
     body = `<div style="max-width:820px;display:grid;gap:12px">
@@ -14691,7 +14698,8 @@ function bswProfSaveUi() {
     address: document.getElementById('pf_addr').value.trim(), shopPhone: cleanPhone(document.getElementById('pf_phone').value || ''),
     email: document.getElementById('pf_mail').value.trim(), gstin: document.getElementById('pf_gst').value.trim().toUpperCase(),
     signatory: document.getElementById('pf_sign').value.trim() || 'Authorised Signatory', footer: document.getElementById('pf_foot').value.trim(),
-    terms: document.getElementById('pf_terms').value.trim()
+    terms: document.getElementById('pf_terms').value.trim(),
+    showPhotos: !!document.getElementById('pf_photos').checked
   });
   showToast('Profile save ho gaya.', 'success');
 }
