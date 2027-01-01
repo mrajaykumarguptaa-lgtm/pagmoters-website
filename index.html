@@ -3735,6 +3735,16 @@ html[data-theme="light"] #saleBannerSection *{-webkit-text-fill-color:currentCol
 <style>
 html[data-theme="light"] body #authOverlay .auth-left,html[data-theme="light"] body #authOverlay .auth-left *{color:#F8FAFC !important}
 </style>
+<style>
+/* 🔍 popups: readable text in both modes (light boxes become dark in dark mode; inputs follow the theme) */
+html[data-theme="dark"] .overlay [style*="background:#fff"],html[data-theme="dark"] .overlay [style*="background: #fff"],html[data-theme="dark"] .overlay [style*="background:white"],html[data-theme="dark"] .overlay [style*="background:#ffffff"],html[data-theme="dark"] .overlay [style*="background: rgb(255"],html[data-theme="dark"] .overlay [style*="#f8fafc"],html[data-theme="dark"] .overlay [style*="#f1f5f9"],html[data-theme="dark"] .overlay [style*="#f9fafb"],html[data-theme="dark"] .overlay [style*="#fafafa"]{background:#0f1b2d !important;color:#F8FAFC !important;border-color:#26324a !important}
+html[data-theme="dark"] .overlay input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme="dark"] .overlay textarea,html[data-theme="dark"] .overlay select{background:#0b1a16 !important;color:#F8FAFC !important;border:1px solid rgba(251,191,36,.35) !important}
+html[data-theme="dark"] .overlay select option{background:#0a1412;color:#F8FAFC}
+html[data-theme="dark"] .overlay [style*="color:#000"],html[data-theme="dark"] .overlay [style*="color:#111"],html[data-theme="dark"] .overlay [style*="color:#1e293b"],html[data-theme="dark"] .overlay [style*="color:#333"],html[data-theme="dark"] .overlay [style*="color:#0f172a"]{color:#F8FAFC !important}
+/* secret delivery code: always dark text on its light box, in both modes */
+html body #myOrdersModalOverlay .delivery-code-pill,html body #myOrdersModalOverlay .delivery-code-pill *:not(.code-num),html body .overlay .delivery-code-pill,html body .overlay .delivery-code-pill *:not(.code-num){color:#7c2d12 !important;-webkit-text-fill-color:#7c2d12 !important}
+html body .overlay .delivery-code-pill .code-num{background:#fff !important;color:#9a3412 !important;-webkit-text-fill-color:#9a3412 !important}
+</style>
 </head>
 <body>
 
