@@ -3583,6 +3583,44 @@ html[data-theme="dark"] .big-sale-banner h1{font-weight:900 !important;letter-sp
 #cmpTool [style*="grid-template-columns:1fr 1fr;gap:10px;align-items:end"]{grid-template-columns:1fr 1.3fr !important}
 @media (max-width:700px){#cmpTool .modal-track > div:nth-child(2) > div:nth-child(2){grid-template-columns:1fr 1.4fr !important}.pm-badge{margin-left:6px}}
 </style>
+<style>
+/* ✨ ULTRA PREMIUM skin for the Billing dashboard (layout, options and logic unchanged) */
+@keyframes buSheen{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes buIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes buGlow{0%,100%{box-shadow:0 0 0 rgba(251,191,36,0)}50%{box-shadow:0 0 26px rgba(251,191,36,.28)}}
+#bswDash{background:radial-gradient(1100px 620px at 8% -12%,rgba(16,185,129,.20),transparent 60%),radial-gradient(900px 520px at 110% 108%,rgba(251,191,36,.16),transparent 60%),linear-gradient(180deg,#05100e,#030a0b) !important;color:#F8FAFC;backdrop-filter:blur(6px)}
+#bswDash > div[style*="sticky"]{background:linear-gradient(90deg,rgba(6,20,18,.78),rgba(12,18,10,.7)) !important;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid transparent !important;border-image:linear-gradient(90deg,rgba(251,191,36,.6),rgba(16,185,129,.5),rgba(251,191,36,.2)) 1 !important;box-shadow:0 12px 40px rgba(0,0,0,.45);padding:16px 26px !important}
+#bswDash > div[style*="sticky"] small{color:#94A3B8 !important}
+.bu-title{font-size:19px;font-weight:900;letter-spacing:.3px;background:linear-gradient(90deg,#FFF3C4,#FBBF24 45%,#6EE7B7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bu-badge{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:2px;color:#04130a;background:linear-gradient(120deg,#FBBF24,#F59E0B,#10B981);background-size:200% 100%;animation:buSheen 3.2s linear infinite;box-shadow:0 0 18px rgba(251,191,36,.45);vertical-align:middle}
+#bswDash .bsw-banner{color:#A7F3D0 !important;text-shadow:0 0 12px rgba(16,185,129,.35)}
+#bswDash .bsw-btn{position:relative;overflow:hidden;border:0 !important;border-radius:14px !important;padding:11px 18px !important;font-weight:800 !important;letter-spacing:.2px;color:#04130a !important;background:linear-gradient(120deg,#FDE68A,#FBBF24,#F59E0B,#FBBF24) !important;background-size:200% 100% !important;box-shadow:0 10px 26px rgba(251,191,36,.28),inset 0 1px 0 rgba(255,255,255,.5) !important;transition:transform .2s ease,box-shadow .25s ease,filter .25s ease !important}
+#bswDash .bsw-btn::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:0;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-140%);pointer-events:none}
+#bswDash .bsw-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(251,191,36,.42),inset 0 1px 0 rgba(255,255,255,.6) !important;filter:brightness(1.06)}
+#bswDash .bsw-btn:hover::after{transform:translateX(280%);transition:transform .75s ease}
+#bswDash .bsw-btn:active{transform:scale(.96)}
+#bswDash .bsw-btn.ghost{color:#FDE68A !important;background:linear-gradient(180deg,rgba(251,191,36,.14),rgba(251,191,36,.04)) !important;border:1px solid rgba(251,191,36,.45) !important;box-shadow:0 6px 18px rgba(0,0,0,.3) !important}
+#bswDash .bsw-btn.red{color:#FECACA !important;background:linear-gradient(180deg,rgba(248,113,113,.22),rgba(127,29,29,.35)) !important;border:1px solid rgba(248,113,113,.5) !important;box-shadow:0 6px 18px rgba(127,29,29,.35) !important}
+#bswDash .bsw-in{background:rgba(2,12,10,.72) !important;border:1px solid rgba(16,185,129,.32) !important;border-radius:13px !important;color:#F8FAFC !important;padding:11px 13px !important;transition:border-color .2s,box-shadow .2s,background .2s}
+#bswDash .bsw-in:focus{outline:none !important;border-color:#FBBF24 !important;box-shadow:0 0 0 3px rgba(251,191,36,.2),0 0 22px rgba(251,191,36,.12) !important;background:rgba(4,18,14,.9) !important}
+#bswDash select.bsw-in option{background:#0a1412;color:#F8FAFC}
+#bswDash .bsw-row{position:relative;background:linear-gradient(150deg,rgba(18,34,40,.88),rgba(8,18,22,.92)) !important;border:1px solid rgba(16,185,129,.2) !important;border-radius:18px !important;box-shadow:0 10px 26px rgba(0,0,0,.35);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;animation:buIn .45s cubic-bezier(.2,.7,.2,1) both}
+#bswDash .bsw-row:hover{transform:translateY(-3px);border-color:rgba(251,191,36,.45) !important;box-shadow:0 16px 34px rgba(0,0,0,.45),0 0 26px rgba(251,191,36,.08)}
+#bswDash .bsw-row:nth-child(2){animation-delay:.04s}#bswDash .bsw-row:nth-child(3){animation-delay:.08s}#bswDash .bsw-row:nth-child(4){animation-delay:.12s}
+#bswDash [style*="grid-template-columns:repeat"] > div,#bswDash [style*="grid-template-columns:repeat"] > div.bsw-row{background:linear-gradient(150deg,rgba(18,34,40,.88),rgba(8,18,22,.92)) !important}
+#bswDash [style*="border:1px solid rgba(251,191,36,.18)"],#bswDash [style*="border:1px solid rgba(251,191,36,.25)"]{background:linear-gradient(150deg,rgba(18,34,40,.8),rgba(8,18,22,.9)) !important;border-color:rgba(251,191,36,.28) !important;border-radius:18px !important;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+#bswDash #nbWiz .nb-st{background:linear-gradient(160deg,rgba(16,30,34,.92),rgba(6,14,16,.95)) !important;border:1px solid rgba(251,191,36,.22) !important;border-radius:24px !important;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(16,185,129,.08) inset !important;animation:buIn .42s cubic-bezier(.2,.7,.2,1) both !important}
+#bswDash #nbWiz .nb-pill{background:rgba(2,12,10,.7) !important;border:1px solid rgba(16,185,129,.3) !important;color:#94A3B8 !important;border-radius:999px !important;transition:all .25s ease}
+#bswDash #nbWiz .nb-pill.on{background:linear-gradient(120deg,#FDE68A,#FBBF24,#F59E0B) !important;color:#04130a !important;border-color:transparent !important;box-shadow:0 8px 22px rgba(251,191,36,.35);animation:buGlow 2.6s ease-in-out infinite}
+#bswDash #nbWiz .nb-pill.done{color:#6EE7B7 !important;border-color:rgba(110,231,183,.5) !important}
+#bswDash #nbTitle{background:linear-gradient(90deg,#FFF3C4,#FBBF24,#6EE7B7);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;font-size:18px !important}
+#bswDash #nb_total{font-size:22px !important;font-weight:900 !important;background:linear-gradient(90deg,#FDE68A,#6EE7B7);-webkit-background-clip:text;background-clip:text;color:transparent !important}
+#bswDash #nb_review{background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(251,191,36,.07)) !important;border:1px solid rgba(16,185,129,.28) !important;color:#E2E8F0 !important;border-radius:16px !important;padding:14px !important;line-height:1.8}
+#bswDash .nb-nav{background:transparent}
+#bswDash ::-webkit-scrollbar{width:8px;height:8px}#bswDash ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#FBBF24,#10B981);border-radius:8px}
+#bswDash .bsw-sel{accent-color:#FBBF24 !important}
+@media (max-width:700px){#bswDash .bu-title{font-size:16px}#bswDash .bsw-btn{padding:12px 14px !important}}
+</style>
 </head>
 <body>
 
@@ -14343,7 +14381,7 @@ function bswDashRender(tab) {
   }
   d.innerHTML = `<style>.bsw-in{padding:10px 12px;border:1px solid rgba(251,191,36,.25);border-radius:10px;background:#0b1a16;color:#F8FAFC;font:inherit}.bsw-btn{border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer}.bsw-btn.ghost{background:#16222B;color:#FBBF24}.bsw-btn.red{background:#7f1d1d;color:#fecaca}.bsw-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#10181F;border:1px solid rgba(16,185,129,.25);border-radius:14px;padding:12px 14px}</style>
   <div style="position:sticky;top:0;background:#0a1214;border-bottom:1px solid rgba(16,185,129,.3);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;z-index:2">
-    <div><b style="font-size:18px">🧾 Billing Software</b> <small style="color:#94A3B8">· ${esc(acc.name || '')} · ${bills.length} bills · total ₹${tot.toLocaleString('en-IN')}</small> <small style="color:#475569">· build 2026-12-29-r2</small></div>
+    <div><b class="bu-title">🧾 Billing Software</b> <span class="bu-badge">ULTRA</span> <small style="color:#94A3B8">· ${esc(acc.name || '')} · ${bills.length} bills · total ₹${tot.toLocaleString('en-IN')}</small> <small style="color:#475569">· build 2026-12-29-r2</small></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="bsw-btn ghost" onclick="bswDashRender('new')">+ Naya bill</button><button class="bsw-btn ghost" onclick="bswDashRender('bills')">Saare bills (${bills.length})</button><button class="bsw-btn ghost" onclick="bswDashRender('acc')">Account</button><button class="bsw-btn red" onclick="bswLogout()">Logout</button></div></div>
   <div style="padding:22px">${body}</div>`;
   if(tab === 'new') setTimeout(() => { const el = document.getElementById('nb_disc'); if(el) el.oninput = nbRecalc; const p = document.getElementById('nb_pay'); if(p) p.onchange = nbRecalc; }, 40);
@@ -14573,7 +14611,7 @@ function bswDashRender(tab) {
 @keyframes nbIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 </style>
   <div style="position:sticky;top:0;background:#0a1214;border-bottom:1px solid rgba(16,185,129,.3);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;z-index:2">
-    <div><b style="font-size:18px">🧾 Billing Software</b> <small style="color:#94A3B8">· ${esc(acc.name || '')} · ${bills.length} bills · total ₹${tot.toLocaleString('en-IN')}</small> <small style="color:#475569">· build 2026-12-29-r2</small></div>
+    <div><b class="bu-title">🧾 Billing Software</b> <span class="bu-badge">ULTRA</span> <small style="color:#94A3B8">· ${esc(acc.name || '')} · ${bills.length} bills · total ₹${tot.toLocaleString('en-IN')}</small> <small style="color:#475569">· build 2026-12-29-r2</small></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="bsw-btn ghost" onclick="bswDashRender('new')">+ Naya bill</button><button class="bsw-btn ghost" onclick="bswDashRender('products')">Products</button><button class="bsw-btn ghost" onclick="bswDashRender('profile')">Profile</button><button class="bsw-btn ghost" onclick="bswDashRender('bills')">Saare bills (${bills.length})</button><button class="bsw-btn red" onclick="bswLogout()">Logout</button></div></div>
   <div style="padding:22px">${body}</div>`;
 }
@@ -14777,7 +14815,7 @@ function bswDaysLeft(acc) { const end = acc.expiresAt || acc.trialEnd || 0; retu
 function bswBannerText(acc) {
   const st = bswStatus(acc);
   if(st === 'trial') { const h = Math.max(0, Math.ceil((acc.trialEnd - Date.now()) / 3600000)); return '🎁 Free trial: ' + h + ' ghante bache'; }
-  if(st === 'active') return '✅ Plan active: ' + bswDaysLeft(acc) + ' din bache (' + new Date(acc.expiresAt).toLocaleDateString('en-IN') + ' tak)';
+  if(st === 'active') return acc.expiresAt ? '✅ Plan active: ' + bswDaysLeft(acc) + ' din bache (' + new Date(acc.expiresAt).toLocaleDateString('en-IN') + ' tak)' : '✅ Plan active';
   if(st === 'expired') return '⛔ Plan khatam — ₹29 me 30 din ke liye renew karein';
   if(st === 'blocked') return '⛔ Account band hai';
   return '⏳ Licence approve pending';
