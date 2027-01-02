@@ -3752,6 +3752,30 @@ html[data-theme="dark"] body #myOrdersModalOverlay a.bot-link,html[data-theme="d
 html body #myOrdersModalOverlay button[style*="background"],html body .overlay button[style*="background"]{color:#fff !important;-webkit-text-fill-color:#fff !important;font-weight:800 !important}
 </style>
 
+<style>
+/* ✨ ULTRA PREMIUM LIGHT MODE (light theme only; dark mode unchanged) */
+@keyframes lgRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes lgAura{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes lgSheen{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+html[data-theme="light"] body{background:radial-gradient(1100px 620px at 8% -12%,rgba(16,185,129,.16),transparent 60%),radial-gradient(900px 520px at 108% 108%,rgba(251,191,36,.18),transparent 60%),radial-gradient(700px 420px at 50% 40%,rgba(255,255,255,.9),transparent 70%),linear-gradient(180deg,#fbfaf5,#f3f6f2) !important;color:#0f172a}
+html[data-theme="light"] .main-header{background:linear-gradient(90deg,rgba(255,255,255,.92),rgba(255,252,240,.9)) !important;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border-bottom:1px solid transparent !important;border-image:linear-gradient(90deg,rgba(251,191,36,.75),rgba(16,185,129,.6),rgba(251,191,36,.3)) 1 !important;box-shadow:0 14px 40px rgba(15,23,42,.08) !important}
+html[data-theme="light"] .product-card{background:linear-gradient(160deg,#ffffff,#f7faf8) !important;border:1px solid rgba(16,185,129,.18) !important;border-radius:22px !important;box-shadow:0 12px 30px rgba(15,23,42,.08),inset 0 1px 0 #fff !important;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease,border-color .35s ease !important;animation:lgRise .55s cubic-bezier(.2,.7,.2,1) both}
+html[data-theme="light"] .product-card:hover{transform:translateY(-6px) !important;border-color:rgba(251,191,36,.6) !important;box-shadow:0 26px 52px rgba(15,23,42,.14),0 0 30px rgba(251,191,36,.18) !important}
+html[data-theme="light"] .product-card img{border-radius:16px;transition:transform .5s ease}
+html[data-theme="light"] .product-card:hover img{transform:scale(1.05)}
+html[data-theme="light"] .btn-add-cart,html[data-theme="light"] .btn-place-order,html[data-theme="light"] .btn-login-main{position:relative;overflow:hidden;border:0 !important;border-radius:14px !important;font-weight:800 !important;color:#0f172a !important;background:linear-gradient(120deg,#FDE68A,#FBBF24,#F59E0B,#FBBF24) !important;background-size:200% 100% !important;box-shadow:0 10px 24px rgba(251,191,36,.3),inset 0 1px 0 rgba(255,255,255,.6) !important;transition:transform .2s ease,box-shadow .25s ease !important}
+html[data-theme="light"] .btn-add-cart:hover,html[data-theme="light"] .btn-place-order:hover,html[data-theme="light"] .btn-login-main:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(251,191,36,.42) !important}
+html[data-theme="light"] .btn-nav{border-radius:12px !important;box-shadow:0 6px 16px rgba(15,23,42,.08) !important;transition:transform .2s ease,box-shadow .25s ease !important}
+html[data-theme="light"] .btn-nav:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(251,191,36,.25) !important}
+html[data-theme="light"] .sidebar,html[data-theme="light"] .panel-head,html[data-theme="light"] .prof-box,html[data-theme="light"] .dl-row{background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(250,252,250,.94)) !important;border:1px solid rgba(16,185,129,.16) !important;border-radius:20px !important;box-shadow:0 14px 34px rgba(15,23,42,.07) !important}
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{border-radius:12px !important;transition:border-color .2s,box-shadow .2s !important}
+html[data-theme="light"] input:focus,html[data-theme="light"] select:focus,html[data-theme="light"] textarea:focus{outline:none !important;border-color:#F59E0B !important;box-shadow:0 0 0 3px rgba(251,191,36,.22),0 0 20px rgba(251,191,36,.12) !important}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#FBBF24,#10B981);border-radius:9px}
+html[data-theme="light"] .cart-trigger{background:linear-gradient(120deg,#d1fae5,#a7f3d0) !important;color:#065f46 !important;border:1px solid #6ee7b7 !important;box-shadow:0 8px 20px rgba(16,185,129,.18) !important}
+html[data-theme="light"] .nav-sub li:hover{color:#b45309}
+html[data-theme="light"] .nav-sub li.active::after,html[data-theme="light"] .nav-sub li:hover::after{background:linear-gradient(90deg,#10B981,#FBBF24)}
+@media (prefers-reduced-motion: reduce){html[data-theme="light"] *{animation:none !important;transition:none !important}}
+</style>
 </head>
 <body>
 
@@ -3897,9 +3921,9 @@ html body #myOrdersModalOverlay button[style*="background"],html body .overlay b
 
   <!-- 3. RIGHT SIDEBAR WIDGETS -->
   <aside class="right-sidebar">
-      <div id="plusChatSideCard" class="widget-box" style="border:1px solid rgba(16,185,129,.4);border-radius:16px;padding:14px;margin-bottom:14px;background:#10181F"><div style="font-weight:800;color:#F8FAFC">💬 Plus Member Chat</div><div style="font-size:12px;color:#94A3B8;margin:4px 0 10px">Members ki chat — sab padh sakte hain</div><button type="button" onclick="openPlusChatModal()" style="width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;background:#10B981;color:#04130a;cursor:pointer">Chat kholein ›</button></div>
-      <div id="billSwSideCard" class="widget-box" style="border:1px solid rgba(251,191,36,.45);border-radius:16px;padding:14px;margin-bottom:14px;background:#10181F;display:none"><div style="font-weight:800;color:#F8FAFC">🧾 Billing Software</div><div id="billSwSideText" style="font-size:12px;color:#94A3B8;margin:4px 0 10px">Apne shop ke liye billing software</div><button type="button" onclick="openBillSwModal()" style="width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">Buy Billing Software ›</button></div>
-      <div id="plusSideCard" class="widget-box" style="border:1px solid rgba(16,185,129,.4);border-radius:16px;padding:14px;margin-bottom:14px;background:#10181F"><div style="font-weight:800;color:#F8FAFC">⭐ PAG Plus</div><div style="font-size:12px;color:#94A3B8;margin:4px 0 10px">Member perks aur membership dekhein</div><button type="button" onclick="openPlusModal()" style="width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">Plus details ›</button></div>
+      <div id="plusChatSideCard" class="widget-box" style="border:1px solid rgba(16,185,129,.4);border-radius:16px;padding:14px;margin-bottom:14px;background:#10181F"><div style="font-weight:800;color:#F8FAFC">💬 Plus Member Chat</div><div style="font-size:12px;color:#94A3B8;margin:4px 0 10px">Members chat — everyone can read</div><button type="button" onclick="openPlusChatModal()" style="width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;background:#10B981;color:#04130a;cursor:pointer">Open chat ›</button></div>
+      <div id="billSwSideCard" class="widget-box" style="border:1px solid rgba(251,191,36,.45);border-radius:16px;padding:14px;margin-bottom:14px;background:#10181F;display:none"><div style="font-weight:800;color:#F8FAFC">🧾 Billing Software</div><div id="billSwSideText" style="font-size:12px;color:#94A3B8;margin:4px 0 10px">Billing software for your shop</div><button type="button" onclick="openBillSwModal()" style="width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">Buy Billing Software ›</button></div>
+      <div id="plusSideCard" class="widget-box" style="border:1px solid rgba(16,185,129,.4);border-radius:16px;padding:14px;margin-bottom:14px;background:#10181F"><div style="font-weight:800;color:#F8FAFC">⭐ PAG Plus</div><div style="font-size:12px;color:#94A3B8;margin:4px 0 10px">View member perks and membership</div><button type="button" onclick="openPlusModal()" style="width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#D97706);color:#080E12;cursor:pointer">Plus details ›</button></div>
     <div class="widget-box">
       <h4><span>💬</span> Need Urgent EV Part?</h4>
       <p>Ask our Chat Bot for the contact number, address and fast doorstep delivery information.</p>
@@ -3933,7 +3957,7 @@ html body #myOrdersModalOverlay button[style*="background"],html body .overlay b
       <h4><span>🛡️</span> Store Assurance</h4>
       <p style="margin-bottom:6px;">⚡ <b>Fast Delivery:</b> Enter your pincode to check the delivery time.</p>
       <p style="margin-bottom:6px;">⏱️ <b>Open Daily:</b> 9:00 AM – 9:00 PM</p>
-      <p style="margin-bottom:0;">📍 <b>Shop address:</b> Chat Bot se poochein.</p>
+      <p style="margin-bottom:0;">📍 <b>Shop address:</b> Ask our Chat Bot.</p>
     </div>
   </aside>
 </div>
@@ -4194,14 +4218,14 @@ html body #myOrdersModalOverlay button[style*="background"],html body .overlay b
       <form class="auth-form" onsubmit="saveSpecEditor(event)">
         <input type="hidden" id="specEditId">
         <div>
-          <label>Specifications (har line me ek: <b>Label: Value</b>)</label>
+          <label>Specifications (one per line: <b>Label: Value</b>)</label>
           <textarea id="specEditText" rows="9" placeholder="Voltage: 60V&#10;Warranty: 1 Year&#10;Material: ABS Plastic"></textarea>
         </div>
         <div>
           <label>Product Description (optional)</label>
           <textarea id="specEditDesc" rows="4" placeholder="Product ke baare me short description..."></textarea>
         </div>
-        <button type="button" class="auth-btn-primary" style="background:#7c3aed;" onclick="aiGenerateSpecs(this)">🤖 AI se Specs / Description likhwayein (draft)</button>
+        <button type="button" class="auth-btn-primary" style="background:#7c3aed;" onclick="aiGenerateSpecs(this)">🤖 Write Specs / Description with AI (draft)</button>
         <button type="submit" class="auth-btn-primary" style="background:var(--fk-green);">💾 Save Specifications</button>
       </form>
     </div>
@@ -4405,7 +4429,7 @@ html body #myOrdersModalOverlay button[style*="background"],html body .overlay b
         <div class="ai-row"><label>AI Provider</label><select id="aiProviderSelect" onchange="aiSwitchProvider(this.value)"><option value="groq">⚡ Groq (Llama) — gsk_… key</option><option value="gemini">Google Gemini — AIza… / AQ.… key</option></select></div>
         <div class="ai-row"><label>API Key</label><input type="password" id="aiKeyInput" placeholder="AQ.… ya AIza…" autocomplete="off"></div>
         <div class="ai-row"><label>Model (text)</label><select id="aiModelSelect"></select></div>
-        <div class="ai-row" id="aiVisionRow" style="display:none;"><label>Model (photo / PDF padhne ke liye)</label><select id="aiVisionSelect"></select></div>
+        <div class="ai-row" id="aiVisionRow" style="display:none;"><label>Model (for reading photo / PDF)</label><select id="aiVisionSelect"></select></div>
         <button type="button" class="master-btn green" onclick="aiSaveSettings()">💾 Save</button>
         <button type="button" class="master-btn" onclick="aiTestKey()">🧪 Test Key</button>
         <button type="button" class="master-btn" onclick="aiRefreshModels()">🔄 Load models</button>
@@ -4426,7 +4450,7 @@ html body #myOrdersModalOverlay button[style*="background"],html body .overlay b
         <div class="ai-row"><label>Photo ya PDF (optional)</label><input type="file" id="aiAddFile" accept="image/*,application/pdf" onchange="aiFileInfo(this)"><div id="aiFileInfo" class="ai-note"></div></div>
         <div class="ai-grid">
           <div><label>The price written in the text is</label><select id="aiPriceMode"><option value="cost">Cost price (markup lagao)</option><option value="final">Final selling price</option></select></div>
-          <div><label>Markup % (cost par)</label><input type="number" id="aiMarkup" value="50" min="0"></div>
+          <div><label>Markup % (on cost)</label><input type="number" id="aiMarkup" value="50" min="0"></div>
           <div><label>Default stock</label><input type="number" id="aiStock" value="25" min="0"></div>
         </div>
         <label style="font-size:12px;display:flex;align-items:center;gap:6px;margin-bottom:8px;"><input type="checkbox" id="aiUsePhoto" checked style="width:auto;"> Use the photo as the product image (when only one product is found)</label>
@@ -4526,7 +4550,7 @@ html body #myOrdersModalOverlay button[style*="background"],html body .overlay b
         </table>
       </div>
 
-      <h4 class="master-h"><span>☁️ Cloud Sync (sab devices me same data)</span></h4>
+      <h4 class="master-h"><span>☁️ Cloud Sync (same data on all devices)</span></h4>
       <div class="rev-note" id="syncInfo" style="margin-top:0;"></div>
       <div class="admin-prod-form">
         <input type="text" id="syncTestUrl" placeholder="Firebase Realtime Database URL (https://xxxx-default-rtdb.firebaseio.com)" style="grid-column:1/-1;">
@@ -4542,7 +4566,7 @@ html body #myOrdersModalOverlay button[style*="background"],html body .overlay b
           <tbody id="dealersAdminBody"></tbody>
         </table>
       </div>
-      <div style="font-size:12px;font-weight:700;margin:10px 0 4px">Dealer products (approval ka intezaar / list)</div>
+      <div style="font-size:12px;font-weight:700;margin:10px 0 4px">Dealer products (pending approval / list)</div>
       <div id="dealerProdsAdmin" style="font-size:12px"></div>
 
       <h4 class="master-h"><span>👤 Customer Profiles (view &amp; edit)</span></h4>
@@ -4560,7 +4584,7 @@ html body #myOrdersModalOverlay button[style*="background"],html body .overlay b
 
       <h4 class="master-h"><span>🌐 Language Switch (customer portal)</span></h4>
       <div class="admin-prod-form" style="grid-template-columns:1fr;">
-        <label style="font-size:13px;display:flex;align-items:center;gap:8px;"><input type="checkbox" id="mcLangShow" onchange="masterSetLangVisible(this.checked)" style="width:auto;"> Customer portal par language selector dikhayein</label>
+        <label style="font-size:13px;display:flex;align-items:center;gap:8px;"><input type="checkbox" id="mcLangShow" onchange="masterSetLangVisible(this.checked)" style="width:auto;"> Show language selector on customer portal</label>
         <div style="font-size:11px;color:var(--muted);">When off, customers will not see the language selector (site runs in the default language). This setting syncs across devices.</div>
       </div>
 
@@ -4666,7 +4690,7 @@ html body #myOrdersModalOverlay button[style*="background"],html body .overlay b
           </div>
         </div>
 
-        <textarea id="newProdSpecs" rows="4" placeholder="Specifications (har line me ek: Label: Value) e.g.&#10;Voltage: 60V&#10;Warranty: 1 Year" style="grid-column:1/-1;"></textarea>
+        <textarea id="newProdSpecs" rows="4" placeholder="Specifications (one per line: Label: Value) e.g.&#10;Voltage: 60V&#10;Warranty: 1 Year" style="grid-column:1/-1;"></textarea>
         <div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;background:#e2e8f0;padding:6px 10px;border-radius:3px;">
           <span id="discountPreviewText" style="font-weight:700;color:var(--fk-green);font-size:12px;">Discount: 0% OFF</span>
           <button type="submit">+ Publish Product &amp; Add Stock</button>
@@ -7374,7 +7398,7 @@ function _processOrderCore(e) {
   {
     const _last = orders.find(o => cleanPhone(o.customerPhone) === phone);
     if (_last && _last._ts && Date.now() - _last._ts < 20000 && _last._sig === cart.map(c => c.id + 'x' + c.qty).join(',')) {
-      showToast('Ye order abhi-abhi ho chuka hai. Orders me check karein, dobara na bhejein.', 'error'); return;
+      showToast('This order was just placed. Check My Orders; do not send it again.', 'error'); return;
     }
   }
   walletReconcileRedeems(phone);
@@ -8315,8 +8339,8 @@ function masterEditProduct(id) {
     {key:'rating', label:'Rating (0-5)', type:'number', step:'0.1', value:p.rating},
     {key:'reviews', label:'Reviews Count', type:'number', value:p.reviews},
     {key:'img', label:'Primary Image URL / Base64', type:'textarea', value:p.img},
-    {key:'gallery', label:'Extra Images (ek line me ek URL)', type:'textarea', value:(p.gallery || []).join('\n')},
-    {key:'specs', label:'Specifications (Label: Value, ek line me ek)', type:'textarea', value:specsToText(getSpecs(p))},
+    {key:'gallery', label:'Extra images (one URL per line)', type:'textarea', value:(p.gallery || []).join('\n')},
+    {key:'specs', label:'Specifications (Label: Value, one per line)', type:'textarea', value:specsToText(getSpecs(p))},
     {key:'desc', label:'Description', type:'textarea', value:p.desc || ''}
   ], v => {
     const price = Number(v.price), orig = Number(v.orig);
@@ -10618,10 +10642,10 @@ const I18N = {
 "📍 PAG Moters – EV Spare Parts & Service": ["📍 पैग मोटर्स – ईवी स्पेयर पार्ट्स और सर्विस", "📍 PAG Moters – EV Spare Parts & Service"],
 "💬 Contact number ke liye Chat Bot se poochein": ["💬 संपर्क नंबर के लिए चैट बॉट से पूछें", "💬 Contact number ke liye Chat Bot se poochein"],
 "My Orders": ["मेरे ऑर्डर", "Mere Orders"],
-"Track": ["ट्रैक करें", "Track karein"],
+"Track": ["ट्रैक करें", "Track"],
 "Support": ["सपोर्ट", "Support"],
 "Login": ["लॉगिन", "Login"],
-"Search helmets, chargers, batteries...": ["हेलमेट, चार्जर, बैटरी खोजें...", "Helmets, chargers, batteries search karein..."],
+"Search helmets, chargers, batteries...": ["हेलमेट, चार्जर, बैटरी खोजें...", "Search helmets, chargers, batteries..."],
 "All Products": ["सभी प्रोडक्ट्स", "Sabhi Products"],
 "Helmets & Gear": ["हेलमेट और गियर", "Helmets & Gear"],
 "EV Chargers": ["ईवी चार्जर", "EV Chargers"],
@@ -10631,8 +10655,8 @@ const I18N = {
 "Bike Covers & Mounts": ["बाइक कवर और माउंट", "Bike Covers & Mounts"],
 "MEGA FESTIVAL SALE": ["मेगा फेस्टिवल सेल", "MEGA FESTIVAL SALE"],
 "BIGGEST DEALS ON EV ACCESSORIES": ["ईवी एक्सेसरीज़ पर सबसे बड़े डील्स", "EV accessories par sabse badi deals"],
-"Up to 60% Off on Fast Chargers, ISI Helmets & Battery Packs. Limited Time Local Deals!": ["फास्ट चार्जर, ISI हेलमेट और बैटरी पैक पर 60% तक की छूट। सीमित समय के लोकल डील्स!", "Fast chargers, ISI helmets aur battery packs par 60% tak ki chhoot. Limited time local deals!"],
-"Offer Ends In": ["ऑफर समाप्त होने में", "Offer khatam hone me"],
+"Up to 60% Off on Fast Chargers, ISI Helmets & Battery Packs. Limited Time Local Deals!": ["फास्ट चार्जर, ISI हेलमेट और बैटरी पैक पर 60% तक की छूट। सीमित समय के लोकल डील्स!", "Up to 60% off on fast chargers, ISI helmets and battery packs. Limited time local deals!"],
+"Offer Ends In": ["ऑफर समाप्त होने में", "Offer ends in"],
 "Filters": ["फ़िल्टर", "Filters"],
 "Categories": ["श्रेणियाँ", "Categories"],
 "Helmets & Safety": ["हेलमेट और सेफ्टी", "Helmets & Safety"],
@@ -10641,65 +10665,65 @@ const I18N = {
 "Fast Data Cables": ["फास्ट डेटा केबल", "Fast Data Cables"],
 "Earphones & Audio": ["ईयरफ़ोन और ऑडियो", "Earphones & Audio"],
 "Vehicle Accessories": ["वाहन एक्सेसरीज़", "Vehicle Accessories"],
-"Deals of the Day": ["आज के डील्स", "Aaj ke Deals"],
-"Showing items": ["आइटम दिखाए जा रहे हैं", "Items dikh rahe hain"],
-"Need Urgent EV Part?": ["ईवी पार्ट की तुरंत ज़रूरत है?", "EV part ki urgent zaroorat hai?"],
-"Contact number, address and fast doorstep delivery information.": ["संपर्क नंबर, पता और तेज़ डोरस्टेप डिलीवरी की जानकारी।", "Contact number, address aur fast doorstep delivery ki jaankari."],
-"Chat with us": ["हमसे चैट करें", "Hamse chat karein"],
+"Deals of the Day": ["आज के डील्स", "Today's deals"],
+"Showing items": ["आइटम दिखाए जा रहे हैं", "Items shown"],
+"Need Urgent EV Part?": ["ईवी पार्ट की तुरंत ज़रूरत है?", "Urgently need an EV part?"],
+"Contact number, address and fast doorstep delivery information.": ["संपर्क नंबर, पता और तेज़ डोरस्टेप डिलीवरी की जानकारी।", "Contact number, address and fast doorstep delivery info."],
+"Chat with us": ["हमसे चैट करें", "Chat with us"],
 "Hot Selling Parts": ["सबसे ज़्यादा बिकने वाले पार्ट्स", "Sabse zyada bikne wale parts"],
-"Store Assurance": ["स्टोर की गारंटी", "Store ki guarantee"],
+"Store Assurance": ["स्टोर की गारंटी", "Store guarantee"],
 "Fast Delivery:": ["तेज़ डिलीवरी:", "Fast Delivery:"],
-"Enter your pincode to check the delivery time.": ["डिलीवरी समय जांचने के लिए अपना पिनकोड डालें।", "Delivery time check karne ke liye apna pincode daalein."],
+"Enter your pincode to check the delivery time.": ["डिलीवरी समय जांचने के लिए अपना पिनकोड डालें।", "Enter your pincode to check delivery time."],
 "Open Daily:": ["रोज़ खुला:", "Roz khula:"],
-"Shop address:": ["दुकान का पता:", "Dukaan ka pata:"],
-"Chat Bot se poochein.": ["चैट बॉट से पूछें।", "Chat Bot se poochein."],
+"Shop address:": ["दुकान का पता:", "Shop address:"],
+"Ask our Chat Bot.": ["चैट बॉट से पूछें।", "Ask our Chat Bot."],
 "Chat on WhatsApp": ["व्हाट्सऐप पर चैट करें", "WhatsApp par chat karein"],
-"Hand-to-Hand Delivery": ["हाथों-हाथ डिलीवरी", "Haath-ke-haath delivery"],
-"Doorstep delivery": ["घर तक डिलीवरी", "Ghar tak delivery"],
+"Hand-to-Hand Delivery": ["हाथों-हाथ डिलीवरी", "Cash-on-delivery"],
+"Doorstep delivery": ["घर तक डिलीवरी", "Home delivery"],
 "100% Genuine Guarantee": ["100% असली गारंटी", "100% asli guarantee"],
 "Tested parts": ["जांचे हुए पार्ट्स", "Jaanche hue parts"],
 "WhatsApp Support": ["व्हाट्सऐप सपोर्ट", "WhatsApp Support"],
 "Quick replies": ["जल्दी जवाब", "Jaldi jawab"],
 "Cash on Delivery": ["कैश ऑन डिलीवरी", "Cash on Delivery"],
-"Pay at doorstep": ["घर पर पेमेंट करें", "Ghar par payment karein"],
-"Add to Cart": ["कार्ट में डालें", "Cart me daalein"],
-"Out of Stock": ["स्टॉक में नहीं", "Stock me nahi"],
+"Pay at doorstep": ["घर पर पेमेंट करें", "Pay at home"],
+"Add to Cart": ["कार्ट में डालें", "Add to cart"],
+"Out of Stock": ["स्टॉक में नहीं", "Out of stock"],
 "New · be the first to rate": ["नया · पहली रेटिंग दें", "Naya · pehli rating dein"],
-"No ratings yet": ["अभी कोई रेटिंग नहीं", "Abhi koi rating nahi"],
+"No ratings yet": ["अभी कोई रेटिंग नहीं", "No ratings yet"],
 "Free delivery": ["मुफ़्त डिलीवरी", "Muft delivery"],
-"Specs & delivery time ›": ["स्पेसिफिकेशन और डिलीवरी समय ›", "Specs aur delivery time ›"],
+"Specs & delivery time ›": ["स्पेसिफिकेशन और डिलीवरी समय ›", "Specs & delivery time ›"],
 "Free delivery · ": ["मुफ़्त डिलीवरी · ", "Muft delivery · "],
 "in Cart": ["कार्ट में", "cart me"],
 "My Cart": ["मेरा कार्ट", "Mera Cart"],
-"Your Cart is Empty!": ["आपका कार्ट खाली है!", "Aapka cart khali hai!"],
-"Add items to it now to enjoy fast delivery.": ["तेज़ डिलीवरी के लिए अभी आइटम जोड़ें।", "Fast delivery ke liye abhi items daalein."],
+"Your Cart is Empty!": ["आपका कार्ट खाली है!", "Your cart is empty!"],
+"Add items to it now to enjoy fast delivery.": ["तेज़ डिलीवरी के लिए अभी आइटम जोड़ें।", "Add items now for fast delivery."],
 "Shop Now": ["अभी खरीदें", "Abhi khareedein"],
 "Price Details": ["मूल्य विवरण", "Price Details"],
 "Discount": ["छूट", "Discount"],
 "Delivery Charges": ["डिलीवरी शुल्क", "Delivery Charges"],
 "FREE": ["मुफ़्त", "FREE"],
 "Total Amount": ["कुल राशि", "Total Amount"],
-"Delivery Address & Location": ["डिलीवरी पता और लोकेशन", "Delivery Address aur Location"],
-"Use My Current Location (Auto-Fill)": ["मेरी वर्तमान लोकेशन उपयोग करें (ऑटो-फ़िल)", "Meri current location use karein (auto-fill)"],
+"Delivery Address & Location": ["डिलीवरी पता और लोकेशन", "Delivery address and location"],
+"Use My Current Location (Auto-Fill)": ["मेरी वर्तमान लोकेशन उपयोग करें (ऑटो-फ़िल)", "Use my current location (auto-fill)"],
 "Full Name": ["पूरा नाम", "Poora naam"],
-"10-Digit Mobile Number": ["10 अंकों का मोबाइल नंबर", "10 ank ka mobile number"],
+"10-Digit Mobile Number": ["10 अंकों का मोबाइल नंबर", "10-digit mobile number"],
 "Flat / House No, Building, Street, Landmark": ["फ्लैट / मकान नं., इमारत, गली, लैंडमार्क", "Flat / Makan no., building, gali, landmark"],
-"Enter 6-Digit Delivery Pincode (e.g. 400001)": ["6 अंकों का डिलीवरी पिनकोड डालें (जैसे 400001)", "6 ank ka delivery pincode daalein (jaise 400001)"],
-"Select Payment Option:": ["भुगतान विकल्प चुनें:", "Payment option chunein:"],
-"Pay via UPI / QR / Google Pay": ["UPI / QR / Google Pay से भुगतान करें", "UPI / QR / Google Pay se payment karein"],
+"Enter 6-Digit Delivery Pincode (e.g. 400001)": ["6 अंकों का डिलीवरी पिनकोड डालें (जैसे 400001)", "Enter 6-digit delivery pincode (e.g. 400001)"],
+"Select Payment Option:": ["भुगतान विकल्प चुनें:", "Choose payment option:"],
+"Pay via UPI / QR / Google Pay": ["UPI / QR / Google Pay से भुगतान करें", "Pay via UPI / QR / Google Pay"],
 "Credit / Debit Card (Visa, MasterCard, RuPay)": ["क्रेडिट / डेबिट कार्ड (Visa, MasterCard, RuPay)", "Credit / Debit card (Visa, MasterCard, RuPay)"],
 "Wallets (Paytm / PhonePe / Amazon Pay)": ["वॉलेट (Paytm / PhonePe / Amazon Pay)", "Wallet (Paytm / PhonePe / Amazon Pay)"],
 "Cash on Delivery (Pay at Doorstep)": ["कैश ऑन डिलीवरी (घर पर भुगतान)", "Cash on Delivery (ghar par payment)"],
 "CONFIRM ORDER": ["ऑर्डर कन्फर्म करें", "ORDER CONFIRM KAREIN"],
 "Order Placed Successfully!": ["ऑर्डर सफलतापूर्वक दिया गया!", "Order safaltapurvak diya gaya!"],
-"Thank you for shopping with PAG Moters.": ["PAG Moters से खरीदारी के लिए धन्यवाद।", "PAG Moters se shopping ke liye dhanyavaad."],
+"Thank you for shopping with PAG Moters.": ["PAG Moters से खरीदारी के लिए धन्यवाद।", "Thank you for shopping with PAG Moters."],
 "Secret Delivery Code:": ["सीक्रेट डिलीवरी कोड:", "Secret Delivery Code:"],
 "Send Order on WhatsApp 💬": ["व्हाट्सऐप पर ऑर्डर भेजें 💬", "WhatsApp par order bhejein 💬"],
-"View in My Orders": ["मेरे ऑर्डर में देखें", "Mere Orders me dekhein"],
-"Start Shopping": ["खरीदारी शुरू करें", "Shopping shuru karein"],
+"View in My Orders": ["मेरे ऑर्डर में देखें", "View in My Orders"],
+"Start Shopping": ["खरीदारी शुरू करें", "Start shopping"],
 "✉️ Mail Support": ["✉️ मेल सपोर्ट", "✉️ Mail Support"],
-"✉️ Send Mail": ["✉️ मेल भेजें", "✉️ Mail bhejein"],
-"📬 My Mails & Replies": ["📬 मेरे मेल और जवाब", "📬 Mere mail aur jawab"],
+"✉️ Send Mail": ["✉️ मेल भेजें", "✉️ Send mail"],
+"📬 My Mails & Replies": ["📬 मेरे मेल और जवाब", "📬 My mails and replies"],
 "Send Mail to PAG Moters": ["PAG Moters को मेल भेजें", "PAG Moters ko mail bhejein"],
 "Email Address": ["ईमेल पता", "Email Address"],
 "Mobile Number (optional)": ["मोबाइल नंबर (वैकल्पिक)", "Mobile Number (optional)"],
@@ -10709,77 +10733,77 @@ const I18N = {
 "Mobile Number or Email ID": ["मोबाइल नंबर या ईमेल आईडी", "Mobile Number ya Email ID"],
 "Password": ["पासवर्ड", "Password"],
 "Forgot Password?": ["पासवर्ड भूल गए?", "Password bhool gaye?"],
-"Login to Continue": ["जारी रखने के लिए लॉगिन करें", "Aage badhne ke liye login karein"],
-"New to PAG Moters?": ["PAG Moters में नए हैं?", "PAG Moters me naye hain?"],
+"Login to Continue": ["जारी रखने के लिए लॉगिन करें", "Log in to continue"],
+"New to PAG Moters?": ["PAG Moters में नए हैं?", "New to PAG Moters?"],
 "Create an account": ["खाता बनाएँ", "Account banayein"],
-"Existing user?": ["पहले से खाता है?", "Pehle se account hai?"],
-"Log in": ["लॉगिन करें", "Login karein"],
-"Remember password?": ["पासवर्ड याद है?", "Password yaad hai?"],
+"Existing user?": ["पहले से खाता है?", "Already have an account?"],
+"Log in": ["लॉगिन करें", "Log in"],
+"Remember password?": ["पासवर्ड याद है?", "Remember your password?"],
 "Back to Login": ["लॉगिन पर वापस", "Login par wapas"],
 "Create Account": ["खाता बनाएँ", "Account banayein"],
 "Create Secure Account": ["सुरक्षित खाता बनाएँ", "Surakshit account banayein"],
-"Set Password": ["पासवर्ड सेट करें", "Password set karein"],
+"Set Password": ["पासवर्ड सेट करें", "Set password"],
 "Mail Support": ["मेल सपोर्ट", "Mail Support"],
-"Login Required": ["लॉगिन ज़रूरी है", "Login zaroori hai"],
-"Please log in to your account to add items to cart and place orders.": ["कार्ट में आइटम डालने और ऑर्डर करने के लिए अपने खाते में लॉगिन करें।", "Cart me items daalne aur order karne ke liye account me login karein."],
-"Track Order Live Status": ["ऑर्डर का लाइव स्टेटस ट्रैक करें", "Order ka live status track karein"],
-"My Orders History": ["मेरे ऑर्डर का इतिहास", "Mere orders ka itihaas"],
-"Enter your 10-digit Mobile Number or Order ID:": ["अपना 10 अंकों का मोबाइल नंबर या ऑर्डर ID डालें:", "Apna 10 ank ka mobile number ya Order ID daalein:"],
+"Login Required": ["लॉगिन ज़रूरी है", "Login required"],
+"Please log in to your account to add items to cart and place orders.": ["कार्ट में आइटम डालने और ऑर्डर करने के लिए अपने खाते में लॉगिन करें।", "Log in to your account to add items to cart and place an order."],
+"Track Order Live Status": ["ऑर्डर का लाइव स्टेटस ट्रैक करें", "Track live order status"],
+"My Orders History": ["मेरे ऑर्डर का इतिहास", "My order history"],
+"Enter your 10-digit Mobile Number or Order ID:": ["अपना 10 अंकों का मोबाइल नंबर या ऑर्डर ID डालें:", "Enter your 10-digit mobile number or Order ID:"],
 "Chat with PAG Bot": ["PAG बॉट से चैट करें", "PAG Bot se chat karein"],
-"Instant help for orders, parts & delivery": ["ऑर्डर, पार्ट्स और डिलीवरी के लिए तुरंत मदद", "Orders, parts aur delivery ke liye turant madad"],
-"Type your question...": ["अपना सवाल लिखें...", "Apna sawal likhein..."],
+"Instant help for orders, parts & delivery": ["ऑर्डर, पार्ट्स और डिलीवरी के लिए तुरंत मदद", "Immediate help for orders, parts and delivery"],
+"Type your question...": ["अपना सवाल लिखें...", "Type your question..."],
 "Send": ["भेजें", "Bhejein"],
-"Delivery Time Check:": ["डिलीवरी समय जांचें:", "Delivery time check karein:"],
-"Enter 6-digit Pincode": ["6 अंकों का पिनकोड डालें", "6 ank ka pincode daalein"],
+"Delivery Time Check:": ["डिलीवरी समय जांचें:", "Check delivery time:"],
+"Enter 6-digit Pincode": ["6 अंकों का पिनकोड डालें", "Enter 6-digit pincode"],
 "Check": ["जांचें", "Check karein"],
-"Select a Question": ["सवाल चुनें", "Sawal chunein"],
+"Select a Question": ["सवाल चुनें", "Choose a question"],
 "Secret Security Answer": ["गुप्त सुरक्षा उत्तर", "Secret security jawab"],
 "Type answer": ["उत्तर लिखें", "Jawab likhein"],
 "Security Check:": ["सुरक्षा जांच:", "Security check:"],
 "Password will be auto-prompted to save on your device.": ["पासवर्ड आपके डिवाइस पर सेव करने के लिए पूछा जाएगा।", "Password aapke device par save karne ke liye poocha jayega."],
-"Address & contact number ke liye": ["पता और संपर्क नंबर के लिए", "Address aur contact number ke liye"],
+"For address & contact number": ["पता और संपर्क नंबर के लिए", "For address and contact number"],
 "se poochein": ["से पूछें", "se poochein"],
 "© 2026 PAG Moters · pagmoters.online": ["© 2026 PAG Moters · pagmoters.online", "© 2026 PAG Moters · pagmoters.online"],
-"Enter Mobile Number or Email ID": ["मोबाइल नंबर या ईमेल आईडी डालें", "Mobile Number ya Email ID daalein"],
-"Enter Password": ["पासवर्ड डालें", "Password daalein"],
-"Enter full name": ["पूरा नाम डालें", "Poora naam daalein"],
-"Enter 10-digit mobile": ["10 अंकों का मोबाइल डालें", "10 ank ka mobile daalein"],
-"Create password (min 6 chars)": ["पासवर्ड बनाएँ (कम से कम 6 अक्षर)", "Password banayein (kam se kam 6 akshar)"],
-"-- Select a Question --": ["-- सवाल चुनें --", "-- Sawal chunein --"],
-"What is your first bike/scooter model?": ["आपकी पहली बाइक/स्कूटर का मॉडल क्या था?", "Aapki pehli bike/scooter ka model kya tha?"],
-"What is your birthplace / hometown?": ["आपका जन्मस्थान / गृहनगर क्या है?", "Aapka janmasthan / gharelu shehar kya hai?"],
-"What is your mother's maiden name?": ["आपकी माता का पहले का नाम क्या है?", "Aapki maa ka pehla naam kya hai?"],
+"Enter Mobile Number or Email ID": ["मोबाइल नंबर या ईमेल आईडी डालें", "Enter Mobile Number or Email ID"],
+"Enter Password": ["पासवर्ड डालें", "Enter password"],
+"Enter full name": ["पूरा नाम डालें", "Enter full name"],
+"Enter 10-digit mobile": ["10 अंकों का मोबाइल डालें", "Enter a 10-digit mobile"],
+"Create password (min 6 chars)": ["पासवर्ड बनाएँ (कम से कम 6 अक्षर)", "Set a password (at least 6 characters)"],
+"-- Select a Question --": ["-- सवाल चुनें --", "-- Choose a question --"],
+"What is your first bike/scooter model?": ["आपकी पहली बाइक/स्कूटर का मॉडल क्या था?", "What was the model of your first bike/scooter?"],
+"What is your birthplace / hometown?": ["आपका जन्मस्थान / गृहनगर क्या है?", "What is your birthplace / hometown?"],
+"What is your mother's maiden name?": ["आपकी माता का पहले का नाम क्या है?", "What is your mother's first name?"],
 "Enter registered Mobile or Email:": ["रजिस्टर्ड मोबाइल या ईमेल डालें:", "Registered mobile ya email daalein:"],
-"Enter mobile or email": ["मोबाइल या ईमेल डालें", "Mobile ya email daalein"],
-"Verify Account": ["खाता सत्यापित करें", "Account verify karein"],
-"Verify Answer": ["उत्तर सत्यापित करें", "Jawab verify karein"],
-"Update Password & Login": ["पासवर्ड अपडेट करें और लॉगिन करें", "Password update karein aur login karein"],
-"Type your secret answer": ["अपना गुप्त उत्तर लिखें", "Apna secret jawab likhein"],
-"Enter new strong password": ["नया मज़बूत पासवर्ड डालें", "Naya strong password daalein"],
-"Verified! Set a new password.": ["सत्यापित हुआ! नया पासवर्ड सेट करें।", "Verify ho gaya! Naya password set karein."],
+"Enter mobile or email": ["मोबाइल या ईमेल डालें", "Enter mobile or email"],
+"Verify Account": ["खाता सत्यापित करें", "Verify account"],
+"Verify Answer": ["उत्तर सत्यापित करें", "Verify answer"],
+"Update Password & Login": ["पासवर्ड अपडेट करें और लॉगिन करें", "Update password and log in"],
+"Type your secret answer": ["अपना गुप्त उत्तर लिखें", "Enter your secret answer"],
+"Enter new strong password": ["नया मज़बूत पासवर्ड डालें", "Enter a new strong password"],
+"Verified! Set a new password.": ["सत्यापित हुआ! नया पासवर्ड सेट करें।", "Verified! Set a new password."],
 "Identity Verification:": ["पहचान सत्यापन:", "Pehchaan verification:"],
-"Please answer your secret question.": ["कृपया अपना गुप्त सवाल का जवाब दें।", "Kripya apne secret sawal ka jawab dein."],
+"Please answer your secret question.": ["कृपया अपना गुप्त सवाल का जवाब दें।", "Please enter the answer to your secret question."],
 "Owner identified. Answer security key to reset:": ["मालिक की पहचान हुई। रीसेट के लिए सुरक्षा कुंजी दें:", "Owner pehchana gaya. Reset ke liye security key dein:"],
 "Account located for": ["खाता मिल गया:", "Account mil gaya:"],
 "Please answer below.": ["नीचे जवाब दें।", "Neeche jawab dein."],
 "Answer matched! Proceed to reset password.": ["जवाब मेल खाता है! पासवर्ड रीसेट करें।", "Jawab match hua! Password reset karein."],
 "Incorrect Security Answer! Unauthorized access blocked.": ["गलत सुरक्षा उत्तर! अनधिकृत पहुँच रोकी गई।", "Galat security jawab! Unauthorized access rok diya gaya."],
-"Password updated successfully! Logging you in...": ["पासवर्ड सफलतापूर्वक अपडेट हुआ! आपको लॉगिन किया जा रहा है...", "Password safaltapurvak update hua! Aapko login kiya ja raha hai..."],
+"Password updated successfully! Logging you in...": ["पासवर्ड सफलतापूर्वक अपडेट हुआ! आपको लॉगिन किया जा रहा है...", "Password updated successfully! Logging you in..."],
 "Password updated successfully!": ["पासवर्ड सफलतापूर्वक अपडेट हुआ!", "Password safaltapurvak update hua!"],
-"Account created! Browser will prompt to save password.": ["खाता बन गया! ब्राउज़र पासवर्ड सेव करने को पूछेगा।", "Account ban gaya! Browser password save karne ko poochega."],
-"Account created successfully! Save your password in browser.": ["खाता सफलतापूर्वक बन गया! अपना पासवर्ड ब्राउज़र में सेव करें।", "Account safaltapurvak ban gaya! Password browser me save karein."],
-"This mobile or email is already registered! Please log in.": ["यह मोबाइल या ईमेल पहले से रजिस्टर्ड है! कृपया लॉगिन करें।", "Ye mobile ya email pehle se registered hai! Kripya login karein."],
-"Invalid Mobile/Email or Password. Please try again.": ["गलत मोबाइल/ईमेल या पासवर्ड। कृपया फिर से कोशिश करें।", "Galat mobile/email ya password. Kripya phir se koshish karein."],
+"Account created! Browser will prompt to save password.": ["खाता बन गया! ब्राउज़र पासवर्ड सेव करने को पूछेगा।", "Account created! Your browser will ask to save the password."],
+"Account created successfully! Save your password in browser.": ["खाता सफलतापूर्वक बन गया! अपना पासवर्ड ब्राउज़र में सेव करें।", "Account created successfully! Save the password in your browser."],
+"This mobile or email is already registered! Please log in.": ["यह मोबाइल या ईमेल पहले से रजिस्टर्ड है! कृपया लॉगिन करें।", "This mobile or email is already registered! Please log in."],
+"Invalid Mobile/Email or Password. Please try again.": ["गलत मोबाइल/ईमेल या पासवर्ड। कृपया फिर से कोशिश करें।", "Wrong mobile/email or password. Please try again."],
 "Invalid credentials.": ["गलत जानकारी।", "Galat jaankari."],
 "Login successful!": ["लॉगिन सफल!", "Login safal!"],
 "Security Question successfully configured!": ["सुरक्षा सवाल सफलतापूर्वक सेट हुआ!", "Security sawal safaltapurvak set hua!"],
-"Please select a question and provide an answer.": ["कृपया सवाल चुनें और उत्तर दें।", "Kripya sawal chunein aur jawab dein."],
-"Please log in first to view your orders!": ["अपने ऑर्डर देखने के लिए पहले लॉगिन करें!", "Apne orders dekhne ke liye pehle login karein!"],
-"Please log in first to add products to the cart!": ["कार्ट में प्रोडक्ट डालने के लिए पहले लॉगिन करें!", "Cart me product daalne ke liye pehle login karein!"],
-"Please log in first to place an order!": ["ऑर्डर देने के लिए पहले लॉगिन करें!", "Order dene ke liye pehle login karein!"],
-"Please log in first!": ["कृपया पहले लॉगिन करें!", "Kripya pehle login karein!"],
+"Please select a question and provide an answer.": ["कृपया सवाल चुनें और उत्तर दें।", "Please choose a question and enter the answer."],
+"Please log in first to view your orders!": ["अपने ऑर्डर देखने के लिए पहले लॉगिन करें!", "Log in to see your orders!"],
+"Please log in first to add products to the cart!": ["कार्ट में प्रोडक्ट डालने के लिए पहले लॉगिन करें!", "Log in first to add products to cart!"],
+"Please log in first to place an order!": ["ऑर्डर देने के लिए पहले लॉगिन करें!", "Log in to place an order!"],
+"Please log in first!": ["कृपया पहले लॉगिन करें!", "Please log in first!"],
 "Logged out successfully.": ["सफलतापूर्वक लॉगआउट हुआ।", "Safaltapurvak logout hua."],
-"Welcome back,": ["वापस स्वागत है,", "Wapas swagat hai,"],
+"Welcome back,": ["वापस स्वागत है,", "Welcome back,"],
 "Logged in:": ["लॉगिन:", "Logged in:"],
 "Management Direct Line": ["मैनेजमेंट डायरेक्ट लाइन", "Management Direct Line"],
 "Order ID:": ["ऑर्डर ID:", "Order ID:"],
@@ -10789,21 +10813,21 @@ const I18N = {
 "Total:": ["कुल:", "Total:"],
 "Ordered": ["ऑर्डर हुआ", "Ordered"],
 "Packed": ["पैक हुआ", "Packed"],
-"On the Way": ["रास्ते में", "Raaste me"],
+"On the Way": ["रास्ते में", "On the way"],
 "Delivered": ["डिलीवर हुआ", "Delivered"],
 "Estimated Delivery:": ["अनुमानित डिलीवरी:", "Estimated Delivery:"],
-"Need immediate delivery update? Ask our Chat Bot": ["तुरंत डिलीवरी अपडेट चाहिए? हमारे चैट बॉट से पूछें", "Turant delivery update chahiye? Hamare Chat Bot se poochein"],
+"Need immediate delivery update? Ask our Chat Bot": ["तुरंत डिलीवरी अपडेट चाहिए? हमारे चैट बॉट से पूछें", "Need an immediate delivery update? Ask our Chat Bot"],
 "Contact support via Chat Bot": ["चैट बॉट से सपोर्ट से संपर्क करें", "Chat Bot se support se contact karein"],
-"No Orders Placed Yet": ["अभी तक कोई ऑर्डर नहीं", "Abhi tak koi order nahi"],
-"Place your first order to view delivery status and secret PIN here.": ["डिलीवरी स्टेटस और सीक्रेट PIN देखने के लिए पहला ऑर्डर दें।", "Delivery status aur secret PIN dekhne ke liye pehla order dein."],
-"Showing": ["दिखा रहे हैं", "Dikha rahe hain"],
+"No Orders Placed Yet": ["अभी तक कोई ऑर्डर नहीं", "No orders yet"],
+"Place your first order to view delivery status and secret PIN here.": ["डिलीवरी स्टेटस और सीक्रेट PIN देखने के लिए पहला ऑर्डर दें।", "Place your first order to see delivery status and secret PIN."],
+"Showing": ["दिखा रहे हैं", "Showing"],
 "placed:": ["दिए गए:", "diye gaye:"],
 "Order(s)": ["ऑर्डर", "Order(s)"],
-"No Order Found for": ["इसके लिए कोई ऑर्डर नहीं मिला:", "Iske liye koi order nahi mila:"],
-"Check your 10-digit number used during ordering.": ["ऑर्डर करते समय दिया 10 अंकों का नंबर जांचें।", "Order karte waqt diya 10 ank ka number check karein."],
+"No Order Found for": ["इसके लिए कोई ऑर्डर नहीं मिला:", "No order found for:"],
+"Check your 10-digit number used during ordering.": ["ऑर्डर करते समय दिया 10 अंकों का नंबर जांचें।", "Check the 10-digit number you gave while ordering."],
 "Share this code with delivery person ONLY when you physically receive the item.": ["यह कोड डिलीवरी व्यक्ति को तभी बताएँ जब आपको सामान मिल जाए।", "Ye code delivery person ko TABHI batayein jab saamaan mil jaye."],
 "Payment:": ["भुगतान:", "Payment:"],
-"Ask our Chat Bot": ["हमारे चैट बॉट से पूछें", "Hamare Chat Bot se poochein"],
+"Ask our Chat Bot": ["हमारे चैट बॉट से पूछें", "Ask our Chat Bot"],
 "Order track": ["ऑर्डर ट्रैक", "Order track"],
 "Delivery": ["डिलीवरी", "Delivery"],
 "Payment": ["भुगतान", "Payment"],
@@ -10812,34 +10836,34 @@ const I18N = {
 "Mail support": ["मेल सपोर्ट", "Mail support"],
 "Human agent": ["इंसानी एजेंट", "Insaani agent"],
 "Ask": ["पूछें", "Poochein"],
-"Connect to human": ["इंसान से बात करें", "Insaan se baat karein"],
+"Connect to human": ["इंसान से बात करें", "Talk to a human"],
 "Map me dekhein": ["मैप पर देखें", "Map par dekhein"],
 "View on map": ["मैप पर देखें", "Map par dekhein"],
 "Call": ["कॉल", "Call"],
 "WhatsApp": ["व्हाट्सऐप", "WhatsApp"],
 "Mail Support kholo": ["मेल सपोर्ट खोलें", "Mail Support kholein"],
 "Open Mail Support": ["मेल सपोर्ट खोलें", "Mail Support kholein"],
-"Open Track Order": ["ऑर्डर ट्रैक खोलें", "Track Order kholein"],
+"Open Track Order": ["ऑर्डर ट्रैक खोलें", "Open Track Order"],
 "Forgot Password": ["पासवर्ड भूल गए", "Password bhool gaye"],
-"Typing...": ["टाइप हो रहा है...", "Type ho raha hai..."],
+"Typing...": ["टाइप हो रहा है...", "Typing..."],
 "thinking...": ["सोच रहा हूँ...", "soch raha hoon..."],
-"Use My Current Location": ["मेरी वर्तमान लोकेशन उपयोग करें", "Meri current location use karein"],
-"Fetching Location...": ["लोकेशन ला रहे हैं...", "Location la rahe hain..."],
-"Location & Pincode auto-filled successfully!": ["लोकेशन और पिनकोड अपने आप भर गए!", "Location aur pincode auto-fill ho gaye!"],
-"Could not determine street address. Please type manually.": ["सड़क का पता नहीं मिला। कृपया हाथ से लिखें।", "Street address nahi mila. Kripya haath se likhein."],
-"Error retrieving address details from GPS.": ["GPS से पता लाने में त्रुटि।", "GPS se address laane me error."],
-"GPS Permission Denied. Please enter address manually.": ["GPS अनुमति नहीं मिली। कृपया पता हाथ से डालें।", "GPS permission nahi mili. Kripya address haath se daalein."],
-"Geolocation is not supported by your browser.": ["आपका ब्राउज़र लोकेशन सपोर्ट नहीं करता।", "Aapka browser location support nahi karta."],
-"Invalid Pincode! Please enter a valid 6-digit Indian Postal Code.": ["गलत पिनकोड! कृपया सही 6 अंकों का भारतीय पिनकोड डालें।", "Galat pincode! Sahi 6 ank ka Indian pincode daalein."],
-"Order Declined: Your account is blocked by Shop Admin.": ["ऑर्डर रद्द: आपका खाता दुकान एडमिन ने ब्लॉक किया है।", "Order rad: aapka account shop admin ne block kiya hai."],
-"Cannot place order:": ["ऑर्डर नहीं हो सकता:", "Order nahi ho sakta:"],
+"Use My Current Location": ["मेरी वर्तमान लोकेशन उपयोग करें", "Use my current location"],
+"Fetching Location...": ["लोकेशन ला रहे हैं...", "Getting location..."],
+"Location & Pincode auto-filled successfully!": ["लोकेशन और पिनकोड अपने आप भर गए!", "Location and pincode auto-filled!"],
+"Could not determine street address. Please type manually.": ["सड़क का पता नहीं मिला। कृपया हाथ से लिखें।", "Street address not found. Please type it manually."],
+"Error retrieving address details from GPS.": ["GPS से पता लाने में त्रुटि।", "Error getting address from GPS."],
+"GPS Permission Denied. Please enter address manually.": ["GPS अनुमति नहीं मिली। कृपया पता हाथ से डालें।", "GPS permission denied. Please enter the address by hand."],
+"Geolocation is not supported by your browser.": ["आपका ब्राउज़र लोकेशन सपोर्ट नहीं करता।", "Your browser does not support location."],
+"Invalid Pincode! Please enter a valid 6-digit Indian Postal Code.": ["गलत पिनकोड! कृपया सही 6 अंकों का भारतीय पिनकोड डालें।", "Invalid pincode! Enter a valid 6-digit Indian pincode."],
+"Order Declined: Your account is blocked by Shop Admin.": ["ऑर्डर रद्द: आपका खाता दुकान एडमिन ने ब्लॉक किया है।", "Order rejected: your account was blocked by the shop admin."],
+"Cannot place order:": ["ऑर्डर नहीं हो सकता:", "Order cannot be placed:"],
 "has only": ["के केवल", "ke sirf"],
 "units in stock!": ["यूनिट स्टॉक में हैं!", "units stock me hain!"],
-"Product is Out of Stock!": ["प्रोडक्ट स्टॉक में नहीं है!", "Product stock me nahi hai!"],
+"Product is Out of Stock!": ["प्रोडक्ट स्टॉक में नहीं है!", "Product is out of stock!"],
 "Only": ["केवल", "Sirf"],
 "units available in stock!": ["यूनिट स्टॉक में उपलब्ध हैं!", "units stock me uplabdh hain!"],
 "Max available stock reached:": ["अधिकतम स्टॉक पहुँच गया:", "Max stock pohonch gaya:"],
-"Added to Cart:": ["कार्ट में जोड़ा गया:", "Cart me joda gaya:"],
+"Added to Cart:": ["कार्ट में जोड़ा गया:", "Added to cart:"],
 "units": ["यूनिट", "units"],
 "Pes": ["पीस", "Pcs"],
 "Rate:": ["दर:", "Rate:"],
@@ -10850,45 +10874,45 @@ const I18N = {
 "items)": ["आइटम)", "items)"],
 "Max stock reached": ["अधिकतम स्टॉक पहुँच गया", "Max stock pohonch gaya"],
 "PAG Moters Workspace": ["PAG Moters वर्कस्पेस", "PAG Moters Workspace"],
-"Export Sales Report": ["सेल्स रिपोर्ट एक्सपोर्ट करें", "Sales Report export karein"],
+"Export Sales Report": ["सेल्स रिपोर्ट एक्सपोर्ट करें", "Export sales report"],
 "Exit Workspace": ["वर्कस्पेस से बाहर", "Workspace se bahar"],
 "Orders (Mailbox)": ["ऑर्डर (मेलबॉक्स)", "Orders (Mailbox)"],
-"Product Management & Inventory": ["प्रोडक्ट मैनेजमेंट और इन्वेंटरी", "Product Management aur Inventory"],
+"Product Management & Inventory": ["प्रोडक्ट मैनेजमेंट और इन्वेंटरी", "Product management and inventory"],
 "Staff Task & Chat Box": ["स्टाफ टास्क और चैट", "Staff Task aur Chat"],
 "Company Notice Board": ["कंपनी नोटिस बोर्ड", "Company Notice Board"],
 "Staff Management & Block": ["स्टाफ मैनेजमेंट और ब्लॉक", "Staff Management aur Block"],
-"Customer Accounts & Block": ["ग्राहक खाते और ब्लॉक", "Customer Accounts aur Block"],
+"Customer Accounts & Block": ["ग्राहक खाते और ब्लॉक", "Customer accounts and block"],
 "Mail (Inbox / Send)": ["मेल (इनबॉक्स / भेजें)", "Mail (Inbox / Send)"],
 "Master Control": ["मास्टर कंट्रोल", "Master Control"],
 "Login Security": ["लॉगिन सुरक्षा", "Login Security"],
 "AI Assistant": ["AI सहायक", "AI Assistant"],
-"Incoming Customer Orders Inbox (Click Order ID to view Items with Photos)": ["आने वाले ग्राहक ऑर्डर (फ़ोटो सहित आइटम देखने के लिए Order ID क्लिक करें)", "Aane wale customer orders (photo ke saath items dekhne ke liye Order ID click karein)"],
-"Add New Product with Stock Inventory & Multi-Photo Support": ["स्टॉक के साथ नया प्रोडक्ट जोड़ें (कई फ़ोटो सहित)", "Stock ke saath naya product daalein (multi-photo)"],
-"Product Name (e.g. Smart Helmet)": ["प्रोडक्ट का नाम (जैसे स्मार्ट हेलमेट)", "Product ka naam (jaise Smart Helmet)"],
+"Incoming Customer Orders Inbox (Click Order ID to view Items with Photos)": ["आने वाले ग्राहक ऑर्डर (फ़ोटो सहित आइटम देखने के लिए Order ID क्लिक करें)", "Incoming customer orders (click an Order ID to see items with photos)"],
+"Add New Product with Stock Inventory & Multi-Photo Support": ["स्टॉक के साथ नया प्रोडक्ट जोड़ें (कई फ़ोटो सहित)", "Add new product with stock (multi-photo)"],
+"Product Name (e.g. Smart Helmet)": ["प्रोडक्ट का नाम (जैसे स्मार्ट हेलमेट)", "Product name (e.g. Smart Helmet)"],
 "Original MRP Price (₹)": ["असली MRP (₹)", "Original MRP (₹)"],
 "Selling Offer Price (₹)": ["बिक्री ऑफ़र मूल्य (₹)", "Selling offer price (₹)"],
-"Inventory Units in Stock (e.g. 50)": ["स्टॉक में यूनिट (जैसे 50)", "Stock me units (jaise 50)"],
-"Publish Product & Add Stock": ["प्रोडक्ट प्रकाशित करें और स्टॉक जोड़ें", "Product publish karein aur stock jodein"],
-"Catalog & Live Inventory Stock Level": ["कैटलॉग और लाइव स्टॉक स्तर", "Catalog aur live stock level"],
+"Inventory Units in Stock (e.g. 50)": ["स्टॉक में यूनिट (जैसे 50)", "Stock units (e.g. 50)"],
+"Publish Product & Add Stock": ["प्रोडक्ट प्रकाशित करें और स्टॉक जोड़ें", "Publish product and add stock"],
+"Catalog & Live Inventory Stock Level": ["कैटलॉग और लाइव स्टॉक स्तर", "Catalog and live stock level"],
 "Image": ["फ़ोटो", "Photo"],
-"Product Name": ["प्रोडक्ट का नाम", "Product ka naam"],
+"Product Name": ["प्रोडक्ट का नाम", "Product name"],
 "Category": ["श्रेणी", "Category"],
 "Stock / Units": ["स्टॉक / यूनिट", "Stock / Units"],
 "Selling Price": ["बिक्री मूल्य", "Selling Price"],
 "MRP": ["MRP", "MRP"],
 "Actions": ["कार्रवाई", "Actions"],
-"Edit Product": ["प्रोडक्ट एडिट करें", "Product edit karein"],
+"Edit Product": ["प्रोडक्ट एडिट करें", "Edit product"],
 "Remove": ["हटाएँ", "Hatayein"],
-"Staff Communication & Live Task Delegation": ["स्टाफ संचार और लाइव टास्क", "Staff communication aur live task"],
+"Staff Communication & Live Task Delegation": ["स्टाफ संचार और लाइव टास्क", "Staff communication and live tasks"],
 "Block Staff Chat": ["स्टाफ चैट ब्लॉक करें", "Staff chat block karein"],
-"Select Staff Member:": ["स्टाफ सदस्य चुनें:", "Staff member chunein:"],
-"Select a staff member on the left": ["बाईं ओर से स्टाफ सदस्य चुनें", "Baayein se staff member chunein"],
+"Select Staff Member:": ["स्टाफ सदस्य चुनें:", "Choose staff member:"],
+"Select a staff member on the left": ["बाईं ओर से स्टाफ सदस्य चुनें", "Choose a staff member from the left"],
 "Type instruction, delivery task, or notice...": ["निर्देश, डिलीवरी टास्क या नोटिस लिखें...", "Instruction, delivery task ya notice likhein..."],
-"Send Message": ["संदेश भेजें", "Message bhejein"],
-"Publish New Company Notice / Thumbnail Announcement": ["नया कंपनी नोटिस / घोषणा प्रकाशित करें", "Naya company notice / announcement publish karein"],
+"Send Message": ["संदेश भेजें", "Send message"],
+"Publish New Company Notice / Thumbnail Announcement": ["नया कंपनी नोटिस / घोषणा प्रकाशित करें", "Publish a new company notice / announcement"],
 "Headline / Title (e.g. Festival Shift Timings)": ["शीर्षक (जैसे त्योहार की शिफ्ट टाइमिंग)", "Headline (jaise festival shift timings)"],
-"Full notice description for all staff...": ["सभी स्टाफ के लिए पूरा नोटिस विवरण...", "Sabhi staff ke liye poora notice..."],
-"Publish Company Notice": ["कंपनी नोटिस प्रकाशित करें", "Company notice publish karein"],
+"Full notice description for all staff...": ["सभी स्टाफ के लिए पूरा नोटिस विवरण...", "Full notice for all staff..."],
+"Publish Company Notice": ["कंपनी नोटिस प्रकाशित करें", "Publish company notice"],
 "Add Team Member": ["टीम सदस्य जोड़ें", "Team member jodein"],
 "Full Name (e.g. Ramesh Kumar)": ["पूरा नाम (जैसे रमेश कुमार)", "Poora naam (jaise Ramesh Kumar)"],
 "Mobile Number (10 digits)": ["मोबाइल नंबर (10 अंक)", "Mobile number (10 ank)"],
@@ -10903,19 +10927,19 @@ const I18N = {
 "Unblock": ["अनब्लॉक", "Unblock"],
 "Block User": ["यूज़र ब्लॉक करें", "User block karein"],
 "Change Pass": ["पासवर्ड बदलें", "Password badlein"],
-"Customer Name": ["ग्राहक का नाम", "Customer ka naam"],
+"Customer Name": ["ग्राहक का नाम", "Customer name"],
 "Email": ["ईमेल", "Email"],
 "Phone / Login": ["फ़ोन / लॉगिन", "Phone / Login"],
 "Status": ["स्थिति", "Status"],
 "Security Status": ["सुरक्षा स्थिति", "Security status"],
 "Action": ["कार्रवाई", "Action"],
 "Add Sub-Admin or Staff Member": ["सब-एडमिन या स्टाफ जोड़ें", "Sub-Admin ya Staff jodein"],
-"Staff & Sub-Admin Directory (With Access Control)": ["स्टाफ और सब-एडमिन सूची (एक्सेस कंट्रोल सहित)", "Staff aur Sub-Admin list (access control ke saath)"],
+"Staff & Sub-Admin Directory (With Access Control)": ["स्टाफ और सब-एडमिन सूची (एक्सेस कंट्रोल सहित)", "Staff and sub-admin list (with access control)"],
 "Registered Customers (Super Admin & Sub-Admin Confidential Directory)": ["रजिस्टर्ड ग्राहक (सुपर एडमिन और सब-एडमिन के लिए गोपनीय)", "Registered customers (sirf Super Admin aur Sub-Admin ke liye)"],
 "Master Control — Full Access (Orders, Customers, Staff, Products, Data)": ["मास्टर कंट्रोल — पूरी पहुँच (ऑर्डर, ग्राहक, स्टाफ, प्रोडक्ट, डेटा)", "Master Control — poori pahunch (orders, customers, staff, products, data)"],
-"All Orders — change status, edit or delete": ["सभी ऑर्डर — स्टेटस बदलें, एडिट या डिलीट करें", "Sabhi orders — status badlein, edit ya delete karein"],
+"All Orders — change status, edit or delete": ["सभी ऑर्डर — स्टेटस बदलें, एडिट या डिलीट करें", "All orders — change status, edit or delete"],
 "All Customers": ["सभी ग्राहक", "Sabhi customers"],
-"All Staff & Sub-Admins": ["सभी स्टाफ और सब-एडमिन", "Sabhi staff aur sub-admin"],
+"All Staff & Sub-Admins": ["सभी स्टाफ और सब-एडमिन", "All staff and sub-admins"],
 "All Products (advanced edit: rating, reviews, gallery)": ["सभी प्रोडक्ट (एडवांस एडिट: रेटिंग, रिव्यू, गैलरी)", "Sabhi products (advanced edit: rating, reviews, gallery)"],
 "Customer Reviews (moderation)": ["ग्राहक रिव्यू (मॉडरेशन)", "Customer reviews (moderation)"],
 "Login Credentials Change": ["लॉगिन क्रेडेंशियल बदलें", "Login credentials badlein"],
@@ -10925,49 +10949,49 @@ const I18N = {
 "Master Password": ["मास्टर पासवर्ड", "Master password"],
 "Save Login Credentials": ["लॉगिन क्रेडेंशियल सेव करें", "Login credentials save karein"],
 "Data Tools": ["डेटा टूल्स", "Data tools"],
-"Download Full Backup (JSON)": ["पूरा बैकअप डाउनलोड करें (JSON)", "Poora backup download karein (JSON)"],
-"Restore Backup": ["बैकअप रिस्टोर करें", "Backup restore karein"],
+"Download Full Backup (JSON)": ["पूरा बैकअप डाउनलोड करें (JSON)", "Download full backup (JSON)"],
+"Restore Backup": ["बैकअप रिस्टोर करें", "Restore backup"],
 "Restart 12h Sale Timer": ["12 घंटे का सेल टाइमर रीस्टार्ट करें", "12h sale timer restart karein"],
-"Clear All Orders": ["सभी ऑर्डर हटाएँ", "Sabhi orders hatayein"],
-"Clear All Customers": ["सभी ग्राहक हटाएँ", "Sabhi customers hatayein"],
+"Clear All Orders": ["सभी ऑर्डर हटाएँ", "Clear all orders"],
+"Clear All Customers": ["सभी ग्राहक हटाएँ", "Clear all customers"],
 "Clear Staff Chats": ["स्टाफ चैट हटाएँ", "Staff chats hatayein"],
-"Clear All Mails": ["सभी मेल हटाएँ", "Sabhi mail hatayein"],
-"Reset Products to Default": ["प्रोडक्ट डिफ़ॉल्ट पर रीसेट करें", "Products default par reset karein"],
-"Delete / Clear actions cannot be undone. Download a backup first.": ["हटाने/साफ़ करने की कार्रवाई वापस नहीं हो सकती। पहले बैकअप डाउनलोड करें।", "Hatane/saaf karne ki karwai wapas nahi ho sakti. Pehle backup download karein."],
+"Clear All Mails": ["सभी मेल हटाएँ", "Clear all mail"],
+"Reset Products to Default": ["प्रोडक्ट डिफ़ॉल्ट पर रीसेट करें", "Reset products to default"],
+"Delete / Clear actions cannot be undone. Download a backup first.": ["हटाने/साफ़ करने की कार्रवाई वापस नहीं हो सकती। पहले बैकअप डाउनलोड करें।", "Clearing cannot be undone. Download a backup first."],
 "Language Switch (customer portal)": ["भाषा स्विच (ग्राहक पोर्टल)", "Language switch (customer portal)"],
-"Show language selector on customer portal": ["ग्राहक पोर्टल पर भाषा चुनने का विकल्प दिखाएँ", "Customer portal par language selector dikhayein"],
+"Show language selector on customer portal": ["ग्राहक पोर्टल पर भाषा चुनने का विकल्प दिखाएँ", "Show language selector on customer portal"],
 "Edit Mode": ["एडिट मोड", "Edit Mode"],
 "Edit": ["एडिट", "Edit"],
 "View": ["देखें", "View"],
 "Delete": ["हटाएँ", "Delete"],
 "Advanced Edit": ["एडवांस एडिट", "Advanced edit"],
 "Specs": ["स्पेसिफिकेशन", "Specs"],
-"Save & Update Product": ["प्रोडक्ट सेव और अपडेट करें", "Product save aur update karein"],
-"Save Changes": ["बदलाव सेव करें", "Changes save karein"],
+"Save & Update Product": ["प्रोडक्ट सेव और अपडेट करें", "Save and update product"],
+"Save Changes": ["बदलाव सेव करें", "Save changes"],
 "Cancel": ["रद्द करें", "Cancel"],
 "Close": ["बंद करें", "Disable"],
-"Update to:": ["इसमें अपडेट करें:", "Isme update karein:"],
+"Update to:": ["इसमें अपडेट करें:", "Update this:"],
 "Verify PIN & Mark Delivered": ["PIN सत्यापित करें और डिलीवर करें", "PIN verify karein aur delivered karein"],
-"Mark Unread": ["बिना पढ़ा चिह्नित करें", "Unread mark karein"],
-"Send Reply": ["जवाब भेजें", "Reply bhejein"],
+"Mark Unread": ["बिना पढ़ा चिह्नित करें", "Mark as unread"],
+"Send Reply": ["जवाब भेजें", "Send reply"],
 "Reply:": ["जवाब:", "Reply:"],
-"Write a reply to the customer...": ["ग्राहक को जवाब लिखें...", "Customer ko reply likhein..."],
+"Write a reply to the customer...": ["ग्राहक को जवाब लिखें...", "Type a reply to the customer..."],
 "Email App me kholo": ["ईमेल ऐप में खोलें", "Email App me kholein"],
 "Open in Email App": ["ईमेल ऐप में खोलें", "Email App me kholein"],
 "AI Reply Draft": ["AI जवाब ड्राफ़्ट", "AI reply draft"],
-"Send Mail": ["मेल भेजें", "Mail bhejein"],
+"Send Mail": ["मेल भेजें", "Send mail"],
 "Also open in my Email App after sending": ["भेजने के बाद मेरे ईमेल ऐप में भी खोलें", "Bhejne ke baad mere Email App me bhi kholein"],
 "Customer:": ["ग्राहक:", "Customer:"],
 "Phone:": ["फ़ोन:", "Phone:"],
 "Inbox (Received)": ["इनबॉक्स (प्राप्त)", "Inbox (Received)"],
 "Sent": ["भेजे गए", "Sent"],
-"Compose / Send Mail": ["नया मेल लिखें / भेजें", "Naya mail likhein / bhejein"],
+"Compose / Send Mail": ["नया मेल लिखें / भेजें", "Write / send a new mail"],
 "Received": ["प्राप्त", "Received"],
-"Mail Centre — Receive, Reply & Send": ["मेल सेंटर — प्राप्त करें, जवाब दें और भेजें", "Mail centre — receive, reply aur send"],
-"Inbox is empty. Customer mails will appear here.": ["इनबॉक्स खाली है। ग्राहक के मेल यहाँ दिखेंगे।", "Inbox khali hai. Customer mails yahan dikhenge."],
-"No customer mails yet.": ["अभी तक कोई ग्राहक मेल नहीं।", "Abhi tak koi customer mail nahi."],
+"Mail Centre — Receive, Reply & Send": ["मेल सेंटर — प्राप्त करें, जवाब दें और भेजें", "Mail centre — receive, reply and send"],
+"Inbox is empty. Customer mails will appear here.": ["इनबॉक्स खाली है। ग्राहक के मेल यहाँ दिखेंगे।", "Inbox is empty. Customer mails will show here."],
+"No customer mails yet.": ["अभी तक कोई ग्राहक मेल नहीं।", "No customer mails yet."],
 "Login Security — Blocked / Locked Accounts": ["लॉगिन सुरक्षा — ब्लॉक / लॉक खाते", "Login security — blocked / locked accounts"],
-"Unlock All": ["सभी अनलॉक करें", "Sabhi unlock karein"],
+"Unlock All": ["सभी अनलॉक करें", "Unlock all"],
 "Permanent block": ["स्थायी ब्लॉक", "Permanent block"],
 "Warning (not locked)": ["चेतावनी (लॉक नहीं)", "Warning (lock nahi)"],
 "Only Super Admin / Master": ["केवल सुपर एडमिन / मास्टर", "Sirf Super Admin / Master"],
@@ -10975,7 +10999,7 @@ const I18N = {
 "Last Attempt": ["आखिरी प्रयास", "Aakhri prayas"],
 "Type": ["प्रकार", "Type"],
 "Account": ["खाता", "Account"],
-"No account is locked or blocked.": ["कोई खाता लॉक या ब्लॉक नहीं है।", "Koi account lock ya block nahi hai."],
+"No account is locked or blocked.": ["कोई खाता लॉक या ब्लॉक नहीं है।", "No account is locked or blocked."],
 "Customer": ["ग्राहक", "Customer"],
 "Staff": ["स्टाफ", "Staff"],
 "Unlock": ["अनलॉक", "Unlock"]
@@ -11230,7 +11254,7 @@ function staffAdvanceReturn(idx) {
   const o = orders[idx];
   if(!o || !o.returnStatus) return;
   const next = retNextStep(o.returnStatus);
-  if(!next) { showToast('Ye return already final (Refunded) hai.', 'info'); return; }
+  if(!next) { showToast('This return is already final (Refunded).', 'info'); return; }
   // 'requested' -> 'accepted' is the accept decision (it also reverses wallet points)
   if(o.returnStatus === 'requested') { staffDecideReturn(idx, 'accepted'); return; }
   o.returnStatus = next;
@@ -11390,7 +11414,7 @@ function maybeShowReviewPopup() {
         <button type="button" class="auth-btn-primary" style="background:#475569;margin-top:6px;" onclick="closeReviewPopup()">Skip</button></div></div>`;
     document.body.appendChild(el);
   }
-  document.getElementById('reviewPopupText').textContent = `Aapne "${it.name}" kharida tha. Kaisa laga? Ek review dein, dusre customers ki madad hogi.`;
+  document.getElementById('reviewPopupText').textContent = `You bought "${it.name}". How was it? Leave a review to help other customers.`;
   document.getElementById('reviewPopupBtn').onclick = () => { closeReviewPopup(); openProductDetail(it.id, true); };
   el.classList.add('show'); el.style.display = 'flex';
 }
@@ -11506,7 +11530,7 @@ function renderProfilesAdmin() {
       <td><small>${filled}/5 filled</small></td>
       <td><button class="master-btn green" onclick="masterEditProfile(${i})">Edit</button></td>
     </tr>`;
-  }).join('') : '<tr><td colspan="7" style="text-align:center;padding:14px;color:#64748b">Abhi koi customer nahi.</td></tr>';
+  }).join('') : '<tr><td colspan="7" style="text-align:center;padding:14px;color:#64748b">No customers yet.</td></tr>';
 }
 function masterEditProfile(i) {
   if(!isMaster()) { showToast('Only Master can edit.', 'error'); return; }
@@ -11517,7 +11541,7 @@ function masterEditProfile(i) {
     {key:'dob', label:'Date of birth', type:'date', value: p.dob || ''},
     {key:'gender', label:'Gender', type:'select', value: p.gender || '', options:[['','--'],['Male','Male'],['Female','Female'],['Other','Other']]},
     {key:'address', label:'Primary address', type:'textarea', value: p.address || ''},
-    {key:'addresses', label:'Additional addresses (ek line me ek)', type:'textarea', value: (p.addresses||[]).join('\n')},
+    {key:'addresses', label:'Additional addresses (one per line)', type:'textarea', value: (p.addresses||[]).join('\n')},
     {key:'city', label:'City', value: p.city || ''},
     {key:'resume', label:'Resume / about me', type:'textarea', value: p.resume || ''},
   ], v => {
@@ -11552,7 +11576,7 @@ function ensureDealerOverlays() {
         <p style="font-size:12px;color:#64748b">Master will approve your registration. After approval you can log in and add your products.</p>
         <form onsubmit="dealerSignupSubmit(event)" class="auth-form" style="gap:8px">
           <input type="text" id="dsName" placeholder="Your name" required>
-          <input type="text" id="dsShop" placeholder="Dukan / company ka naam" required>
+          <input type="text" id="dsShop" placeholder="Shop / company name" required>
           <input type="text" id="dsPhone" placeholder="Mobile (10 digit)" inputmode="numeric" maxlength="10" required>
           <input type="email" id="dsEmail" placeholder="Email (optional)">
           <input type="text" id="dsCity" placeholder="City (optional)">
@@ -11873,11 +11897,11 @@ function dealerSignupSubmit(e) {
   if(!/^[6-9][0-9]{9}$/.test(phone)) return set('Enter a valid 10-digit mobile number.', true);
   if(pass.length < 4) return set('Password must be at least 4 characters.', true);
   if(gst && gstType === 'GSTIN' && !GST_RE.test(gst)) return set('GSTIN format is invalid (15 characters). Leave it empty if you do not have one.', true);
-  if(gst && gstType === 'ENROL' && gst.length < 4) return set('Enrolment ID daalein. Leave it empty if you do not have one.', true);
+  if(gst && gstType === 'ENROL' && gst.length < 4) return set('Enter Enrolment ID. Leave it empty if you do not have one.', true);
   if(!_dsDocs.pan) return set('Please upload your PAN card.', true);
   if(!_dsDocs.bank) return set('Please upload a cancelled cheque or passbook.', true);
   if(!_dsDocs.address) return set('Please upload an address proof.', true);
-  if(!PAN_RE.test(pan)) return set('PAN sahi format me daalein (ABCDE1234F).', true);
+  if(!PAN_RE.test(pan)) return set('Enter PAN in the correct format (ABCDE1234F).', true);
   if(!IFSC_RE.test(ifsc)) return set('IFSC format is invalid.', true);
   if(!/^[0-9]{9,18}$/.test(acc)) return set('Account number must be 9 to 18 digits.', true);
   if(!/^[0-9]{6}$/.test(pin)) return set('Enter a 6-digit pincode.', true);
@@ -11926,7 +11950,7 @@ function ddOrderRows() {
   return orders.map((o, idx) => ({ o, idx, items: (o.itemList || []).filter(it => ids.has(Number(it.id))) })).filter(x => x.items.length);
 }
 function ddOrders() {
-  const rows = ddOrderRows(); if(!rows.length) return '<div class="mail-empty">Abhi koi order nahi.</div>';
+  const rows = ddOrderRows(); if(!rows.length) return '<div class="mail-empty">No orders yet.</div>';
   const ph = ddPhone();
   return rows.map(({ o, idx, items }) => {
     const st = (o.dealerState && o.dealerState[ph]) || 'new';
@@ -12016,7 +12040,7 @@ function ddBulk() {
 
 // ---- inventory
 function ddInventory() {
-  const rows = ddOwn(); if(!rows.length) return '<div class="mail-empty">Pehle product add karein.</div>';
+  const rows = ddOwn(); if(!rows.length) return '<div class="mail-empty">Add a product first.</div>';
   return rows.map(p => `<div class="dl-row" style="grid-template-columns:52px 1fr 90px auto">
     <img src="${esc(p.img || '')}" alt="">
     <div><b>${esc(p.name)}</b><br><span class="dl-pill dl-${esc(p.dealerStatus || 'pending')}">${esc(p.dealerStatus || 'pending')}</span> <small>${Number(p.stock) > 0 ? 'In stock' : 'Out of stock'}</small></div>
@@ -12049,7 +12073,7 @@ function ddPayments() {
 
 // ---- returns / RTO + claims
 function ddReturns() {
-  const rows = ddOrderRows().filter(r => r.o.returnStatus); if(!rows.length) return '<div class="mail-empty">Koi return/RTO nahi.</div>';
+  const rows = ddOrderRows().filter(r => r.o.returnStatus); if(!rows.length) return '<div class="mail-empty">No returns/RTO.</div>';
   return rows.map(({ o, idx, items }) => `<div class="dl-row" style="grid-template-columns:1fr auto">
     <div><b>${esc(o.id)}</b> · ${items.map(it => esc(it.name)).join(', ')}<br><small>Return: ${esc(o.returnStatus)} · Reason: ${esc(o.returnReason || '-')}</small></div>
     <div style="display:flex;flex-direction:column;gap:4px"><button class="master-btn red" onclick="ddClaim(${idx},'Damaged item')">Damage claim</button>
@@ -12075,11 +12099,11 @@ function ddAdRequest() {
 
 // ---- quality & price suggestion (compares with other approved products in the same category)
 function ddQuality() {
-  const own = ddOwn(); if(!own.length) return '<div class="mail-empty">Products add karein.</div>';
+  const own = ddOwn(); if(!own.length) return '<div class="mail-empty">Add products.</div>';
   return own.map(p => {
     const peers = catalog.filter(x => x.cat === p.cat && !(x.dealerPhone && cleanPhone(x.dealerPhone) === ddPhone()) && dealerVisible(x) && Number(x.price) > 0);
     const avg = peers.length ? Math.round(peers.reduce((a, x) => a + Number(x.price), 0) / peers.length) : 0;
-    const tip = !avg ? 'Is category me comparison data nahi.'
+    const tip = !avg ? 'No comparison data in this category.'
       : Number(p.price) > avg * 1.1 ? 'Price is above the category average (₹' + avg + '). You may lower it.'
       : Number(p.price) < avg * 0.9 ? 'Price is well below the average (₹' + avg + '). You may raise it.'
       : 'Price is in line with the category (avg ₹' + avg + ').';
@@ -12091,8 +12115,8 @@ function ddQuality() {
 
 // ---- profile: details, tier, holiday mode
 function ddTier(n) {
-  if(n >= 50) return ['Gold', 'Priority listing aur dedicated support (benefits Master decide karega)'];
-  if(n >= 20) return ['Silver', 'Featured placement ke liye eligible'];
+  if(n >= 50) return ['Gold', 'Priority listing and dedicated support (benefits decided by Master)'];
+  if(n >= 20) return ['Silver', 'Eligible for featured placement'];
   if(n >= 5) return ['Bronze', 'Standard benefits'];
   return ['Rising', '5 delivered orders par Bronze tier milega'];
 }
@@ -12262,7 +12286,7 @@ function mdOpenAsBox() {
 }
 function masterOpenSelected() {
   const v = (document.getElementById('mdOpenAs') || {}).value || '';
-  if(!v) return showToast('Koi account chunein.', 'error');
+  if(!v) return showToast('Choose an account.', 'error');
   const [kind, phone] = [v.slice(0, 1), v.slice(2)];
   masterOpenAs(phone, kind === 'd' ? 'dealer' : 'customer');
 }
@@ -12271,18 +12295,18 @@ function masterOpenAs(phone, kind) {
   localStorage.setItem('pag_master_backup', JSON.stringify(currentUser));
   let u = null;
   if(kind === 'dealer') {
-    const d = dealerByPhone(phone); if(!d) return showToast('Dealer nahi mila.', 'error');
+    const d = dealerByPhone(phone); if(!d) return showToast('Dealer not found.', 'error');
     u = { name: d.name, phone: d.phone, email: d.email || '', isAdmin: false, isDealer: true, role: 'Dealer', shop: d.shop };
   } else {
     let us = []; try { us = JSON.parse(localStorage.getItem('pag_users_db')) || []; } catch(e) {}
-    const c = us.find(x => cleanPhone(x.phone) === cleanPhone(phone)); if(!c) return showToast('Customer nahi mila.', 'error');
+    const c = us.find(x => cleanPhone(x.phone) === cleanPhone(phone)); if(!c) return showToast('Customer not found.', 'error');
     u = { name: c.name, phone: c.phone, email: c.email || '', isAdmin: false };
   }
   currentUser = u; persistCurrentUser();
   const ap = document.getElementById('adminPanelModal'); if(ap) ap.style.display = 'none';
   showBackBar();
   if(kind === 'dealer') openDealerDash();
-  renderWalletBar(); renderPlusBox(); showToast('Ab aap ' + (kind === 'dealer' ? 'dealer' : 'customer') + ' portal me hain. Wapas Master ke liye niche button dabayein.', 'info');
+  renderWalletBar(); renderPlusBox(); showToast('You can now ' + (kind === 'dealer' ? 'dealer' : 'customer') + ' portal me hain. Wapas Master ke liye niche button dabayein.', 'info');
 }
 function showBackBar() {
   let b = document.getElementById('impBar');
@@ -12358,7 +12382,7 @@ function renderMasterDealerDetail() {
   const docRows = DOC_KEYS.map(([k, l]) => { const x = dd[k];
     return `<div class="dl-row" style="grid-template-columns:52px 1fr auto">${x.file ? `<img src="${esc(x.file)}" alt="">` : '<div></div>'}
       <div><b>${esc(l)}</b><br><span class="dl-pill dl-${x.status === 'verified' ? 'approved' : x.status === 'rejected' || x.status === 'missing' ? 'rejected' : 'pending'}">${esc(x.status)}</span>${x.note ? ` <small>${esc(x.note)}</small>` : ''}
-        <br><input id="mdn_${k}" placeholder="Note (reject ke liye zaroori)" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:4px;padding:4px;font-size:11px"></div>
+        <br><input id="mdn_${k}" placeholder="Note (required for reject)" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:4px;padding:4px;font-size:11px"></div>
       <div style="display:flex;flex-direction:column;gap:4px"><button class="master-btn green" onclick="masterVerifyDoc('${k}','verified')">Verify</button><button class="master-btn red" onclick="masterVerifyDoc('${k}','rejected')">Reject</button></div></div>`; }).join('');
   const reqRows = (d.docRequests || []).slice().reverse().map(r => `<div style="font-size:12px;padding:4px 0;border-bottom:1px dashed var(--line)">${new Date(r.ts).toLocaleString('en-IN')} · ${esc(r.docs.map(k => (DOC_KEYS.find(x => x[0] === k) || [k, k])[1]).join(', '))} · <b>${esc(r.status)}</b>${r.message ? ' · ' + esc(r.message) : ''}</div>`).join('') || '<small>Koi request nahi.</small>';
   o.innerHTML = `<div class="modal-track" style="max-width:860px;width:97%;max-height:94vh;overflow:auto">
@@ -12428,12 +12452,12 @@ function masterSaveDetails() {
   const v = id => document.getElementById('md_' + id).value.trim();
   const phone = cleanPhone(v('phone')), gstType = document.getElementById('md_gstType').value;
   const gst = v('gst').toUpperCase(), pan = v('pan').toUpperCase(), ifsc = v('ifsc').toUpperCase(), acc = v('acc').replace(/\s/g, ''), pin = v('pincode');
-  if(!/^[6-9][0-9]{9}$/.test(phone)) return showToast('Mobile 10 digit sahi daalein.', 'error');
+  if(!/^[6-9][0-9]{9}$/.test(phone)) return showToast('Enter a valid 10-digit mobile.', 'error');
   if(phone !== MD_PHONE && phoneTaken(phone)) return showToast('This mobile number is already registered.', 'error');
-  if(gstType === 'GSTIN' && !GST_RE.test(gst)) return showToast('GSTIN format galat hai.', 'error');
-  if(!PAN_RE.test(pan)) return showToast('PAN format galat hai.', 'error');
-  if(ifsc && !IFSC_RE.test(ifsc)) return showToast('IFSC format galat hai.', 'error');
-  if(acc && !/^[0-9]{9,18}$/.test(acc)) return showToast('Account number galat hai.', 'error');
+  if(gstType === 'GSTIN' && !GST_RE.test(gst)) return showToast('Invalid GSTIN format.', 'error');
+  if(!PAN_RE.test(pan)) return showToast('Invalid PAN format.', 'error');
+  if(ifsc && !IFSC_RE.test(ifsc)) return showToast('Invalid IFSC format.', 'error');
+  if(acc && !/^[0-9]{9,18}$/.test(acc)) return showToast('Account number is incorrect.', 'error');
   if(!/^[0-9]{6}$/.test(pin)) return showToast('Enter a 6-digit pincode.', 'error');
   const old = MD_PHONE;
   updateDealer(old, x => {
@@ -12474,7 +12498,7 @@ function masterRequestDocs() {
     d.docRequests = (d.docRequests || []).concat([{ id, docs: keys, message: msg, status: 'open', ts: id }]);
   });
   const labels = keys.map(k => DOC_KEYS.find(x => x[0] === k)[1]).join(', ');
-  addPopup({ id: 'docreq_' + id, target: 'dealer:' + MD_PHONE, title: '📄 Documents maange gaye hain', body: 'Kripya ye documents upload karein: ' + labels + (msg ? '\nNote: ' + msg : ''), action: 'profile' });
+  addPopup({ id: 'docreq_' + id, target: 'dealer:' + MD_PHONE, title: '📄 Documents requested', body: 'Please upload these documents: ' + labels + (msg ? '\nNote: ' + msg : ''), action: 'profile' });
   showToast('Document request sent (dealer will get a popup).', 'success'); refreshMD();
 }
 
@@ -12652,7 +12676,7 @@ function fmtDate(ts) { return new Date(ts).toLocaleDateString('en-IN'); }
 function plusRequestPay(ref) {
   if(!currentUser || currentUser.isAdmin || currentUser.isDealer) return showToast('Log in as a customer to join Plus.', 'error');
   const r = (ref || '').trim();
-  if(r.length < 6) return showToast('Payment reference (UTR) sahi daalein.', 'error');
+  if(r.length < 6) return showToast('Enter the correct payment reference (UTR).', 'error');
   const all = loadMembers(); all.push({ phone: cleanPhone(currentUser.phone), name: currentUser.name, method: 'pay', ref: r, status: 'pending', requestedAt: Date.now(), activeUntil: 0 });
   saveMembers(all); showToast('Payment sent. Plus activates after verification.', 'success'); renderPlusBox();
 }
@@ -12673,7 +12697,7 @@ function renderPlusBox() {
   const perks = cfg.perks.map(p => `<li>${esc(p)}</li>`).join('');
   let action = '';
   if(active) action = `<div style="font-size:13px;color:#14213d;font-weight:700">⭐ Plus member · valid till ${fmtDate(m.activeUntil)}</div>`;
-  else if(m && m.status === 'pending') action = `<div style="font-size:13px;color:#7a5b10">Payment verification pending (ref: ${esc(m.ref)}). Approval ke baad active hoga.</div>`;
+  else if(m && m.status === 'pending') action = `<div style="font-size:13px;color:#7a5b10">Payment verification pending (ref: ${esc(m.ref)}). Will be active after approval.</div>`;
   else action = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button class="master-btn green" onclick="plusShowPay()">Pay ₹${cfg.price}</button>
       <button class="master-btn green" onclick="plusRedeemPoints()" ${walletSummary(currentUser.phone).balance < cfg.pointsCost ? 'disabled style="opacity:.5"' : ''}>Redeem ${cfg.pointsCost} points</button>
@@ -12684,7 +12708,7 @@ function renderPlusBox() {
 }
 function plusShowPay() {
   const cfg = plusCfg(); const box = document.getElementById('plusPayBox'); if(!box) return;
-  box.innerHTML = `<div style="width:100%;font-size:12px;margin-top:6px">${cfg.upi ? 'UPI: <b>' + esc(cfg.upi) + '</b> par ₹' + cfg.price + ' bhejein, phir UTR/reference number daalein.' : 'Payment ke liye hamare Chat Bot se UPI details lein, phir reference number daalein.'}
+  box.innerHTML = `<div style="width:100%;font-size:12px;margin-top:6px">${cfg.upi ? 'UPI: <b>' + esc(cfg.upi) + '</b> par ₹' + cfg.price + ' bhejein, phir UTR/reference number daalein.' : 'For payment, get UPI details from our Chat Bot, then enter the reference number.'}
     <div style="display:flex;gap:6px;margin-top:6px"><input id="plusRef" placeholder="UTR / reference no." style="flex:1;border:1px solid var(--line);border-radius:6px;padding:6px"><button class="master-btn green" onclick="plusRequestPay(document.getElementById('plusRef').value)">Payment sent</button></div></div>`;
 }
 
@@ -12877,7 +12901,7 @@ function renderProdPager() {
 // ==========================================
 function dswStepInputs(i) { return [...document.querySelectorAll('#dealerSignupOverlay .dsw-step[data-s="' + i + '"] input, #dealerSignupOverlay .dsw-step[data-s="' + i + '"] select, #dealerSignupOverlay .dsw-step[data-s="' + i + '"] textarea')]; }
 function dswNext() {
-  for(const el of dswStepInputs(DSW_I)) { if(el.required && !el.value.trim()) { el.reportValidity ? el.reportValidity() : null; el.focus(); document.getElementById('dsMsg').className = 'dsw-msg err'; document.getElementById('dsMsg').textContent = 'Ye field bharna zaroori hai.'; return; } }
+  for(const el of dswStepInputs(DSW_I)) { if(el.required && !el.value.trim()) { el.reportValidity ? el.reportValidity() : null; el.focus(); document.getElementById('dsMsg').className = 'dsw-msg err'; document.getElementById('dsMsg').textContent = 'This field is required.'; return; } }
   dswShow(Math.min(DSW_STEPS.length - 1, DSW_I + 1));
 }
 function dswBack() { dswShow(Math.max(0, DSW_I - 1)); }
@@ -12931,16 +12955,16 @@ function masterAddDealerSave() {
   const name = v('name'), display = v('display'), shop = v('shop'), phone = cleanPhone(v('phone')), pass = v('pass');
   const gst = v('gst').toUpperCase(), pan = v('pan').toUpperCase(), ifsc = v('ifsc').toUpperCase(), acc = v('acc').replace(/\s/g, ''), pin = v('pincode');
   const gstType = document.getElementById('ma_gstType').value, pickup = document.getElementById('ma_pickup').value.trim();
-  if(!name || !display || !shop) return msg('Naam, display name aur business name daalein.');
+  if(!name || !display || !shop) return msg('Enter name, display name and business name.');
   if(!/^[6-9][0-9]{9}$/.test(phone)) return msg('Enter a valid 10-digit mobile.');
   if(pass.length < 4) return msg('Password must be at least 4 characters.');
-  if(phoneTaken(phone)) return msg('Ye mobile pehle se registered hai.');
-  if(gst && gstType === 'GSTIN' && !GST_RE.test(gst)) return msg('GSTIN format galat hai (khali chhod sakte hain).');
-  if(!PAN_RE.test(pan)) return msg('PAN format galat hai.');
-  if(!/^[0-9]{9,18}$/.test(acc)) return msg('Account number galat hai.');
-  if(ifsc && !IFSC_RE.test(ifsc)) return msg('IFSC format galat hai.');
-  if(!/^[0-9]{6}$/.test(pin)) return msg('Pincode 6 digit ka daalein.');
-  if(!pickup) return msg('Pickup address daalein.');
+  if(phoneTaken(phone)) return msg('This mobile is already registered.');
+  if(gst && gstType === 'GSTIN' && !GST_RE.test(gst)) return msg('Invalid GSTIN format (you can leave it empty).');
+  if(!PAN_RE.test(pan)) return msg('Invalid PAN format.');
+  if(!/^[0-9]{9,18}$/.test(acc)) return msg('Account number is incorrect.');
+  if(ifsc && !IFSC_RE.test(ifsc)) return msg('Invalid IFSC format.');
+  if(!/^[0-9]{6}$/.test(pin)) return msg('Enter a 6-digit pincode.');
+  if(!pickup) return msg('Enter pickup address.');
   const docs = {};
   ['gst', 'pan', 'bank', 'address'].forEach(k => { docs[k] = _mdDocs[k] ? { status: 'uploaded', file: _mdDocs[k], note: '', ts: Date.now() } : { status: k === 'gst' ? 'optional' : 'missing', file: '', note: '' }; });
   docs.cheque = docs.bank;
@@ -12966,13 +12990,13 @@ function pcSaveBlocks(b) { try { localStorage.setItem(PCB_KEY, JSON.stringify(b)
 // returns null if allowed, or a message explaining the block
 function pcBlockInfo(ph) {
   const b = pcBlocks()[cleanPhone(ph)]; if(!b) return null;
-  if(b.permanent) return 'Aapko Plus chat me permanently block kiya gaya hai.';
-  if(b.until && b.until > Date.now()) return 'Aap Plus chat me block hain tak ' + new Date(b.until).toLocaleString('en-IN') + '.';
+  if(b.permanent) return 'You have been permanently blocked from Plus chat.';
+  if(b.until && b.until > Date.now()) return 'You are blocked from Plus chat until ' + new Date(b.until).toLocaleString('en-IN') + '.';
   return null;
 }
 function pcCanPost() {
-  if(!currentUser || currentUser.isAdmin || currentUser.isDealer) return { ok: false, msg: 'Chat ke liye customer login karein.' };
-  if(!isMemberPhone(currentUser.phone)) return { ok: false, msg: 'Sirf PAG Plus members likh sakte hain. Plus join karein.' };
+  if(!currentUser || currentUser.isAdmin || currentUser.isDealer) return { ok: false, msg: 'Log in as a customer to chat.' };
+  if(!isMemberPhone(currentUser.phone)) return { ok: false, msg: 'Only PAG Plus members can write. Join Plus.' };
   const bi = pcBlockInfo(currentUser.phone); if(bi) return { ok: false, msg: bi };
   return { ok: true, msg: '' };
 }
@@ -12981,10 +13005,10 @@ function pcSend() {
   const can = pcCanPost();
   if(!can.ok) return showToast(can.msg, 'error');
   if(!text) return;
-  if(text.length > 300) return showToast('Message 300 characters se chhota rakhein.', 'error');
+  if(text.length > 300) return showToast('Keep the message under 300 characters.', 'error');
   const now = Date.now(); const all = pcMessages();
   const last = all.filter(m => m.phone === cleanPhone(currentUser.phone)).pop();
-  if(last && now - last.ts < 3000) return showToast('Thoda ruk kar message bhejein.', 'error');
+  if(last && now - last.ts < 3000) return showToast('Please wait a moment before sending another message.', 'error');
   all.push({ id: now + Math.floor(Math.random() * 1000), phone: cleanPhone(currentUser.phone), name: currentUser.name || 'Member', text, ts: now });
   pcSave(all); inp.value = ''; renderPlusChat();
 }
@@ -13020,7 +13044,7 @@ function renderPlusChatAdmin() {
       <button type="button" class="master-btn red" onclick="pcBlockFromAdmin()">Block</button></div>
     ${active.length ? `<div style="font-size:12px;margin-bottom:8px">${active.map(k => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(k)}</b> <small>${blocks[k].permanent ? 'permanent' : 'tak ' + new Date(blocks[k].until).toLocaleString('en-IN')}</small></div><button class="master-btn green" onclick="pcUnblock('${esc(k)}')">Unblock</button></div>`).join('')}</div>` : ''}
     <div style="font-size:12px;font-weight:700;margin:6px 0">Latest messages (delete kar sakte hain)</div>
-    <div style="max-height:260px;overflow-y:auto;font-size:12px">${msgs.length ? msgs.map(m => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(m.name)}</b> <small>${esc(m.phone)}</small><br>${esc(m.text)}</div><div style="display:flex;flex-direction:column;gap:4px"><button class="master-btn red" onclick="pcDeleteMsg(${m.id})">Delete</button><button class="master-btn" onclick="pcBlockPhone('${esc(m.phone)}')">Block user</button></div></div>`).join('') : '<small>Koi message nahi.</small>'}</div></div>`;
+    <div style="max-height:260px;overflow-y:auto;font-size:12px">${msgs.length ? msgs.map(m => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(m.name)}</b> <small>${esc(m.phone)}</small><br>${esc(m.text)}</div><div style="display:flex;flex-direction:column;gap:4px"><button class="master-btn red" onclick="pcDeleteMsg(${m.id})">Delete</button><button class="master-btn" onclick="pcBlockPhone('${esc(m.phone)}')">Block user</button></div></div>`).join('') : '<small>No messages.</small>'}</div></div>`;
 }
 function pcBlockFromAdmin() {
   if(!isMaster()) return;
@@ -13038,7 +13062,7 @@ function pcBlockPhone(ph, dur) {
   const b = pcBlocks(); const k = cleanPhone(ph);
   b[k] = d === 0 ? { permanent: true } : { until: Date.now() + d * 60000 };
   pcSaveBlocks(b);
-  addPopup({ id: 'pcb_' + k + '_' + Date.now(), target: 'customer:' + k, title: '💬 Plus chat block', body: d === 0 ? 'Aapko Plus chat me permanently block kiya gaya hai.' : 'Aapko Plus chat me ' + d + ' minute ke liye block kiya gaya hai.', action: null });
+  addPopup({ id: 'pcb_' + k + '_' + Date.now(), target: 'customer:' + k, title: '💬 Plus chat block', body: d === 0 ? 'You have been permanently blocked from Plus chat.' : 'Aapko Plus chat me ' + d + ' minute ke liye block kiya gaya hai.', action: null });
   showToast('Block kiya gaya.', 'success'); renderPlusChatAdmin(); renderPlusChat();
 }
 function pcUnblock(ph) { if(!isMaster()) return; const b = pcBlocks(); delete b[cleanPhone(ph)]; pcSaveBlocks(b); showToast('Unblock ho gaya.', 'success'); renderPlusChatAdmin(); renderPlusChat(); }
@@ -13279,7 +13303,7 @@ function downloadInvoice(orderId) {
   const blob = new Blob([html], { type: 'text/html' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (o.invoiceNo || 'invoice-' + o.id) + '.html';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  showToast('Bill download ho gaya. Print/PDF ke liye file kholkar Print karein.', 'success');
+  showToast('Bill downloaded. Open the file and print / save as PDF.', 'success');
 }
 function printInvoice(orderId) {
   const o = orders.find(x => x.id === orderId); if(!o) return showToast('Bill not found.', 'error');
@@ -13287,7 +13311,7 @@ function printInvoice(orderId) {
   w.document.write(invoiceHtml(o)); w.document.close(); setTimeout(() => { try { w.print(); } catch(e) {} }, 400);
 }
 function openInvoicesModal() {
-  if(!currentUser || currentUser.isAdmin || currentUser.isDealer) return showToast('Bill dekhne ke liye customer login karein.', 'error');
+  if(!currentUser || currentUser.isAdmin || currentUser.isDealer) return showToast('Log in as a customer to view bills.', 'error');
   const mine = orders.filter(o => cleanPhone(o.customerPhone) === cleanPhone(currentUser.phone));
   let o = document.getElementById('invoicesOverlay');
   if(!o) { o = document.createElement('div'); o.id = 'invoicesOverlay'; o.className = 'overlay'; o.style.zIndex = '99995'; document.body.appendChild(o); }
@@ -13295,7 +13319,7 @@ function openInvoicesModal() {
   o.innerHTML = `<div class="modal-track" style="max-width:560px;width:94%;max-height:90vh;overflow:auto;background:#10181F;color:#F8FAFC;border:1px solid rgba(255,255,255,.1);border-radius:18px">
     <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">🧾 My Invoices</h3><button class="btn-close" onclick="document.getElementById('invoicesOverlay').style.display='none'">✕</button></div>
     <div class="modal-body">${mine.length ? mine.map(x => `<div class="dl-row" style="grid-template-columns:1fr auto;margin-bottom:8px"><div><b>${esc(x.invoiceNo || invoiceNumberFor(x.id))}</b><br><small>Order ${esc(x.id)} · ${esc(x.date || '')} · ₹${Number(x.totalPayable).toLocaleString('en-IN')}</small></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="master-btn green" onclick="downloadInvoice('${esc(x.id)}')">⬇ Download</button><button class="master-btn" onclick="printInvoice('${esc(x.id)}')">🖨 Print / PDF</button></div></div>`).join('') : '<div style="color:#94A3B8">Abhi koi order nahi. Order karte hi bill yahan aa jayega.</div>'}</div></div>`;
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="master-btn green" onclick="downloadInvoice('${esc(x.id)}')">⬇ Download</button><button class="master-btn" onclick="printInvoice('${esc(x.id)}')">🖨 Print / PDF</button></div></div>`).join('') : '<div style="color:#94A3B8">No orders yet. Order karte hi bill yahan aa jayega.</div>'}</div></div>`;
 }
 
 // ---- Master: invoice settings (signature, stamp, shop details)
@@ -13303,7 +13327,7 @@ function renderInvoiceAdmin() {
   const box = document.getElementById('adminInvoiceBody'); if(!box || !isMaster()) return;
   const c = invoiceCfg();
   const f = (id, label, val, ph) => `<label style="font-size:12px;font-weight:700;color:#475569">${label}<input id="inv_${id}" value="${esc(val || '')}" placeholder="${esc(ph || '')}" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400"></label>`;
-  const recent = orders.slice(0, 8).map(o => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(o.invoiceNo || invoiceNumberFor(o.id))}</b> <small>${esc(o.id)} · ${esc(o.customerName || '')}</small></div><div style="display:flex;gap:4px"><button class="master-btn green" onclick="downloadInvoice('${esc(o.id)}')">⬇</button><button class="master-btn" onclick="printInvoice('${esc(o.id)}')">🖨</button></div></div>`).join('') || '<small>Abhi koi order nahi.</small>';
+  const recent = orders.slice(0, 8).map(o => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${esc(o.invoiceNo || invoiceNumberFor(o.id))}</b> <small>${esc(o.id)} · ${esc(o.customerName || '')}</small></div><div style="display:flex;gap:4px"><button class="master-btn green" onclick="downloadInvoice('${esc(o.id)}')">⬇</button><button class="master-btn" onclick="printInvoice('${esc(o.id)}')">🖨</button></div></div>`).join('') || '<small>No orders yet.</small>';
   box.innerHTML = invAssetsStatusHtml() + `<div class="prof-box"><b>Shop details (bill par dikhenge)</b>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
       ${f('shopName', 'Shop / brand naam', c.shopName)}${f('tagline', 'Tagline', c.tagline)}
@@ -13466,7 +13490,7 @@ function maReply(text) {
   const raw = String(text || '').trim(); const t = raw.toLowerCase();
   const num = v => Number(String(v).replace(/[^0-9.]/g, ''));
   let m;
-  if(t === 'help' || t === '?') return 'Commands:\n• stock <code/naam> <number>\n• price <code/naam> <rupees>\n• mrp <code/naam> <rupees>\n• hide <code/naam>   (stock 0)\n• show <code/naam>   (stock 10 karega agar 0 ho)\n• delete <code/naam>\n• add product: naam | price | mrp | stock | category\n• find <text>\n• count products / count orders / count dealers\n• orders today\n• best seller? (rating ke hisaab se)\nSawaal bhi puch sakte hain, jaise "kitne products out of stock hain".';
+  if(t === 'help' || t === '?') return 'Commands:\n• stock <code/naam> <number>\n• price <code/naam> <rupees>\n• mrp <code/naam> <rupees>\n• hide <code/naam>   (stock 0)\n• show <code/naam>   (stock 10 karega agar 0 ho)\n• delete <code/naam>\n• add product: naam | price | mrp | stock | category\n• find <text>\n• count products / count orders / count dealers\n• orders today\n• best seller? (rating ke hisaab se)\nSawaal bhi puch sakte hain, jaise "how many products are out of stock".';
   if(m = raw.match(/^stock\s+(.+?)\s+(\d+)$/i)) { const p = maFind(m[1]); if(!p) return 'Product nahi mila: ' + m[1]; p.stock = Number(m[2]); persistCatalog(); maRefresh(); return `✅ ${p.name} ka stock ${p.stock} ho gaya.`; }
   if(m = raw.match(/^price\s+(.+?)\s+([\d.,]+)$/i)) { const p = maFind(m[1]); if(!p) return 'Product nahi mila: ' + m[1]; p.price = num(m[2]); persistCatalog(); maRefresh(); return `✅ ${p.name} ka price ₹${p.price} ho gaya.`; }
   if(m = raw.match(/^mrp\s+(.+?)\s+([\d.,]+)$/i)) { const p = maFind(m[1]); if(!p) return 'Product nahi mila: ' + m[1]; p.orig = num(m[2]); persistCatalog(); maRefresh(); return `✅ ${p.name} ka MRP ₹${p.orig} ho gaya.`; }
@@ -13486,10 +13510,10 @@ function maReply(text) {
   if(/^count products/.test(t)) return `Products: ${catalog.length} (in stock: ${catalog.filter(p => Number(p.stock) > 0).length})`;
   if(/^count orders/.test(t)) return `Orders: ${orders.length}`;
   if(/^count dealers/.test(t)) return `Dealers: ${loadDealers().length} (pending: ${loadDealers().filter(d => d.status === 'pending').length})`;
-  if(/^orders today/.test(t)) { const today = new Date().toDateString(); const n = orders.filter(o => o.ts && new Date(o.ts).toDateString() === today).length; return `Aaj ke orders: ${n} (total ${orders.length})`; }
+  if(/^orders today/.test(t)) { const today = new Date().toDateString(); const n = orders.filter(o => o.ts && new Date(o.ts).toDateString() === today).length; return `Today's orders: ${n} (total ${orders.length})`; }
   if(/out of stock/.test(t)) { const r = catalog.filter(p => !Number(p.stock)); return r.length ? `Out of stock: ${r.length}\n` + r.slice(0, 10).map(p => `• ${p.code} · ${p.name}`).join('\n') : 'Koi product out of stock nahi hai.'; }
   if(/best seller|top rated|best/.test(t)) { const r = [...catalog].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0)).slice(0, 5); return r.map(p => `• ${p.name} · ★ ${p.rating || 0}`).join('\n'); }
-  return 'Samajh nahi aaya. "help" likhein to commands dikhenge.';
+  return "Didn't understand. Type 'help' to see commands.";
 }
 function maRefresh() { try { renderAdminProductsTable(); } catch(e) {} try { displayProducts(catalog); } catch(e) {} }
 function openMasterAssistant() {
@@ -13502,7 +13526,7 @@ function openMasterAssistant() {
       <div id="mbLog" style="flex:1;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px;font-size:13px"></div>
       <div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)"><input id="mbIn" placeholder='Jaise: price PRD-AUM27 399  ya  help' style="flex:1;padding:10px;border:1px solid rgba(16,185,129,.3);border-radius:10px;background:#0B1217;color:#F8FAFC" onkeydown="if(event.key==='Enter')mbSend()"><button type="button" onclick="mbSend()" style="border:0;border-radius:10px;padding:0 16px;font-weight:800;background:#10B981;color:#04130a;cursor:pointer">Send</button></div></div>`;
     document.body.appendChild(o);
-    mbAdd('bot', 'Namaste Master! "help" likhein to commands dikhenge. Stock, price, add product, hide, delete sab yahin se ho sakta hai.');
+    mbAdd('bot', 'Hello Master! Type "help" to see commands. Stock, price, add product, hide and delete can all be done here.');
   }
   o.style.display = 'flex';
   setTimeout(() => { const i = document.getElementById('mbIn'); if(i) i.focus(); }, 50);
@@ -13583,7 +13607,7 @@ function rvSubmitAll() {
     else reviews.push({ id: 'REV-' + Date.now() + '-' + Math.floor(Math.random() * 1000), productId: p.id, orderId: order.id, userPhone: ph, userName: currentUser.name, rating: n, comment: text.trim().slice(0, 300), date: mailNowText(), ts: Date.now() });
     persistReviews(); done++;
   });
-  if(!done) return showToast('Kam se kam ek product ko stars dein, ya Skip karein.', 'error');
+  if(!done) return showToast('Give at least one product stars, or Skip.', 'error');
   rvMarkSeen(items.map(i => i.id));
   closeReviewPopup(); showToast(done + ' review save ho gaye. Shukriya!', 'success');
 }
@@ -13635,7 +13659,7 @@ function buildFullBackup() {
 function masterDownloadBackup() {
   if(!isMaster()) return;
   downloadText(`PAG_Moters_Full_Backup_${new Date().toISOString().slice(0, 10)}.json`, buildFullBackup(), 'application/json');
-  showToast('Full backup download ho gaya (sab data + photos).', 'success');
+  showToast('Full backup downloaded (all data + photos).', 'success');
 }
 function masterRestoreBackup(e) {
   if(!isMaster()) return;
@@ -13645,11 +13669,11 @@ function masterRestoreBackup(e) {
     try {
       const parsed = JSON.parse(evt.target.result);
       if(!parsed || !parsed.data) throw new Error('bad');
-      if(!confirm('Is backup se current data replace ho jayega. Continue?')) return;
+      if(!confirm('This backup will replace the current data. Continue?')) return;
       Object.keys(parsed.data).forEach(k => { if(k.indexOf('pag_') === 0 && typeof parsed.data[k] === 'string') { try { localStorage.setItem(k, parsed.data[k]); } catch(err) {} } });
-      showToast('Backup restore ho gaya. Page reload ho raha hai...', 'success');
+      showToast('Backup restored. Reloading page...', 'success');
       setTimeout(() => location.reload(), 800);
-    } catch(err) { showToast('Ye backup file sahi nahi hai.', 'error'); }
+    } catch(err) { showToast('This backup file is not valid.', 'error'); }
   };
   reader.readAsText(file);
 }
@@ -13665,7 +13689,7 @@ function buildAllBillsHtml() {
 }
 function masterDownloadAllBills() {
   if(!isMaster()) return;
-  if(!orders.length) return showToast('Abhi koi order nahi hai.', 'error');
+  if(!orders.length) return showToast('No orders yet.', 'error');
   downloadText(`PAG_Moters_All_Bills_${new Date().toISOString().slice(0, 10)}.html`, buildAllBillsHtml(), 'text/html');
   showToast(orders.length + ' bills download ho gaye.', 'success');
 }
@@ -13712,11 +13736,11 @@ input:focus,select:focus,textarea:focus{outline:none !important;box-shadow:0 0 0
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
 }
 </style></head><body>
-    <h2 style="margin:0 0 6px">Dealer Documents · Total ${ds.length}</h2><div style="font-size:12px;color:#666;margin-bottom:16px">Generated ${new Date().toLocaleString('en-IN')} · Sensitive: is file ko safe jagah rakhein.</div>${cards || '<p>Abhi koi dealer nahi.</p>'}</body></html>`;
+    <h2 style="margin:0 0 6px">Dealer Documents · Total ${ds.length}</h2><div style="font-size:12px;color:#666;margin-bottom:16px">Generated ${new Date().toLocaleString('en-IN')} · Sensitive: is file ko safe jagah rakhein.</div>${cards || '<p>No dealers yet.</p>'}</body></html>`;
 }
 function masterDownloadDocsGallery() {
   if(!isMaster()) return;
-  if(!loadDealers().length) return showToast('Abhi koi dealer nahi hai.', 'error');
+  if(!loadDealers().length) return showToast('No dealers yet.', 'error');
   downloadText(`PAG_Moters_Dealer_Documents_${new Date().toISOString().slice(0, 10)}.html`, buildDocsGalleryHtml(), 'text/html');
   showToast('Dealer documents download ho gaye.', 'success');
 }
@@ -13756,10 +13780,10 @@ function ptDeduct(phone, points, note) {
 }
 function ptRefundOrder(orderId) {
   if(!isMaster()) return;
-  const o = orders.find(x => x.id === orderId); if(!o) return showToast('Order nahi mila.', 'error');
+  const o = orders.find(x => x.id === orderId); if(!o) return showToast('Order not found.', 'error');
   const pts = Number(o.redeemedPoints || 0);
   if(!pts) return showToast('Is order me koi points redeem nahi hue.', 'error');
-  if(o.pointsRefunded) return showToast('Ye points pehle hi refund ho chuke hain.', 'error');
+  if(o.pointsRefunded) return showToast('These points were already refunded.', 'error');
   ptAdd(o.customerPhone, pts, 'confirmed', 'earn', 'Refund: redeemed points for order ' + o.id);
   o.pointsRefunded = true; persistOrders();
   ptNotify(o.customerPhone, '↩️ Order ' + o.id + ' ke redeemed ' + pts + ' points wapas aa gaye.');
@@ -13777,7 +13801,7 @@ function renderPointsAdmin() {
   const pend = selPhone ? ptPendingEntries(selPhone) : [];
   const pendingHtml = pend.length ? pend.map(x => `<div class="dl-row" style="grid-template-columns:1fr auto"><div><b>${Number(x.e.points)} pts</b> <small>${esc(x.e.note || 'order')} · ${x.e.ts ? new Date(x.e.ts).toLocaleDateString('en-IN') : ''}</small></div><button class="master-btn green" onclick="ptReleaseEntry('${esc(selPhone)}',${x.i})">Release</button></div>`).join('') + `<button class="master-btn green" style="margin-top:6px" onclick="ptReleaseAll('${esc(selPhone)}')">Is customer ke sare pending release karein</button>` : '<small>Is customer ka koi pending point nahi.</small>';
   box.innerHTML = `<div class="prof-box"><b>Customer chuniye</b>
-    <select id="ptWho" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px">${opts || '<option value="">Koi customer nahi</option>'}</select>
+    <select id="ptWho" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px">${opts || '<option value="">No customer</option>'}</select>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
       <div><label style="font-size:12px;font-weight:700">Points (unlimited)<input id="ptAmt" type="number" min="1" placeholder="e.g. 500" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></label>
       <label style="font-size:12px;font-weight:700;display:block;margin-top:6px">Note (optional)<input id="ptNote" placeholder="Festival bonus" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></label></div>
@@ -13820,7 +13844,7 @@ function swapCartForUser() {
 }
 persistCart = function() {
   const light = cart.map(c => Object.assign({}, c, { img: (c.img && !String(c.img).startsWith('data:')) ? c.img : '' }));
-  try { localStorage.setItem(cartStoreKey(), JSON.stringify(light)); } catch(e) { showToast('Storage bhar gaya. Cart save nahi ho paya.', 'error'); }
+  try { localStorage.setItem(cartStoreKey(), JSON.stringify(light)); } catch(e) { showToast('Storage is full. Cart could not be saved.', 'error'); }
   syncCartUI();
 };
 (function hookCartUser() {
@@ -13849,7 +13873,7 @@ liveTick = function() {
     window._refreshWanted = false;
     _lastAutoReload = Date.now(); try { sessionStorage.setItem('pag_last_auto_reload', String(_lastAutoReload)); } catch(e) {}
     try { saveUiState(); } catch(e) {}
-    try { showToast('🔄 Naya data aaya, page refresh ho raha hai...', 'info'); } catch(e) {}
+    try { showToast('🔄 New data received, refreshing page...', 'info'); } catch(e) {}
     setTimeout(() => location.reload(), 1200);
   }
 };
@@ -13869,7 +13893,7 @@ function egRemove(i) { window._editGallery.splice(i, 1); egRender(); }
 function egAdd(e) {
   const files = Array.from(e.target.files || []);
   const room = 5 - (window._editGallery || []).length;
-  if(room <= 0) return showToast('Ek product me 5 photos tak hi.', 'error');
+  if(room <= 0) return showToast('Up to 5 photos per product.', 'error');
   Promise.all(files.slice(0, room).map(f => new Promise(res => compressImageFile(f, 900, res)))).then(list => {
     window._editGallery = (window._editGallery || []).concat(list); egRender();
     if(files.length > room) showToast('Sirf ' + room + ' aur photo add ho sakti thi.', 'info');
@@ -13897,7 +13921,7 @@ function egAdd(e) {
     if(el._movable) return;
     el._movable = true;
     el.style.touchAction = 'none';
-    el.title = 'Drag karke kahin bhi rakhein';
+    el.title = 'Drag to place anywhere';
     let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, down = false;
     el.addEventListener('pointerdown', e => {
       down = true; moved = false; sx = e.clientX; sy = e.clientY;
@@ -13947,7 +13971,7 @@ function ptPendingEntries(phone) {
 function ptReleaseEntry(phone, idx) {
   if(!isMaster()) return;
   const w = loadWallet(); const acc = walletFor(phone, w);
-  const en = acc.entries[idx]; if(!en || en.state !== 'pending') return showToast('Ye points pehle se released hain.', 'error');
+  const en = acc.entries[idx]; if(!en || en.state !== 'pending') return showToast('These points are already released.', 'error');
   en.state = 'confirmed'; en.releasedTs = Date.now(); en.releasedBy = 'master';
   saveWallet(w);
   ptNotify(phone, '✅ ' + en.points + ' reward points aapke balance me aa gaye hain.');
@@ -13965,7 +13989,7 @@ function ptReleaseAll(phone) {
 }
 function ptReleaseEveryone() {
   if(!isMaster()) return;
-  if(!confirm('Sabhi customers ke pending points release karne hain?')) return;
+  if(!confirm('Release pending points for all customers?')) return;
   const w = loadWallet(); let total = 0, people = 0;
   Object.keys(w).forEach(k => {
     let got = 0;
@@ -13989,34 +14013,34 @@ function ptClearAllFor(phone, quiet) {
   if(before.balance > 0) acc.entries.push({ type: 'reverse', points: Math.round(before.balance), state: 'confirmed', ts: Date.now(), note: 'Master clear all points' });
   if(!cancelled && before.balance <= 0) return 0;
   saveWallet(w);
-  ptNotify(phone, '🧹 Aapke reward points clear kar diye gaye hain.');
+  ptNotify(phone, '🧹 Your reward points have been cleared.');
   return before.balance + cancelled;
 }
 function ptClearMinusFor(phone) {
   const b = walletSummary(phone).balance;
   if(b >= 0) return 0;
   ptAdd(phone, -b, 'confirmed', 'earn', 'Master clear minus points');
-  ptNotify(phone, '🧹 Aapka minus balance 0 kar diya gaya hai.');
+  ptNotify(phone, '🧹 Your negative balance has been set to 0.');
   return -b;
 }
 function ptClearOne(phone, mode) {
   if(!isMaster()) return;
   if(!phone) return showToast('Customer chuniye.', 'error');
   if(mode === 'all') {
-    if(!confirm('Is customer ke sabhi reward points (balance + pending) clear karne hain?')) return;
+    if(!confirm('Clear all reward points (balance + pending) for this customer?')) return;
     const n = ptClearAllFor(phone);
     showToast(n ? n + ' points clear ho gaye.' : 'Clear karne ke liye points nahi hain.', n ? 'success' : 'error');
   } else {
-    if(!confirm('Minus balance ko 0 karna hai?')) return;
+    if(!confirm('Set negative balance to 0?')) return;
     const n = ptClearMinusFor(phone);
-    showToast(n ? 'Minus balance 0 ho gaya (' + n + ' pts).' : 'Is customer ka balance minus nahi hai.', n ? 'success' : 'error');
+    showToast(n ? 'Minus balance 0 ho gaya (' + n + ' pts).' : 'This customer\'s balance is not negative.', n ? 'success' : 'error');
   }
   renderPointsAdmin();
 }
 function ptClearEveryone(mode) {
   if(!isMaster()) return;
   const w = loadWallet(); const keys = Object.keys(w);
-  if(!confirm(mode === 'all' ? 'SABHI customers ke reward points clear karne hain? Ye wapas nahi hoga.' : 'SABHI customers ka minus balance 0 karna hai?')) return;
+  if(!confirm(mode === 'all' ? 'Clear reward points for ALL customers? This cannot be undone.' : 'Set negative balance to 0 for ALL customers?')) return;
   let total = 0, people = 0;
   keys.forEach(k => {
     const n = mode === 'all' ? ptClearAllFor(k) : ptClearMinusFor(k);
@@ -14060,14 +14084,14 @@ function invSerialSet(orderId, itemId, mode) {
 }
 function invSerialClearAll() {
   if(!isMaster()) return;
-  if(!confirm('SABHI bills ke serial numbers clear karne hain?')) return;
+  if(!confirm('Clear serial numbers for ALL bills?')) return;
   orders.forEach(o => { o.serials = o.serials || {}; (o.itemList || []).forEach(it => { o.serials[it.id] = Array(Number(it.qty) || 1).fill(''); }); });
   persistOrders(); renderInvoiceSerials(); showToast('Sabhi serial numbers clear ho gaye.', 'success');
 }
 function invSerialAutoAll() {
   if(!isMaster()) return;
   orders.forEach(o => { o.serials = o.serials || {}; (o.itemList || []).forEach(it => { o.serials[it.id] = Array.from({ length: Number(it.qty) || 1 }, (_, n) => invSerialAuto(o, it, n + 1)); }); });
-  persistOrders(); renderInvoiceSerials(); showToast('Sabhi bills ke serial auto-generate ho gaye.', 'success');
+  persistOrders(); renderInvoiceSerials(); showToast('Serial numbers auto-generated for all bills.', 'success');
 }
 function renderInvoiceSerials() {
   const box = document.getElementById('invSerialBox'); if(!box || !isMaster()) return;
@@ -14076,7 +14100,7 @@ function renderInvoiceSerials() {
         const inputs = Array.from({ length: qty }, (_, n) => `<input id="sn_${it.id}_${n}" value="${esc(list ? (list[n] || '') : invSerialAuto(o, it, n + 1))}" placeholder="S/N ${n + 1}" style="width:150px;padding:6px;border:1px solid var(--line);border-radius:6px;font-family:monospace;font-size:12px">`).join(' ');
         return `<div style="margin-top:6px"><div style="font-size:12px">${esc(it.name)} × ${qty}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${inputs}</div>
         <div style="display:flex;gap:6px;margin-top:4px"><button class="master-btn" onclick="invSerialSet('${esc(o.id)}','${esc(it.id)}','save')">Save</button><button class="master-btn green" onclick="invSerialSet('${esc(o.id)}','${esc(it.id)}','auto')">Auto</button><button class="master-btn red" onclick="invSerialSet('${esc(o.id)}','${esc(it.id)}','clear')">Clear</button></div></div>`; }).join('')}
-    </div>`).join('') || '<small>Abhi koi order nahi.</small>';
+    </div>`).join('') || '<small>No orders yet.</small>';
   box.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="master-btn green" onclick="invSerialAutoAll()">Sabhi bills ke serial auto-generate</button><button class="master-btn red" onclick="invSerialClearAll()">Sabhi serial clear karein</button></div>${rows}`;
 }
 
@@ -14168,9 +14192,9 @@ function invPushAssets() {
 // ==========================================
 const BILLSW_KEY = 'pag_billsw_cfg';
 function billSwCfg() {
-  const def = { enabled: false, buyOn: true, priceNum: 29, title: 'PAG Billing Software', price: '₹29 / 30 days', tagline: 'Apni dukan ka bill, stock aur hisab ek jagah.',
-    features: ['GST invoice + serial number', 'Stock aur product management', 'Customer aur payment record', 'Mobile aur PC dono par chalega'],
-    buyLink: '', buyText: 'Buy Now', note: 'Buy karne ke liye Chat Bot se sampark karein.' };
+  const def = { enabled: false, buyOn: true, priceNum: 29, title: 'PAG Billing Software', price: '₹29 / 30 days', tagline: 'Shop billing, stock and accounts in one place.',
+    features: ['GST invoice + serial number', 'Stock and product management', 'Customer and payment record', 'Works on mobile and PC'],
+    buyLink: '', buyText: 'Buy Now', note: 'To buy, contact us via Chat Bot.' };
   try { return Object.assign(def, JSON.parse(localStorage.getItem(BILLSW_KEY)) || {}); } catch(e) { return def; }
 }
 function renderBillSwSide() {
@@ -14238,10 +14262,10 @@ function bswPrice() { return Math.max(0, Number(billSwCfg().priceNum) || 0); }
 function bswCodeCheck(code) {
   const c = String(code || '').trim().toUpperCase(); if(!c) return { ok: true, none: true };
   const x = bswList(BSW_CODES_KEY).find(z => z.code === c);
-  if(!x) return { ok: false, msg: 'Code galat hai.' };
-  if(!x.active) return { ok: false, msg: 'Ye code band hai.' };
+  if(!x) return { ok: false, msg: 'Invalid code.' };
+  if(!x.active) return { ok: false, msg: 'This code is disabled.' };
   if(x.expires && Date.now() > new Date(x.expires).getTime() + 86400000) return { ok: false, msg: 'Code expire ho gaya.' };
-  if(x.maxUses && (Number(x.uses) || 0) >= Number(x.maxUses)) return { ok: false, msg: 'Code ki limit khatam ho gayi.' };
+  if(x.maxUses && (Number(x.uses) || 0) >= Number(x.maxUses)) return { ok: false, msg: 'Code limit reached.' };
   return { ok: true, code: x };
 }
 function bswFinal(code) {
@@ -14480,7 +14504,7 @@ function bswPrintBill(id) {
   const w = window.open('', '_blank'); if(!w) return showToast('Popup allow karein.', 'error');
   w.document.write(bswBillHtml(b)); w.document.close(); setTimeout(() => { try { w.print(); } catch(e) {} }, 400);
 }
-function bswDeleteBill(id) { if(!confirm('Ye bill delete karein?')) return; bswSave(BSW_BILLS_KEY, bswList(BSW_BILLS_KEY).filter(x => x.id !== id)); bswDashRender('bills'); }
+function bswDeleteBill(id) { if(!confirm('Delete this bill?')) return; bswSave(BSW_BILLS_KEY, bswList(BSW_BILLS_KEY).filter(x => x.id !== id)); bswDashRender('bills'); }
 function bswDownloadAll() {
   const list = bswMyBills(); if(!list.length) return showToast('No bills yet.', 'error');
   const body = list.map(b => { const h = bswBillHtml(b); const m = h.match(/<body>([\s\S]*)<\/body>/); return `<div style="page-break-after:always">${m ? m[1] : ''}</div>`; }).join('');
@@ -14565,7 +14589,7 @@ function bswProdAdd(d) {
   const all = bswList(BSW_PROD_KEY); const item = Object.assign({ id: 'P' + Date.now().toString(36).toUpperCase(), owner: me, ts: Date.now() }, d);
   all.push(item); bswSave(BSW_PROD_KEY, all); return item;
 }
-function bswProdDel(id) { if(!confirm('Product delete karein?')) return; bswSave(BSW_PROD_KEY, bswList(BSW_PROD_KEY).filter(x => x.id !== id)); bswDashRender('products'); }
+function bswProdDel(id) { if(!confirm('Delete product?')) return; bswSave(BSW_PROD_KEY, bswList(BSW_PROD_KEY).filter(x => x.id !== id)); bswDashRender('products'); }
 function bswPickImg(key, e, max, cb) { const f = e.target.files[0]; if(!f) return; compressImageFile(f, max || 600, d => cb(d)); }
 let _bswProdPhoto = '';
 
@@ -15003,7 +15027,7 @@ function bswCsvCell(v) { const t = String(v == null ? '' : v); return /[",\n]/.t
 function bswExportCsv(owner) {
   const me = owner || localStorage.getItem(BSW_SESSION_KEY);
   const bills = bswList(BSW_BILLS_KEY).filter(b => b.owner === me).sort((a, b) => a.ts - b.ts);
-  if(!bills.length) return showToast('Export karne ke liye bill nahi hai.', 'error');
+  if(!bills.length) return showToast('No bills to export.', 'error');
   const head = ['Bill No','Invoice Date','Customer Name','Customer Mobile','Customer Address','Payment Mode','Bill Discount','Bill Subtotal','Bill GST','Bill Total','Item Name','Serial No','Qty','Unit Price','GST %','Item Amount','Edited'];
   const lines = [head.join(',')];
   bills.forEach(b => {
@@ -15141,7 +15165,7 @@ function bswFilterSet(mode, a, b2) {
 function bswExportFiltered() {
   const me = localStorage.getItem(BSW_SESSION_KEY);
   const list = bswList(BSW_BILLS_KEY).filter(b => b.owner === me && bswBillMatches(b)).sort((x, y) => bswBillDate(x) < bswBillDate(y) ? -1 : 1);
-  if(!list.length) return showToast('Is filter me koi bill nahi.', 'error');
+  if(!list.length) return showToast('No bills in this filter.', 'error');
   bswExportBills(list, 'PAG_Billing_' + bswFilterLabel());
 }
 function bswBillsToolbar() {
